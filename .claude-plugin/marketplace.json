@@ -1,0 +1,17 @@
+{
+  "name": "maxme",
+  "description": "Rules for Claude Code that you approve, and a gate that blocks dangerous commands",
+  "owner": {
+    "name": "MAXME",
+    "url": "https://github.com/maxme-dev"
+  },
+  "plugins": [
+    {
+      "name": "maxme",
+      "source": "./plugin",
+      "description": "Finds rules worth keeping in your finished sessions, asks you, and gives Claude only what you approved. Blocks dangerous commands before they run. Beta.",
+      "homepage": "https://github.com/maxme-dev/maxme",
+      "license": "MIT"
+    }
+  ]
+}

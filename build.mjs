@@ -1,0 +1,283 @@
+import { build } from "esbuild";
+import { cpSync, readFileSync, readdirSync, rmSync } from "fs";
+
+const pkg = JSON.parse(readFileSync("package.json", "utf-8"));
+// The command name comes from package.json; test/brand.test.ts keeps it equal to
+// src/brand.ts.
+const BIN = Object.keys(pkg.bin)[0];
+// `npm pack` and `npm publish` build with --public. Published copies start no
+// model runs; see src/utils/no-model-runs.ts.
+const isPublic = process.argv.includes("--public");
+// `--out <dir>` keeps your own build in dist/ as it is.
+const at = process.argv.indexOf("--out");
+const out = at > 0 && process.argv[at + 1] ? process.argv[at + 1] : "dist";
+const define = { __VERSION__: JSON.stringify(pkg.version), __NO_MODEL_RUNS__: String(isPublic) };
+
+// Start clean, so files from an older build never ship.
+rmSync(out, { recursive: true, force: true });
+
+// MCP server (main entry)
+await build({
+  entryPoints: ["src/server.ts"],
+  bundle: true,
+  platform: "node",
+  target: "node20",
+  format: "esm",
+  packages: "external",
+  outfile: `${out}/server.js`,
+  sourcemap: true,
+  define,
+});
+
+// CLI entry
+await build({
+  entryPoints: ["src/cli.ts"],
+  bundle: true,
+  platform: "node",
+  target: "node20",
+  format: "esm",
+  packages: "external",
+  outdir: out,
+  outExtension: { ".js": ".mjs" },
+  // Load the MCP server and other parts only when a command needs them. In one
+  // file they load for every hook call, which about doubled its time.
+  splitting: true,
+  chunkNames: "chunks/[name]-[hash]",
+  sourcemap: true,
+  banner: { js: "" },
+  define,
+});
+
+// What the hooks in the user's settings start. `init` copies it.
+cpSync("src/launcher.mjs", `${out}/launcher.mjs`);
+
+// Create bin wrappers — POSIX shebang entry + Windows .cmd wrapper. Shipping
+// both lets an install place them side by side; the one that matches the shell
+// wins.
+import { writeFileSync, chmodSync, mkdirSync } from "fs";
+writeFileSync(`${out}/${BIN}.js`, `#!/usr/bin/env node
+import("./cli.mjs").catch((err) => {
+  console.error(err);
+  // For a PreToolUse hook only exit code 2 blocks.
+  process.exit(process.argv[3] === "pre-tool-use" ? 2 : 1);
+});
+`);
+chmodSync(`${out}/${BIN}.js`, 0o755);
+// Windows CMD wrapper — forwards all args to node + the .js entry. %~dp0
+// resolves to the directory of the .cmd at runtime so this works regardless
+// of cwd or PATH entry style.
+writeFileSync(`${out}/${BIN}.cmd`, `@echo off\r\nnode "%~dp0${BIN}.js" %*\r\n`);
+
+// --- Plugin bundled builds (self-contained, zero external deps) ---
+
+// The published plugin never starts a model, so it doesn't carry the code that would:
+// each of these modules becomes functions that say so. See src/utils/no-model-runs.ts.
+const MODEL_CODE = /src[\\/](agents[\\/]kb-auditor|audit[\\/](ask-model|audit-session|import-echomem)|tools[\\/]auth|utils[\\/](agent-options|agent-sdk|agent-sdk-claude|agent-sdk-cursor|auth-config|auth-detect|auth-prompt|login-check))\.ts$/;
+const withoutModelCode = {
+  name: "without-model-code",
+  setup(b) {
+    b.onLoad({ filter: MODEL_CODE }, ({ path }) => {
+      const names = [...readFileSync(path, "utf-8").matchAll(/^export (?:async )?(?:function|class|const) (\w+)/gm)].map((m) => m[1]);
+      return { loader: "ts", resolveDir: "src/utils", contents: `import { USE_PLUGIN } from "./no-model-runs.js";\nconst left_out = () => { throw new Error(USE_PLUGIN); };\nexport { ${names.map((n) => `left_out as ${n}`).join(", ")} };\n` };
+    });
+  },
+};
+
+// Anthropic's plugin directory can only scan files under 256 KiB. The libraries are
+// larger together, so each of these gets files of its own: with splitting, code that
+// different entry points reach goes into different files. The entry points themselves
+// aren't needed afterwards.
+const inPackage = (path) => `./node_modules/${path}`;
+const OWN_FILES = [
+  ...["zod/v3/index.js", "zod/v4/core/index.js", "zod/v4/core/schemas.js", "zod/v4/classic/index.js"].map(inPackage),
+  "ajv", "fast-uri", "js-yaml", "@modelcontextprotocol/sdk/types.js",
+];
+
+// zod brings its messages in 50 languages, 370 KB. We only use English.
+const englishOnly = {
+  name: "english-only",
+  setup(b) {
+    b.onLoad({ filter: /zod[\\/]v4[\\/]locales[\\/]index\.js$/ }, () => ({ contents: `export { default as en } from "./en.js";` }));
+  },
+};
+
+const plugin = await build({
+  entryPoints: [
+    { in: "src/server.ts", out: "server" },
+    { in: "src/cli.ts", out: "cli" },
+    ...OWN_FILES.map((name, i) => ({ in: name, out: `unused/${i}` })),
+  ],
+  bundle: true,
+  platform: "node",
+  target: "node20",
+  format: "esm",
+  packages: "bundle",
+  plugins: isPublic ? [withoutModelCode, englishOnly] : [englishOnly],
+  // Only a build from source reaches these two, where Cursor's is optional: its import
+  // then fails, and the factory falls back to Claude.
+  external: ["@anthropic-ai/claude-agent-sdk", "@cursor/sdk"],
+  outdir: `${out}/plugin`,
+  outExtension: { ".js": ".mjs" },
+  // Load the MCP server and other parts only when a command needs them. In one
+  // file they load for every hook call, which about doubled its time.
+  splitting: true,
+  chunkNames: "chunks/[name]-[hash]",
+  sourcemap: !isPublic,
+  metafile: true,
+  define,
+});
+rmSync(`${out}/plugin/unused`, { recursive: true, force: true });
+
+// Plugin bin wrappers — POSIX bash script + Windows .cmd. Both forward to
+// node + the plugin's bundled cli.mjs, located one directory up from bin/.
+mkdirSync(`${out}/plugin/bin`, { recursive: true });
+writeFileSync(`${out}/plugin/bin/${BIN}`, `#!/bin/bash
+PLUGIN_DIR="\$(cd "\$(dirname "\$0")/.." && pwd)"
+exec node "\$PLUGIN_DIR/cli.mjs" "\$@"
+`);
+chmodSync(`${out}/plugin/bin/${BIN}`, 0o755);
+writeFileSync(`${out}/plugin/bin/${BIN}.cmd`, "@echo off\r\nnode \"%~dp0..\\cli.mjs\" %*\r\n");
+
+// --- Assemble plugin directory ---
+
+mkdirSync(`${out}/plugin/.claude-plugin`, { recursive: true });
+mkdirSync(`${out}/plugin/hooks`, { recursive: true });
+
+// Plugin manifest
+cpSync(".claude-plugin/plugin.json", `${out}/plugin/.claude-plugin/plugin.json`);
+
+// Plugin .mcp.json — uses ${CLAUDE_PLUGIN_ROOT} for self-contained execution
+writeFileSync(`${out}/plugin/.mcp.json`, JSON.stringify({
+  mcpServers: {
+    [BIN]: {
+      command: "node",
+      args: ["${CLAUDE_PLUGIN_ROOT}/server.mjs"],
+    },
+  },
+}, null, 2) + "\n");
+
+// Plugin hooks — safety enforcement via bundled CLI. All commands quote the
+// ${CLAUDE_PLUGIN_ROOT} expansion so paths with spaces survive sh -c and
+// cmd.exe /c unchanged.
+writeFileSync(`${out}/plugin/hooks/hooks.json`, JSON.stringify({
+  description: "Safety enforcement and session tracking",
+  hooks: {
+    SessionStart: [{
+      hooks: [{
+        type: "command",
+        command: 'node "${CLAUDE_PLUGIN_ROOT}/cli.mjs" check-init',
+        timeout: 10,
+      }],
+    }],
+    PreToolUse: [{
+      hooks: [{
+        type: "command",
+        command: 'node "${CLAUDE_PLUGIN_ROOT}/cli.mjs" hook pre-tool-use',
+        timeout: 15,
+        onFailure: "block",
+      }],
+    }],
+    PostToolUse: [{
+      matcher: "Edit|Write|NotebookEdit",
+      hooks: [{
+        type: "command",
+        command: 'node "${CLAUDE_PLUGIN_ROOT}/cli.mjs" hook post-tool-use',
+        timeout: 10,
+      }],
+    }],
+    SessionEnd: [{
+      hooks: [{
+        type: "command",
+        command: 'node "${CLAUDE_PLUGIN_ROOT}/cli.mjs" hook session-end',
+        timeout: 120,
+      }],
+    }],
+    InstructionsLoaded: [{
+      hooks: [{
+        type: "command",
+        command: 'node "${CLAUDE_PLUGIN_ROOT}/cli.mjs" hook instructions-loaded',
+        timeout: 5,
+      }],
+    }],
+  },
+}, null, 2) + "\n");
+
+// The commands a person types in Claude Code. `disable-model-invocation`: Claude can't
+// start them itself.
+const skill = (name, fields, body) => {
+  mkdirSync(`${out}/plugin/skills/${name}`, { recursive: true });
+  writeFileSync(`${out}/plugin/skills/${name}/SKILL.md`, `---\nname: ${name}\n${fields.join("\n")}\ndisable-model-invocation: true\n---\n\n${body}\n`);
+};
+const tidyTools = ["Read", "Grep", "Glob", ...["recall", "propose"].map((t) => `mcp__plugin_${BIN}_${BIN}__${t}`)].join(", ");
+const readerTools = ["read_session", "submit_proposals"].map((t) => `mcp__plugin_${BIN}_${BIN}__${t}`).join(", ");
+skill("dream", [
+  "description: Read finished sessions of this project and propose rules for your review",
+  'argument-hint: "[how many sessions, 1 if left out]"',
+  "context: fork",
+  `agent: ${BIN}:session-reader`,
+  "background: false",
+  `allowed-tools: ${readerTools}`,
+], `Read finished sessions of the project in \${CLAUDE_PROJECT_DIR} and hand in your proposals. How many sessions the user asked for: "$ARGUMENTS". If that is empty, read one.`);
+// Approving and switching on or off need a person at a terminal, where the plugin puts no command.
+const paste = (name, args, description, what) => skill(name, [`description: ${description}`], `The user ${what}. That needs a person at a terminal, so don't run it. Reply with only this: they can paste this line in their own terminal.
+
+\`\`\`bash
+node "\${CLAUDE_PLUGIN_ROOT}/cli.mjs" ${args} "\${CLAUDE_PROJECT_DIR}"
+\`\`\``);
+paste("review", "review", "Get the terminal command to accept or reject proposals", "wants to review the proposals that wait for them");
+paste("start", "init", `Get the terminal command to turn ${BIN} on in this project`, `wants to turn ${BIN} on in this project`);
+paste("off", "off", `Get the terminal command to turn ${BIN} off in this project`, `wants to turn ${BIN} off in this project`);
+
+skill("tidy", [
+  "description: Check the approved rules for outdated, double or unclear ones, and propose changes for your review",
+  "context: fork",
+  `agent: ${BIN}:rule-checker`,
+  "background: false",
+  `allowed-tools: ${tidyTools}`,
+], "Check the approved entries of the project in ${CLAUDE_PROJECT_DIR} and propose changes where they are needed.");
+
+// The subagent that reads. Its two tools are all it has, so nothing in a session can
+// make it read files, run commands or go online.
+const load = async (file) => {
+  const { outputFiles: [js] } = await build({ entryPoints: [file], bundle: true, format: "esm", write: false });
+  return import(`data:text/javascript;base64,${Buffer.from(js.contents).toString("base64")}`);
+};
+const { READER_PROMPT } = await load("src/audit/audit-prompt.ts");
+const { TIDY_PROMPT } = await load("src/agents/kb-prompt.ts");
+mkdirSync(`${out}/plugin/agents`, { recursive: true });
+writeFileSync(`${out}/plugin/agents/session-reader.md`, `---
+name: session-reader
+description: Reads finished sessions. Only for the /${BIN}:dream command, which the user types. Never start it yourself.
+tools: ${readerTools}
+model: haiku
+---
+
+${READER_PROMPT}
+`);
+
+writeFileSync(`${out}/plugin/agents/rule-checker.md`, `---
+name: rule-checker
+description: Checks the approved entries and proposes changes. Only for the /${BIN}:tidy command, which the user types. Never start it yourself.
+tools: ${tidyTools}
+model: sonnet
+---
+
+${TIDY_PROMPT}
+`);
+
+// The licence and the notice travel with every copy.
+cpSync("LICENSE", `${out}/plugin/LICENSE`);
+cpSync("NOTICE.md", `${out}/plugin/NOTICE.md`);
+cpSync("PRIVACY.md", `${out}/plugin/PRIVACY.md`);
+// The libraries inside the bundle ask for the same. Their folder can be a link, and then the paths start elsewhere.
+const packages = [...new Set(Object.keys(plugin.metafile.inputs).map((f) => /^(?:.*\/)?node_modules\/((?:@[^/]+\/)?[^/]+)\//.exec(f)?.[1]).filter(Boolean))].sort();
+writeFileSync(`${out}/plugin/THIRD-PARTY.md`, `# Libraries in this plugin\n\nTheir code is in \`server.mjs\` and \`chunks/\`. Each keeps its own licence.\n` + packages.map((name) => {
+  const dir = `node_modules/${name}`;
+  const { version, license } = JSON.parse(readFileSync(`${dir}/package.json`, "utf-8"));
+  const file = readdirSync(dir).find((f) => /^licen[cs]e(\.|$)/i.test(f));
+  if (!file) throw new Error(`${name} has no licence file to pass on`);
+  return `\n## ${name} ${version} (${license})\n\n\`\`\`text\n${readFileSync(`${dir}/${file}`, "utf-8").trim()}\n\`\`\`\n`;
+}).join(""));
+cpSync("templates/plugin-README.md", `${out}/plugin/README.md`);
+
+console.log(`Build complete${isPublic ? ", for publishing" : ""}.`);

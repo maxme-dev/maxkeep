@@ -1,0 +1,23 @@
+{
+  "name": "maxme",
+  "version": "0.7.0-beta.1",
+  "description": "Project memory, decisions and safety rules for Claude Code. Based on AXME Code (MIT).",
+  "author": {
+    "name": "MAXME",
+    "url": "https://github.com/maxme-dev"
+  },
+  "homepage": "https://github.com/maxme-dev/maxme",
+  "repository": "https://github.com/maxme-dev/maxme",
+  "license": "MIT",
+  "keywords": [
+    "memory",
+    "decisions",
+    "safety",
+    "guardrails",
+    "context-engineering",
+    "mcp-server",
+    "knowledge-base",
+    "session-continuity"
+  ],
+  "mcpServers": "./.mcp.json"
+}

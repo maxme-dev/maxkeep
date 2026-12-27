@@ -1,0 +1,69 @@
+{
+  "name": "maxme",
+  "version": "0.7.0-beta.1",
+  "description": "Project memory, decisions and safety rules for Claude Code",
+  "type": "module",
+  "main": "./dist/server.js",
+  "bin": {
+    "maxme": "./dist/maxme.js"
+  },
+  "scripts": {
+    "build": "node build.mjs",
+    "build:public": "node build.mjs --public",
+    "build:plugin": "node scripts/make-plugin.mjs",
+    "prepack": "npm run build:public",
+    "start": "node dist/server.js",
+    "dev": "tsx src/cli.ts",
+    "test": "node scripts/run-tests.mjs",
+    "lint": "tsc --noEmit",
+    "release:rehearse": "node scripts/release.mjs 0.7.0-beta.1 --rehearse"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@anthropic-ai/claude-agent-sdk": "^0.2.112",
+    "@modelcontextprotocol/sdk": "^1.29.0",
+    "js-yaml": "^4.1.0"
+  },
+  "peerDependencies": {
+    "@cursor/sdk": "1.0.12"
+  },
+  "peerDependenciesMeta": {
+    "@cursor/sdk": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@types/js-yaml": "^4.0.9",
+    "@types/node": "^22.0.0",
+    "esbuild": "^0.25.0",
+    "tsx": "^4.20.0",
+    "typescript": "^5.9.0"
+  },
+  "license": "MIT",
+  "homepage": "https://maxme.dev",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/maxme-dev/maxme.git"
+  },
+  "bugs": "https://github.com/maxme-dev/maxme/issues",
+  "keywords": [
+    "mcp",
+    "claude-code",
+    "ai-agent",
+    "developer-tools"
+  ],
+  "files": [
+    "dist",
+    "!dist/plugin",
+    "templates",
+    "README.md",
+    "LICENSE",
+    "NOTICE.md"
+  ],
+  "overrides": {
+    "@anthropic-ai/sdk": ">=0.81.0"
+  },
+  "private": true
+}

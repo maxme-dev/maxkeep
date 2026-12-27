@@ -1,0 +1,155 @@
+# MAXME
+
+**You decide which rules Claude Code works with, and risky commands are stopped
+before they run.**
+
+You tell Claude the same things again and again: prices are stored in cents, never
+touch the old API, don't push to `main`. MAXME is a Claude Code plugin that turns
+those moments into rules. Claude suggests one, you read the exact text, and only
+what you approve is used in later sessions.
+
+> **This is a beta with little everyday use so far.** It has automated tests, but we
+> haven't measured whether it makes Claude's work better. Try it in a project you
+> can afford to break.
+
+## How it looks
+
+While you work, you say something worth keeping:
+
+> We store prices in cents, always.
+
+Claude can propose it as a rule. Nothing changes yet. When you're ready, you review
+it in your terminal (shortened here):
+
+```text
+[1 of 1] New rule
+Store prices in cents
+
+  Store prices as whole cents, never as decimals.
+
+  Applies to: src/billing/**
+
+  Quoted by the agent: "we store prices in cents, always"
+
+[a]ccept  [e]dit  [r]eject  [s]kip  [q]uit: a
+Saved as R-001.
+```
+
+From the next session on, Claude Code loads that rule when it opens a file in
+`src/billing/`. You can always see where a rule came from, and take it out again.
+
+## What you get
+
+**Only rules you approved.** Each one is a small text file in your
+project, with its source and date. MAXME never writes to your `CLAUDE.md`.
+
+**Rules you forgot to write down.** Type `/maxme:dream`, and it reads a finished
+session and suggests what is worth keeping. You approve those the same way.
+
+**A safety gate.** Before Claude runs a command or opens a file, fixed rules check
+it. No AI is involved in the answer.
+
+| Claude tries | The gate |
+|---|---|
+| `git push` while on `main` | blocks it |
+| `git push --force` | blocks it |
+| `npm publish` | blocks it |
+| `cat .env` | blocks it |
+| `git tag v1.0.0` | asks you |
+| `npm test` | lets it through |
+
+**A memory of past sessions.** Ask "what did we decide about the checkout?", and
+Claude can search what you both wrote in this project's earlier sessions.
+
+**A record.** You can list every rule, see when it last loaded, and see what the
+gate stopped.
+
+## Get started
+
+You need [Claude Code](https://code.claude.com/docs) 2.1.295 or newer, Node 20 or
+newer, and git. You don't need an API key or an account.
+
+**1. Install the plugin.** Type this in Claude Code, then restart it:
+
+```text
+/plugin marketplace add maxme-dev/maxme
+/plugin install maxme@maxme
+```
+
+**2. Turn it on in one project.** Open the project in Claude Code and type:
+
+```text
+/maxme:start
+```
+
+It gives you one line to paste in your terminal. The safety gate is on from your
+next Claude Code session.
+
+**3. Make your first rule.** Tell Claude: "Propose a rule: use British spelling in
+`docs/`." Then type `/maxme:review` and paste the line it gives you.
+
+Why the pasting? Only a person may turn MAXME on or off, or approve a rule. Claude is
+blocked from doing it, so these steps happen in your own terminal.
+
+## The five commands
+
+| In Claude Code | What it does |
+|---|---|
+| `/maxme:start` | Turns MAXME on in this project |
+| `/maxme:review` | Shows the suggestions, for you to accept, edit or reject |
+| `/maxme:dream` | Reads a finished session and suggests rules |
+| `/maxme:tidy` | Finds outdated, double or unclear rules and suggests changes |
+| `/maxme:off` | Turns MAXME off in this project and keeps your rules |
+
+`start`, `review` and `off` give you a line for your terminal. The
+[guide](GUIDE.md#commands) has the rest, such as listing rules, reading the
+log, and rules of your own for every project.
+
+## What it can't do
+
+- **The gate stops mistakes, not attacks.** A disguised command, or one inside a
+  script, can get through. So can ordinary ones that no rule names, such as
+  `rm -rf src`. Keep backups and branch protection.
+- **Claude can still ignore a rule.** MAXME makes sure a rule is there to load, not
+  that Claude follows it.
+- **A project you cloned starts unprotected.** If it brings its own MAXME rules, the
+  gate stays off until you say you trust them.
+  [Read this first](GUIDE.md#projects-you-cloned).
+- **It works with Claude Code only.**
+
+[SECURITY.md](SECURITY.md) explains what the gate covers and how to report a problem.
+
+## Your data
+
+MAXME has no server, no account and no tracking. Your rules and logs are plain files
+on your computer. Rules are saved in the project, so they go into git with it unless
+you [switch that off](GUIDE.md#what-it-writes-and-where).
+
+Claude Code sends Anthropic what it works with, and that includes the rules it loads,
+the sessions `/maxme:dream` reads and what a search of past sessions finds. Text that
+looks like a key or password is taken out of those sessions first, but no filter
+catches everything. The guide lists
+[everything that leaves your computer](GUIDE.md#what-leaves-your-computer), and
+[PRIVACY.md](PRIVACY.md) sums up what is read and kept.
+
+## Remove it
+
+1. Type `/maxme:off` in each project where it is on, and paste the line.
+2. In Claude Code, type `/plugin uninstall maxme@maxme`, then
+   `/plugin marketplace remove maxme`.
+3. Delete `~/.maxme/`, and `.maxme/` in each project if you don't want to keep your
+   rules.
+
+If you turned on rules for every project, or built MAXME from source, follow the
+[full steps](GUIDE.md#turning-it-off-or-removing-it) instead. The order matters.
+
+## More
+
+- [Guide](GUIDE.md): all commands, settings and files
+- [Contributing](CONTRIBUTING.md): build it, test it, change it
+- [Changelog](CHANGELOG.md)
+
+MAXME is inspired by and built from [AXME Code](https://github.com/AxmeAI/axme-code);
+I made my own because I wanted to see and control which rules Claude gets, with none
+changing without my approval. It is released under the [MIT licence](LICENSE), and the
+[notice](NOTICE.md) says what comes from AXME Code.

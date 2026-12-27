@@ -1,0 +1,248 @@
+# MAXME guide
+
+The details behind the [README](README.md): every command, what is stored where,
+and how to remove everything.
+
+- [Commands](#commands)
+- [Finding rules in finished sessions](#finding-rules-in-finished-sessions)
+- [Your own rules, for every project](#your-own-rules-for-every-project)
+- [Searching past sessions](#searching-past-sessions)
+- [Changing the safety rules](#changing-the-safety-rules)
+- [Projects you cloned](#projects-you-cloned)
+- [What it writes, and where](#what-it-writes-and-where)
+- [What leaves your computer](#what-leaves-your-computer)
+- [Turning it off or removing it](#turning-it-off-or-removing-it)
+- [If something goes wrong](#if-something-goes-wrong)
+- [Moving from EchoMem](#moving-from-echomem)
+
+## Commands
+
+**In Claude Code**, with the plugin:
+
+| Type | What it does |
+|---|---|
+| `/maxme:start` | Gives you the line that turns MAXME on in this project |
+| `/maxme:dream` | Reads one finished session and proposes rules. `/maxme:dream 5` reads up to five |
+| `/maxme:review` | Gives you the line that goes through the proposals |
+| `/maxme:tidy` | Looks for outdated, double or unclear entries and proposes changes. It changes nothing itself |
+| `/maxme:off` | Gives you the line that turns MAXME off in this project |
+
+**In your terminal.** The plugin doesn't put a `maxme` command there. To run one
+of these, take the line from `/maxme:review`, replace everything after `cli.mjs"`
+with what follows `maxme` in this table, and run it in the project's folder:
+
+| Command | What it does |
+|---|---|
+| `maxme init`, `maxme review`, `maxme off` | The same as the lines above |
+| `maxme rules`, `maxme rules R-001` | List the rules, or show one with its quote and history |
+| `maxme retire R-001` | Take out one rule. The original goes to an archive |
+| `maxme personal` | Your own preferences and lessons, for every project. See below |
+| `maxme log` | Which rules loaded, and what the gate blocked or asked about |
+| `maxme check` | Check that the rule files match what you approved. Exits with 1 if not, and needs no login, so it works in CI |
+| `maxme hook test "npm publish"` | Show what the gate would answer. Runs nothing |
+| `maxme status` | A short overview |
+| `maxme config` | Show the settings |
+| `maxme self-test` | Check that the installation works. Needs no login |
+| `maxme trust` | Let a cloned project's own `.maxme/` count |
+
+If you use these often, a build from source gives you a real `maxme` command. See
+[CONTRIBUTING.md](CONTRIBUTING.md#set-up). Install the plugin first: `maxme init`
+then leaves the hooks and tools to it.
+
+## Finding rules in finished sessions
+
+In Claude Code, in a project where MAXME is on:
+
+```text
+/maxme:dream
+```
+
+It looks for rules only when you type this. It reads one session, or as many as
+you ask for, and puts proposals in your inbox. It changes no rules.
+
+- **No API key.** It runs inside your own Claude Code, on a Haiku model, and
+  counts toward your usage there.
+- **Only you can start it.** The gate blocks Claude from doing so.
+- **What the reader can do.** It is a separate agent with two tools: get the next
+  session, and hand in proposals. It can't open files, run commands or go online.
+  MAXME checks that it read every part, and drops a proposal if its quote isn't
+  in the session.
+- **What is left out.** Long output is cut, anything that looks like a key or
+  password is replaced, and text inside `<private>` tags is removed. No filter
+  catches everything.
+
+We haven't measured yet how good the proposals from `/maxme:dream` or
+`/maxme:tidy` are.
+
+The plugin never starts a model itself. Only a build from source has
+`maxme dream`, `propose`, `audit-kb` and `import echomem`, which do, and
+`maxme auth`, which sets how they sign in.
+
+## Your own rules, for every project
+
+Preferences and lessons are about you, not about one project. They are kept in
+`~/.maxme/` and never go into a repo. They have a switch of their own, which is
+**off** until you turn it on:
+
+- `maxme personal on` lets Claude Code load them in every project, also where
+  MAXME isn't turned on. The rule files go into `rules/maxme/` in your Claude
+  folder: `~/.claude/`, or the one that `CLAUDE_CONFIG_DIR` names.
+- `maxme personal off` takes those files away and keeps what you approved.
+- `maxme personal` shows what there is, and `maxme personal review` goes through
+  proposals that came from no project.
+
+When you accept one, you choose whether it loads in every session or only when
+Claude looks it up. Those for every session get 2,000 characters together.
+
+## Searching past sessions
+
+Ask Claude something like "what did we say about the checkout last month?".
+`recall` then searches what you and Claude wrote in this project's earlier
+sessions, which Claude Code keeps on your computer. MAXME makes no copy or index.
+
+This works in every project where MAXME is on, and has no switch of its own.
+Claude can also search by itself when you mention something from before. What it
+finds becomes part of the session you are in, and so goes to Anthropic.
+
+- **Other projects** are for when you ask about them. Claude is told so, but
+  nothing blocks it. To be sure, leave a folder out.
+- **To leave a folder out completely**, with everything in it:
+  `maxme config set --user history.skip "/path/to/client, ~/private"`. A project
+  can't change this.
+- Anything that looks like a key or password is replaced, and text inside
+  `<private>` tags is removed. No filter catches everything.
+- Results are marked as history. An approved rule always wins.
+- It goes from new to old and stops after 20 seconds. It then says how many older
+  sessions it didn't reach.
+
+## Changing the safety rules
+
+Add a rule by accepting a safety proposal in `maxme review`, or edit
+`.maxme/safety/rules.yaml` yourself. **A list in that file replaces the standard
+list of the same name.** If you write `deniedPrefixes` by hand, include the
+standard entries you want to keep. Adding a rule through the review does that
+for you.
+
+Test the result with `maxme hook test "<command>"`. It runs nothing.
+
+## Projects you cloned
+
+A cloned project can bring its own `.maxme/` folder. MAXME ignores that folder
+until you trust the project on your computer. `/maxme:start` gives you the line for
+that too, or run `maxme trust`. It shows what the project changes and then asks.
+Two things to know:
+
+- **Until you do, there is no safety gate in that project,** not even with the
+  standard rules.
+- **Rule files load anyway.** Claude Code reads `.claude/rules/maxme/` by
+  itself. Look at those files before you work in a project you don't know.
+
+Trust covers later changes too, such as those from a `git pull`. After you move
+or rename a project, you have to trust it again.
+
+## What it writes, and where
+
+**In a project where you turned it on:**
+
+| Path | Holds | In git? |
+|---|---|---|
+| `.maxme/rules/`, `decisions/`, `gotchas/`, `archive/` | What you approved, and what you retired | Yes |
+| `.maxme/safety/rules.yaml` | The project's own gate rules, once you add one | Yes |
+| `.maxme/config.yaml` | Settings | Yes |
+| Everything else in `.maxme/` | Inbox, queue, logs and session records | No |
+| `.claude/rules/maxme/` | The files Claude Code loads. Don't edit them | Yes |
+| `.mcp.json` | One added server, `maxme`. Not with the plugin | Up to you |
+
+Approved rules contain the quote they rest on, so read them before you push. To
+keep all of it out of git, run `maxme config set git off`. That covers
+`.maxme/` and the rule files, but not `.mcp.json`.
+
+**In your home folder:**
+
+| Path | Holds |
+|---|---|
+| `~/.maxme/` | Your trusted projects, your settings, your own preferences and lessons, and the copy of your memories if you imported from EchoMem. Without the plugin, also the file the hooks start |
+| `~/.claude/rules/maxme/` | Your own rules, only while `maxme personal` is on. If you set `CLAUDE_CONFIG_DIR`, they go there |
+| `~/.claude/settings.json` | Without the plugin: four hooks, added once for all projects. They do nothing where MAXME isn't on. If you set `CLAUDE_CONFIG_DIR`, they go there |
+
+Claude Code keeps the plugin itself, with its hooks and tools, in its own plugin
+folder.
+
+## What leaves your computer
+
+There is no MAXME server, no account and no usage tracking.
+[PRIVACY.md](PRIVACY.md) sums up what is read and kept. This is all that goes out:
+
+- `/maxme:dream` sends the trimmed text of a finished session to Anthropic,
+  through your own Claude Code.
+- `/maxme:tidy` sends your approved entries, and the project files it opens to
+  check them, the same way.
+- What `recall` finds in past sessions goes to Anthropic as part of the session you
+  are in, and so do your own rules while `maxme personal` is on.
+- With the setting `commit_tag` on, the gate may run `gh pr view` when you
+  commit or push. It is off by default.
+- `maxme status` can ask GitHub for a newer version. This is off for now.
+
+Rules that Claude loads become part of your Claude Code session, like any other
+file it reads. In a build from source, `maxme dream`, `propose`, `audit-kb`
+and `import echomem` also send session text, project files or your EchoMem
+memories to the model provider you sign in with.
+
+## Turning it off or removing it
+
+To turn it off in one project, type `/maxme:off` and paste the line, or run
+`maxme off`. This removes the rule files and stops the gate there. Your approved
+rules stay in `.maxme/`, and `/maxme:start` turns it on again.
+
+**There is no uninstall command yet.** To remove MAXME completely, keep to this
+order:
+
+1. Turn it off in each project where it is on, and run `maxme personal off`.
+   Otherwise Claude Code keeps loading the rule files. `~/.maxme/trusted` lists the
+   projects you turned on or trusted.
+2. Remove the plugin and its marketplace, in Claude Code:
+   `/plugin uninstall maxme@maxme`, then `/plugin marketplace remove maxme`.
+   An unused copy of the plugin can stay behind in Claude Code's own cache.
+3. If you ever ran `maxme init` without the plugin, open
+   `~/.claude/settings.json` and delete the four hooks whose command contains
+   `maxme.mjs`. They are under `PreToolUse`, `PostToolUse`, `SessionEnd` and
+   `InstructionsLoaded`. Leave your other hooks.
+4. If you built it from source and ran `npm link`: `npm uninstall -g maxme`.
+5. Delete `~/.maxme/`. It holds your accepted preferences and lessons, so copy
+   those first if you want them. A build from source may also have made
+   `~/.config/maxme/`.
+6. In each project, delete `.maxme/` if you don't want to keep your rules.
+
+**Don't delete `~/.maxme/` before step 3.** Those hooks start a file in it. If
+that file is missing, Claude Code blocks every tool call, in every project.
+
+## If something goes wrong
+
+- **Every command is blocked.** The message says why. Often `rules.yaml` has a
+  mistake: fix the file. If you use MAXME without the plugin, its folder may have
+  moved: install it again and run `maxme init`.
+- **Claude doesn't have the `propose` tool.** Check that the plugin is on in
+  `/plugin`, then start a new session. Without the plugin, check that
+  `maxme --version` works in a new terminal.
+- **You aren't sure what is wrong.** `maxme self-test` checks the installation. It
+  needs no login.
+- **The tools are listed twice.** The project was set up before you installed the
+  plugin. Delete the `maxme` entry from its `.mcp.json`.
+
+## Moving from EchoMem
+
+**This needs a build from source** ([CONTRIBUTING.md](CONTRIBUTING.md#set-up)). It
+runs a model, and the plugin never starts one, so the plugin can't import.
+
+`maxme import echomem <export.json>` goes once through an EchoMem export: a JSON
+list in which each memory has a `title`, a `text`, and if known an `id` and a `time`.
+
+- Haiku picks the preferences and lessons that hold in every project, in your own
+  Claude Code. Each pick has to quote its memory. What one of your projects already
+  has, and what you rejected before, is left out.
+- They wait for you in `maxme personal review`. Nothing is in force before that. Two
+  runs don't pick exactly the same, so look at the list yourself.
+- The history of your projects isn't proposed. A copy of all memories, without secrets,
+  goes to `~/.maxme/history/`, and `recall` searches it when you ask about all your
+  projects. `history.skip` can't leave out parts of it, because a memory doesn't
+  say which folder it was about. Delete the file if you don't want it searched.

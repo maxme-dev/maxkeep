@@ -1,0 +1,3 @@
+#!/bin/bash
+PLUGIN_DIR="$(cd "$(dirname "$0")/.." && pwd)"
+exec node "$PLUGIN_DIR/cli.mjs" "$@"
