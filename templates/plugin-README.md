@@ -51,7 +51,7 @@ they do nothing and keep nothing.
 | `SessionStart` | Tells Claude that MAXME is on. Keeps nothing |
 | `PreToolUse` | Checks each tool call against the safety rules and blocks or asks. Notes the session, and what it stopped. If the check itself fails, the call is blocked |
 | `PostToolUse` | Notes which file Claude changed |
-| `SessionEnd` | Puts the session on the list of those `/maxme:dream` can read |
+| `SessionEnd` | Puts the session on the list of those `/maxme:dream` can read. Looks in Claude Code's file of this session for rules that loaded and weren't noted |
 | `InstructionsLoaded` | Notes which of MAXME's rules loaded |
 
 Claude gets three tools: `propose` puts a suggestion in your inbox, `recall` looks up
