@@ -38,6 +38,16 @@ Saved as R-001.
 From the next session on, Claude Code loads that rule when it opens a file in
 `src/billing/`. You can always see where a rule came from, and take it out again.
 
+## How it works
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="images/how-it-works-dark.svg">
+  <img src="images/how-it-works-light.svg" width="440" alt="How MAXME works. Rules: 1. You work with Claude Code. 2. Suggestions wait in an inbox. 3. You accept, edit or reject each one. 4. Each accepted rule becomes a small file that later sessions load, and the loop starts again. Safety gate, separate from the rules: when Claude wants to run a command or open a file, fixed rules allow it, ask you, or block it.">
+</picture>
+
+MAXME does two separate jobs. The rules guide Claude, and only you decide which ones
+count. The gate stops commands it knows are risky, even if Claude forgets a rule.
+
 ## What you get
 
 **Only rules you approved.** Each one is a small text file in your
