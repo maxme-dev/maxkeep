@@ -9,7 +9,7 @@
  */
 
 import { homedir } from "node:os";
-import { isAbsolute, join } from "node:path";
+import { isAbsolute, join, normalize } from "node:path";
 import { readFileSync } from "node:fs";
 import yaml from "js-yaml";
 import { PRODUCT, STORAGE_DIR } from "../brand.js";
@@ -53,7 +53,7 @@ const bool = (raw: unknown) => {
 /** A list, or one text with commas. `~` is the home folder. */
 const folders = (raw: unknown) => {
   const list = (Array.isArray(raw) ? raw : typeof raw === "string" ? raw.split(",") : [undefined])
-    .map((d) => (typeof d === "string" ? d.trim().replace(/^~(?=$|[\\/])/, homedir()) : ""));
+    .map((d) => (typeof d === "string" && d.trim() ? normalize(d.trim().replace(/^~(?=$|[\\/])/, () => homedir())) : ""));
   const given = Array.isArray(raw) ? list : list.filter(Boolean);
   return given.every((d) => isAbsolute(d)) && (Array.isArray(raw) || typeof raw === "string") ? given : undefined;
 };

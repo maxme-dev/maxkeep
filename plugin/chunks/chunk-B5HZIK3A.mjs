@@ -15,7 +15,7 @@ import {
 
 // src/storage/config.ts
 import { homedir } from "node:os";
-import { isAbsolute, join } from "node:path";
+import { isAbsolute, join, normalize } from "node:path";
 import { readFileSync } from "node:fs";
 var CONFIG_FILE = "config.yaml";
 var ConfigError = class extends Error {
@@ -31,7 +31,7 @@ var bool = (raw) => {
   return void 0;
 };
 var folders = (raw) => {
-  const list = (Array.isArray(raw) ? raw : typeof raw === "string" ? raw.split(",") : [void 0]).map((d) => typeof d === "string" ? d.trim().replace(/^~(?=$|[\\/])/, homedir()) : "");
+  const list = (Array.isArray(raw) ? raw : typeof raw === "string" ? raw.split(",") : [void 0]).map((d) => typeof d === "string" && d.trim() ? normalize(d.trim().replace(/^~(?=$|[\\/])/, () => homedir())) : "");
   const given = Array.isArray(raw) ? list : list.filter(Boolean);
   return given.every((d) => isAbsolute(d)) && (Array.isArray(raw) || typeof raw === "string") ? given : void 0;
 };

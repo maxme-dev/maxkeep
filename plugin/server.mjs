@@ -59,7 +59,7 @@ import {
 } from "./chunks/chunk-CCQ3YCOE.mjs";
 import {
   waitingProposals
-} from "./chunks/chunk-VMD5S6HF.mjs";
+} from "./chunks/chunk-6I7WVSP7.mjs";
 import {
   clearClaudeSessionMapping,
   clearLegacyActiveSession,
@@ -88,7 +88,7 @@ import {
   listScopedMemories,
   personalEntries,
   sameFamily
-} from "./chunks/chunk-CLLWYKLH.mjs";
+} from "./chunks/chunk-3XOZBADA.mjs";
 import {
   checkText,
   clean,
@@ -100,15 +100,15 @@ import {
   redactSecrets,
   repairArguments,
   requireText
-} from "./chunks/chunk-BOPDFTDB.mjs";
+} from "./chunks/chunk-ZJJAU63M.mjs";
 import {
   isOn,
   projectAt
 } from "./chunks/chunk-MTXSS2MU.mjs";
-import "./chunks/chunk-IGWGNZVK.mjs";
+import "./chunks/chunk-UJZ5ELMS.mjs";
 import {
   readConfig
-} from "./chunks/chunk-S77ASKRF.mjs";
+} from "./chunks/chunk-B5HZIK3A.mjs";
 import {
   APP_VERSION
 } from "./chunks/chunk-LEXWVZLY.mjs";

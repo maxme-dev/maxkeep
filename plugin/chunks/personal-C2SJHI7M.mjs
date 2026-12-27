@@ -1,7 +1,7 @@
 import {
   reviewInbox,
   waitingProposals
-} from "./chunk-VMD5S6HF.mjs";
+} from "./chunk-6I7WVSP7.mjs";
 import {
   addToInbox,
   proposalKey,
@@ -11,7 +11,7 @@ import {
 import "./chunk-IG2HWB3L.mjs";
 import {
   personalEntries
-} from "./chunk-CLLWYKLH.mjs";
+} from "./chunk-3XOZBADA.mjs";
 import {
   PERSONAL_LIMIT,
   alwaysLoaded,
@@ -27,10 +27,10 @@ import {
   updateRuleFiles,
   wantedPersonalFiles,
   withLock
-} from "./chunk-BOPDFTDB.mjs";
+} from "./chunk-ZJJAU63M.mjs";
 import "./chunk-MTXSS2MU.mjs";
-import "./chunk-IGWGNZVK.mjs";
-import "./chunk-S77ASKRF.mjs";
+import "./chunk-UJZ5ELMS.mjs";
+import "./chunk-B5HZIK3A.mjs";
 import "./chunk-LEXWVZLY.mjs";
 import "./chunk-LNTKUHOU.mjs";
 import {
