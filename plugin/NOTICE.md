@@ -8,4 +8,4 @@ The original copyright line and licence text are in [LICENSE](LICENSE) and must
 stay in every copy. MAXME is a separate project; AXME AI does not maintain or
 endorse it.
 
-Changes since the fork are listed in [CHANGELOG.md](CHANGELOG.md).
+Changes since the fork are listed in [CHANGELOG.md](https://github.com/maxme-dev/maxme/blob/main/CHANGELOG.md).
