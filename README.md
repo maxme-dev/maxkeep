@@ -1,4 +1,9 @@
-# MAXME
+<h1>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="images/logo-dark.svg">
+    <img src="images/logo-light.svg" width="280" alt="MAXME">
+  </picture>
+</h1>
 
 **You decide which rules Claude Code works with, and risky commands are stopped
 before they run.**
