@@ -11,7 +11,7 @@
 <text x="178.0" y="174" font-size="16" font-weight="600" fill="#1f2328" text-anchor="middle">2. Suggestions wait in an inbox</text>
 <text x="178.0" y="196" font-size="14" font-weight="400" fill="#59636e" text-anchor="middle">From Claude, or from /maxme:dream</text>
 <path d="M178.0 212 V237" fill="none" stroke="#8c959f" stroke-width="2" marker-end="url(#a)"/>
-<rect x="20" y="240" width="316" height="66" rx="8" fill="#ddf4ff" stroke="#0969da" stroke-width="2"/>
+<rect x="20" y="240" width="316" height="66" rx="8" fill="#eaeef2" stroke="#1f2328" stroke-width="2"/>
 <text x="178.0" y="268" font-size="16" font-weight="600" fill="#1f2328" text-anchor="middle">3. You accept, edit or reject</text>
 <text x="178.0" y="290" font-size="14" font-weight="400" fill="#59636e" text-anchor="middle">In your own terminal</text>
 <path d="M178.0 306 V331" fill="none" stroke="#8c959f" stroke-width="2" marker-end="url(#a)"/>
