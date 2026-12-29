@@ -101,16 +101,16 @@ Its commands and files use the short name, `maxme`, and its messages still say M
 /maxme:start
 ```
 
-It gives you one line to paste in your terminal. The safety gate is on from your
-next Claude Code session.
+A form asks you to confirm. The safety gate works from then on, and new sessions
+load your rules.
 
 **3. Make your first rule.** Tell Claude: "Propose a rule: use British spelling in
-`docs/`." Then type `/maxme:review` and paste the line it gives you.
+`docs/`." Then type `/maxme:review` and answer in the form.
 
-Why the pasting? Only a person may turn MAXME Keep on or off, or approve a rule. Claude is
-blocked from doing it, so these steps happen in your own terminal.
+Only a person may turn MAXME Keep on or off, or approve a rule. The form comes from
+the plugin and your answer goes straight back to it, so Claude takes no part.
 
-## The five commands
+## The commands
 
 | In Claude Code | What it does |
 |---|---|
@@ -118,10 +118,12 @@ blocked from doing it, so these steps happen in your own terminal.
 | `/maxme:review` | Shows the suggestions, for you to accept, edit or reject |
 | `/maxme:dream` | Reads a finished session and suggests rules |
 | `/maxme:tidy` | Finds outdated, double or unclear rules and suggests changes |
+| `/maxme:retire R-001` | Takes a rule out of use |
+| `/maxme:personal` | Turns your own rules, for every project, on or off |
 | `/maxme:off` | Turns MAXME Keep off in this project and keeps your rules |
 
-`start`, `review` and `off` give you a line for your terminal. The
-[guide](GUIDE.md#commands) has the rest, such as listing rules, reading the
+The terminal version of Claude Code cuts off long forms. There, `/maxme:review` gives
+you a line to paste in a terminal instead. The [guide](GUIDE.md#commands) has the rest, such as listing rules, reading the
 log, and rules of your own for every project.
 
 ## What it can't do
@@ -153,7 +155,7 @@ catches everything. The guide lists
 
 ## Remove it
 
-1. Type `/maxme:off` in each project where it is on, and paste the line.
+1. Type `/maxme:off` in each project where it is on.
 2. In Claude Code, type `/plugin uninstall maxme@maxme`, then
    `/plugin marketplace remove maxme`. Skip the second one if you installed MAXME
    Watch from here too, because it would remove that as well.

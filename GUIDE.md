@@ -21,19 +21,32 @@ stored where, and how to remove everything. This page says MAXME for short.
 
 | Type | What it does |
 |---|---|
-| `/maxme:start` | Gives you the line that turns MAXME on in this project |
+| `/maxme:start` | Turns MAXME on in this project |
 | `/maxme:dream` | Reads one finished session and proposes rules. `/maxme:dream 5` reads up to five |
-| `/maxme:review` | Gives you the line that goes through the proposals |
+| `/maxme:review` | Goes through the proposals, several in one form |
 | `/maxme:tidy` | Looks for outdated, double or unclear entries and proposes changes. It changes nothing itself |
-| `/maxme:off` | Gives you the line that turns MAXME off in this project |
+| `/maxme:retire R-001` | Takes out one rule. Without an ID, you choose from a list |
+| `/maxme:personal` | Turns your own rules, for every project, on or off |
+| `/maxme:off` | Turns MAXME off in this project |
+
+All but `dream` and `tidy` ask you in a form. It comes from the plugin, and your
+answer goes straight back to it, not through Claude. Nothing changes until you
+submit. In the review, an answer is filled in only where your own words back a new
+rule. Safety rules, your own rules and anything that looks like a rule you have
+stay on "Decide later" until you choose. Replacing a rule moves the old one to the
+archive.
+
+The forms need Claude Code 2.1.295 or later. Its terminal version cuts off long
+forms, so there `/maxme:review` gives you a line to paste in a terminal instead.
 
 **In your terminal.** The plugin doesn't put a `maxme` command there. To run one
-of these, take the line from `/maxme:review`, replace everything after `cli.mjs"`
-with what follows `maxme` in this table, and run it in the project's folder:
+of these, type `node "<plugin folder>/cli.mjs"` in the project's folder, and then what
+follows `maxme` in this table. The plugin folder is in the line that you get when you
+decline a form:
 
 | Command | What it does |
 |---|---|
-| `maxme init`, `maxme review`, `maxme off` | The same as the lines above |
+| `maxme init`, `maxme review`, `maxme off` | The same as in Claude Code, as questions in the terminal |
 | `maxme rules`, `maxme rules R-001` | List the rules, or show one with its quote and history |
 | `maxme retire R-001` | Take out one rule. The original goes to an archive |
 | `maxme personal` | Your own preferences and lessons, for every project. See below |
@@ -82,14 +95,14 @@ The plugin never starts a model itself. Only a build from source has
 
 Preferences and lessons are about you, not about one project. They are kept in
 `~/.maxme/` and never go into a repo. They have a switch of their own, which is
-**off** until you turn it on:
+**off** until you turn it on with `/maxme:personal`:
 
-- `maxme personal on` lets Claude Code load them in every project, also where
+- **On** lets Claude Code load them in every project, also where
   MAXME isn't turned on. The rule files go into `rules/maxme/` in your Claude
   folder: `~/.claude/`, or the one that `CLAUDE_CONFIG_DIR` names.
-- `maxme personal off` takes those files away and keeps what you approved.
-- `maxme personal` shows what there is, and `maxme personal review` goes through
-  proposals that came from no project.
+- **Off** takes those files away and keeps what you approved.
+- `maxme personal` shows what there is. `/maxme:review` also goes through proposals
+  that came from no project.
 
 When you accept one, you choose whether it loads in every session or only when
 Claude looks it up. Those for every session get 2,000 characters together.
@@ -128,8 +141,8 @@ Test the result with `maxme hook test "<command>"`. It runs nothing.
 ## Projects you cloned
 
 A cloned project can bring its own `.maxme/` folder. MAXME ignores that folder
-until you trust the project on your computer. `/maxme:start` gives you the line for
-that too, or run `maxme trust`. It shows what the project changes and then asks.
+until you trust the project on your computer. `/maxme:start` shows what
+the project changes and then asks. So does `maxme trust`.
 Two things to know:
 
 - **Until you do, there is no safety gate in that project,** not even with the
@@ -190,14 +203,15 @@ memories to the model provider you sign in with.
 
 ## Turning it off or removing it
 
-To turn it off in one project, type `/maxme:off` and paste the line, or run
-`maxme off`. This removes the rule files and stops the gate there. Your approved
+To turn it off in one project, type `/maxme:off`, or run `maxme off`. This
+removes the rule files and stops the gate there. Your approved
 rules stay in `.maxme/`, and `/maxme:start` turns it on again.
 
 **There is no uninstall command yet.** To remove MAXME completely, keep to this
 order:
 
-1. Turn it off in each project where it is on, and run `maxme personal off`.
+1. Turn it off in each project where it is on, and turn your own rules off with
+   `/maxme:personal`.
    Otherwise Claude Code keeps loading the rule files. `~/.maxme/trusted` lists the
    projects you turned on or trusted.
 2. Remove the plugin and its marketplace, in Claude Code:

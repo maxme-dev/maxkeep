@@ -33,7 +33,9 @@ import { logEvent } from "./storage/worklog.js";
 import { KINDS } from "./audit/check-proposals.js";
 import { SessionReader } from "./audit/reader.js";
 import { isPluginCopy } from "./setup/one-install.js";
-import { howToIn } from "./utils/how-to-run.js";
+import { CutOffError, inTerminalVersion, showsWhole, type AskForm } from "./forms/form.js";
+import { ACTIONS, runForPerson } from "./forms/person.js";
+import { howToIn, terminalLine } from "./utils/how-to-run.js";
 import { queueEndedSession, queueOrphanSessions } from "./audit/queue.js";
 import { APP_VERSION } from "./types.js";
 
@@ -194,7 +196,7 @@ function buildInstructions(): string {
   parts.push("Use `handoff` when the user ends the session or a long piece of work stops half way.");
   if (existsSync(join(defaultProjectPath, STORAGE_DIR, "plans", "handoff.md"))) parts.push('The last session left a handoff: read it with `recall` and id "handoff" if the user continues that work.');
   parts.push(`Only the user can change the safety rules, ${PRODUCT}'s own files and its hooks. When a command is blocked, tell the user which command and why, and don't look for a way around it. Publishing and releasing are for the user: prepare everything, then give them the commands.`);
-  if (isPluginCopy()) parts.push(`If the user has no \`${BIN}\` command in their terminal, they can type /${BIN}:review, /${BIN}:start or /${BIN}:off to get the line to paste there.`);
+  if (isPluginCopy()) parts.push(`If the user has no \`${BIN}\` command in their terminal, they can type /${BIN}:review, /${BIN}:start, /${BIN}:off, /${BIN}:personal or /${BIN}:retire in Claude Code, which asks them in a form.`);
   if (commitTagRequired()) {
     parts.push(`Every git commit and git push command must end with \`${GATE_MARKER} pr=<NUMBER|none> repo=<OWNER/REPO>\`, or it is blocked. Example: \`git commit -m "fix bug" ${GATE_MARKER} pr=42 repo=owner/name\`. Use pr=none if there is no PR yet.`);
   }
@@ -309,6 +311,34 @@ if (isPluginCopy()) {
     },
     annotations: label("Hand in proposals from a finished session", "adds"),
   }, async ({ project_path, proposals }) => answer(() => reader.submit(project_path ?? defaultProjectPath, proposals)));
+}
+
+// --- For the person: the hook on a typed command calls this, never an agent ---
+
+if (isPluginCopy()) {
+  const ask: AskForm = async (message, properties) => {
+    if (!showsWhole(message, inTerminalVersion())) throw new CutOffError();
+    // The person may take their time. The default would be a minute.
+    const r = await server.server.elicitInput({ mode: "form", message, requestedSchema: { type: "object", properties } }, { timeout: 3_600_000 });
+    return r.action === "accept" ? Object.fromEntries(Object.entries(r.content ?? {}).map(([k, v]) => [k, String(v)])) : null;
+  };
+  let open = false;
+  server.registerTool("user_form", {
+    description: `Opens a form for the user. Only for the commands that the user types, such as /${BIN}:review. It is blocked for agents.`,
+    inputSchema: { action: z.enum(ACTIONS), args: z.string().optional() },
+    annotations: label("Ask the user in a form", "replaces"),
+  }, async ({ action, args }) => {
+    let reason: string;
+    if (open) reason = "A form is open already. Answer or decline that one first.";
+    else {
+      open = true;
+      try { reason = await runForPerson(action, args ?? "", defaultProjectPath, ask); }
+      catch (err) { reason = `${(err as Error).message}\nWhat you submitted before this is saved. In a terminal, this does the same: ${terminalLine(`${action === "start" ? "init" : action}${args ? ` ${args}` : ""}`)}`; }
+      finally { open = false; }
+    }
+    // Blocking the command is what keeps the model out of it: the reason goes to the person only.
+    return { content: [{ type: "text" as const, text: JSON.stringify({ decision: "block", reason }) }] };
+  });
 }
 
 // --- Start server ---

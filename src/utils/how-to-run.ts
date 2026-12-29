@@ -8,7 +8,14 @@ import { dirname, join, resolve } from "node:path";
 import { BIN } from "../brand.js";
 import { isPluginCopy } from "../setup/one-install.js";
 
-const IN_CLAUDE: Record<string, string> = { init: "start", review: "review", off: "off" };
+const IN_CLAUDE: Record<string, string> = { init: "start", trust: "start", review: "review", off: "off", retire: "retire", personal: "personal", "personal on": "personal", "personal off": "personal", "personal review": "review" };
+
+/** The command in Claude Code for these arguments, without the project's path. */
+function inClaude(args: string): string | undefined {
+  if (Object.hasOwn(IN_CLAUDE, args)) return `/${BIN}:${IN_CLAUDE[args]}`;
+  const id = /^retire (\S+)$/.exec(args)?.[1];
+  return id && `/${BIN}:retire ${id}`;
+}
 
 /** The line for a terminal. */
 export function terminalLine(args: string): string {
@@ -18,7 +25,7 @@ export function terminalLine(args: string): string {
 }
 
 /** The shortest way that works. */
-export const howTo = (args: string): string => isPluginCopy() && IN_CLAUDE[args] ? `/${BIN}:${IN_CLAUDE[args]}` : terminalLine(args);
+export const howTo = (args: string): string => (isPluginCopy() ? inClaude(args) : undefined) ?? terminalLine(args);
 
 /** The same with the place to type it: `where` is said of a terminal. */
 export function howToIn(args: string, where: "in a terminal" | "in their own terminal"): string {
@@ -29,6 +36,6 @@ export function howToIn(args: string, where: "in a terminal" | "in their own ter
 /** For a command that was run without a person at a terminal. */
 export function needsPerson(args: string): string {
   const how = howTo(args);
-  if (how.startsWith("/")) return `This needs a person at a terminal. Type ${how} in Claude Code to get the line to paste there.`;
+  if (how.startsWith("/")) return `This needs a person at a terminal. Or type ${how} in Claude Code, which asks you in a form.`;
   return `\`${how}\` needs a person at a terminal.`;
 }

@@ -265,7 +265,7 @@ function archive(root: string, { file, ...entry }: StoredEntry, change: Partial<
 
 export const titleKey = (e: Pick<Entry, "title">) => e.title.toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, " ").trim();
 const COMMON = new Set("the and for not but with that this from are was has have can use when before after into only all any its you your must always never should".split(" "));
-const words = (e: Pick<Entry, "title" | "text">) =>
+export const words = (e: Pick<Entry, "title" | "text">) =>
   new Set((`${e.title} ${summary(e)}`.toLowerCase().match(/[\p{L}\p{M}\p{N}]{3,}/gu) ?? []).filter((w) => !COMMON.has(w)));
 
 /** Entries with the same title, or that share most of their words. The closest three. */

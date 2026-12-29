@@ -8,7 +8,21 @@
 - The marketplace also offers [MAXME Watch](https://github.com/maxme-dev/maxme-watch), a
   separate plugin.
 
+### Added
+
+- **Approving no longer needs a terminal** in the Claude app. `/maxme:review` shows up
+  to ten proposals in one form, with the choices written out, and
+  `/maxme:start` and `/maxme:off` ask in a form too. New are `/maxme:retire` and
+  `/maxme:personal`. The answers go straight to the plugin and never through Claude.
+  The terminal commands still work, and the terminal version of Claude Code, which cuts
+  off long forms, still gives you the line for the review.
+- The gate blocks Claude from opening these forms or answering them for you.
+
 ### Fixed
+
+- The review no longer offers to replace a rule only because it shares two common words
+  with the proposal.
+- In the terminal, `r` rejects a proposal and nothing else. Replacing a rule is now `p`.
 
 - `maxme log` also shows the rules that loaded at the start of a session in script
   mode (`claude -p`). There, Claude Code can load them before it runs the plugin's

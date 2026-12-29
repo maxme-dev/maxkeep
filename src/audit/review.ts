@@ -10,7 +10,7 @@ import { chmodSync } from "node:fs";
 import { ChangedError, mustMatch, ruleFile, showRuleFile, updateRuleFiles } from "../entries/rule-files.js";
 import { entriesLike, findApproved, isPersonalKind, retireApproved, sameFamily, saveApproved, type Approved } from "../entries/approved.js";
 import { KINDS, type EntryEvidence, type EntryKind } from "../entries/entry.js";
-import { findSimilar, personalDetail, titleKey, type SaveInput, type StoredEntry } from "../entries/store.js";
+import { findSimilar, personalDetail, titleKey, words, type SaveInput, type StoredEntry } from "../entries/store.js";
 import { appendLine } from "../storage/engine.js";
 import { personalIsOn } from "../storage/personal-switch.js";
 import { addWorkingRule, type SafetyRuleType } from "../storage/safety.js";
@@ -47,10 +47,10 @@ function answer(projectPath: string, p: InboxProposal, a: Pick<Answer, "answer" 
   chmodSync(path, 0o600);
 }
 
-const isPersonal = (p: InboxProposal) => isPersonalKind(p.kind);
+export const isPersonal = (p: InboxProposal) => isPersonalKind(p.kind);
 
 /** The text without its "Why:" part, and that part. "Replaces:" stays with the text. */
-function splitWhy(text: string): { text: string; why: string } {
+export function splitWhy(text: string): { text: string; why: string } {
   const m = /\nWhy: ([\s\S]*?)(?=\nReplaces: |$)/.exec(text);
   return m ? { text: text.slice(0, m.index) + text.slice(m.index + m[0].length), why: m[1] } : { text, why: "" };
 }
@@ -63,7 +63,7 @@ export function sameTitle(projectPath: string, p: InboxProposal): { name: string
 }
 
 /** The entry that a proposal wants to replace or retire. Throws if it is gone. */
-function targetOf(projectPath: string, p: InboxProposal): Approved {
+export function targetOf(projectPath: string, p: InboxProposal): Approved {
   const e = findApproved(projectPath, p.target ?? "");
   if (!e || !sameFamily(p.kind, e)) throw new Error(`${p.target} is no longer an active entry. Reject this, or skip it.`);
   return e;
@@ -108,7 +108,7 @@ export interface AcceptOptions {
  * The entry that accepting it would save.
  * Undefined if there is nothing to save. Throws like acceptProposal.
  */
-function previewOf(projectPath: string, p: InboxProposal, match: Pick<AcceptOptions, "id" | "how" | "paths" | "load"> = {}): StoredEntry | undefined {
+export function previewOf(projectPath: string, p: InboxProposal, match: Pick<AcceptOptions, "id" | "how" | "paths" | "load"> = {}): StoredEntry | undefined {
   if (p.kind === "safety" || p.change === "retire") return undefined;
   if (!p.change && !match.id && oneLine(sameTitle(projectPath, p)?.text ?? "") === oneLine(splitWhy(p.text).text)) return undefined;
   const on = p.change ? targetOf(projectPath, p) : match.id ? findApproved(projectPath, match.id) ?? undefined : undefined;
@@ -151,16 +151,28 @@ export function rejectProposal(projectPath: string, p: InboxProposal): void {
   answer(projectPath, p, { answer: "rejected" });
 }
 
-/** Up to three active rules and decisions that share the most words with the proposal. */
+/** Up to three active rules and decisions that share at least half of the words after "Replaces:", and two. */
 export function similarDecisions(projectPath: string, p: InboxProposal): Approved[] {
-  const words = (s: string) => new Set(s.toLowerCase().match(/[\p{L}\p{N}]{4,}/gu) ?? []);
-  const mine = words(`${p.title} ${p.text}`);
+  const named = [...words({ title: "", text: /^Replaces: (.*)/m.exec(p.text)?.[1] ?? "" })];
+  if (!named.length) return [];
+  const enough = Math.max(Math.min(2, named.length), named.length / 2);
   return entriesLike(projectPath, "decision")
-    .map((e) => ({ e, shared: [...words(`${e.title} ${e.text}`)].filter((w) => mine.has(w)).length }))
-    .filter((x) => x.shared >= 2)
+    .map((e) => { const theirs = words(e); return { e, shared: named.filter((w) => theirs.has(w)).length }; })
+    .filter((x) => x.shared >= enough)
     .sort((a, b) => b.shared - a.shared)
     .slice(0, 3)
     .map((x) => x.e);
+}
+
+/** The entries that a proposal looks like, or says it replaces. `same`: the one with its title. */
+export function lookAlikes(projectPath: string, p: InboxProposal): { same: Approved | undefined; says: boolean; matches: Approved[]; nothingNew: boolean } {
+  const same = sameTitle(projectPath, p);
+  const text = splitWhy(p.text).text;
+  if (p.change || p.kind === "safety") return { same: undefined, says: false, matches: [], nothingNew: false };
+  if (same && oneLine(same.text) === oneLine(text)) return { same: same.entry, says: false, matches: [], nothingNew: true };
+  const alike = findSimilar(entriesLike(projectPath, p.kind), { title: p.title, text });
+  const says = p.kind === "decision" || p.kind === "rule" ? similarDecisions(projectPath, p) : [];
+  return { same: same?.entry, says: says.length > 0, matches: [...new Map([...(same?.entry ? [same.entry] : []), ...alike, ...says].map((e) => [e.id, e])).values()], nothingNew: false };
 }
 
 // --- The conversation ---
@@ -308,24 +320,21 @@ interface Match { id?: string; how?: "replace" | "update"; load?: "always" | "se
 
 /** Shows the entries that look like this one and asks what to do. Null not to save. */
 async function chooseMatch(projectPath: string, p: InboxProposal, io: ReviewIo): Promise<Match | null> {
-  const same = sameTitle(projectPath, p);
-  if (same && oneLine(same.text) === oneLine(splitWhy(p.text).text)) return {}; // nothing new, only the answer is recorded
-  const alike = findSimilar(entriesLike(projectPath, p.kind), { title: p.title, text: splitWhy(p.text).text });
-  const says = /^Replaces: /m.test(p.text) && (p.kind === "decision" || p.kind === "rule") ? similarDecisions(projectPath, p) : [];
-  const matches = [...new Map([...(same?.entry ? [same.entry] : []), ...alike, ...says].map((e) => [e.id, e])).values()];
+  const { same, says, matches } = lookAlikes(projectPath, p); // with nothing new there are none, and only the answer is recorded
   if (matches.length === 0) return {};
 
   io.print([
-    says.length ? "It says it replaces something. These are the closest:" : "This looks like what you already have:",
-    ...matches.map((e) => `\n  ${e.id}  ${clean(e.title)}${e.id === same?.entry?.id ? " (same title)" : ""}\n${indent(indent(clean(e.text)))}`), "",
+    says ? "It says it replaces something. These are the closest:" : "This looks like what you already have:",
+    ...matches.map((e) => `\n  ${e.id}  ${clean(e.title)}${e.id === same?.id ? " (same title)" : ""}\n${indent(indent(clean(e.text)))}`), "",
   ].join("\n"));
+  // "r" rejects at the main question, so it means nothing here.
   // An update keeps the id, so it has to stay the same kind of entry.
   const canUpdate = matches.filter((e) => e.entry?.kind === p.kind);
   for (;;) {
-    const key = (await io.ask(`${canUpdate.length ? "[u]pdate it, same id  " : ""}[r]eplace it  keep [b]oth  [c]ancel: `))?.trim().toLowerCase();
+    const key = (await io.ask(`${canUpdate.length ? "[u]pdate it, same id  " : ""}re[p]lace it  keep [b]oth  [c]ancel: `))?.trim().toLowerCase();
     if (key === undefined || key === "c" || key === "cancel") return null;
     if (key === "b" || key === "both") return {};
-    const how = key === "r" || key === "replace" ? "replace" : (key === "u" || key === "update") && canUpdate.length ? "update" : null;
+    const how = key === "p" || key === "replace" ? "replace" : (key === "u" || key === "update") && canUpdate.length ? "update" : null;
     if (!how) continue;
     const from = how === "update" ? canUpdate : matches;
     if (from.length === 1 && matches.length === 1) return { id: from[0].id, how };

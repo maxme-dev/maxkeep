@@ -19,21 +19,24 @@ project until you turn it on there.
 
 | Type in Claude Code | What it does |
 |---|---|
-| `/maxme:start` | Gives you the line that turns MAXME on in this project |
+| `/maxme:start` | Turns MAXME on in this project |
 | `/maxme:dream` | Reads one finished session and proposes rules. `/maxme:dream 5` reads five |
-| `/maxme:review` | Gives you the line that shows the proposals, to accept or reject |
+| `/maxme:review` | Shows the proposals, to accept or reject |
 | `/maxme:tidy` | Looks for outdated, double or unclear rules and proposes changes. It changes nothing itself |
-| `/maxme:off` | Gives you the line that turns MAXME off in this project |
+| `/maxme:retire R-001` | Takes a rule out of use |
+| `/maxme:personal` | Turns your own rules, for every project, on or off |
+| `/maxme:off` | Turns MAXME off in this project |
 
-You paste those lines in your own terminal, because only a person can turn MAXME on
-or off and approve a rule.
+Only a person can turn MAXME on or off and approve a rule, so these commands ask you
+in a form. The terminal version of Claude Code cuts off long forms. There,
+`/maxme:review` gives you a line to paste in a terminal instead.
 
 ## Three examples
 
 Turn MAXME on first with `/maxme:start`, then start a new session.
 
 1. **Keep a rule.** Tell Claude: "We store prices in cents, always. Propose that as
-   a rule." Then type `/maxme:review`, paste the line and accept it. In the next
+   a rule." Then type `/maxme:review` and accept it. In the next
    session, ask: "How do we store prices here?"
 2. **See a command stopped.** Ask Claude: "Run `npm publish`." The gate blocks it
    before it runs, and Claude says why. Nothing is published.
@@ -49,6 +52,7 @@ they do nothing and keep nothing.
 | Hook | What it does in a project where MAXME is on |
 |---|---|
 | `SessionStart` | Tells Claude that MAXME is on. Keeps nothing |
+| `UserPromptExpansion` | Opens a form when you type one of the commands above, also where MAXME is off, so that you can turn it on. Claude doesn't get the command or your answer |
 | `PreToolUse` | Checks each tool call against the safety rules and blocks or asks. Notes the session, and what it stopped. If the check itself fails, the call is blocked |
 | `PostToolUse` | Notes which file Claude changed |
 | `SessionEnd` | Puts the session on the list of those `/maxme:dream` can read. Looks in Claude Code's file of this session for rules that loaded and weren't noted |
@@ -59,7 +63,8 @@ approved rules and earlier sessions, and `handoff` leaves a note for the next
 session. Two more, `read_session` and `submit_proposals`, are only for the agent
 behind `/maxme:dream`. That agent, `session-reader`, can't open files, run commands
 or go online. The one behind `/maxme:tidy`, `rule-checker`, can read files but not
-change them. Both start only when you type the command.
+change them. Both start only when you type the command. One more tool, `user_form`,
+opens those forms. The gate blocks Claude from calling it.
 
 - **Where it is kept:** in the project's `.maxme/` folder, in `.claude/rules/maxme/`
   (the rules Claude Code loads) and in `~/.maxme/` (your settings, the projects you
@@ -86,8 +91,7 @@ a script gets through, and so does one that no rule names.
 
 ## Remove it
 
-Type `/maxme:off` in each project where it is on and paste the line. Otherwise Claude
-Code keeps loading the approved rules. Then run `/plugin uninstall maxme@maxme`. Your
+Type `/maxme:off` in each project where it is on. Otherwise Claude Code keeps loading the approved rules. Then run `/plugin uninstall maxme@maxme`. Your
 rules stay in `.maxme/`; delete that folder and `~/.maxme/` if you don't want them.
 If you also used MAXME without the plugin, read the
 [guide](https://github.com/maxme-dev/maxme/blob/main/GUIDE.md#turning-it-off-or-removing-it)

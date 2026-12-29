@@ -28,7 +28,7 @@ import { claudeCodeInputAdapter, claudeCodeOutputAdapter } from "./adapters/clau
 import { cursorInputAdapter, cursorOutputAdapter } from "./adapters/cursor.js";
 import { codexInputAdapter, codexOutputAdapter } from "./adapters/codex.js";
 import type { DenyResult, HookInputAdapter, HookOutputAdapter, NormalizedHookEvent } from "./adapters/types.js";
-import { terminalLine } from "../utils/how-to-run.js";
+import { howTo, terminalLine } from "../utils/how-to-run.js";
 
 function adaptersFor(ide: IdeKind): { input: HookInputAdapter; output: HookOutputAdapter } {
   if (ide === "cursor") return { input: cursorInputAdapter, output: cursorOutputAdapter };
@@ -76,6 +76,15 @@ function findContainingRepo(filePath: string, workspaceRoot: string): string {
 /** The plugin's subagent that reads finished sessions. */
 const READER = "session-reader";
 
+/** What to tell an agent that tried a command which is for a person. */
+function onlyTheUser(command: string): string {
+  if (command.startsWith("/")) return `Only the user can run this, by typing ${command} in Claude Code.`;
+  const args = command.slice(BIN.length + 1);
+  if (args === "serve") return "Only the user can run this. Claude Code starts the server itself.";
+  const how = howTo(args.split(" ").slice(0, /^(?:personal|retire) /.test(args) ? 2 : 1).join(" "));
+  return how.startsWith("/") ? `Only the user can run this. Ask them to type ${how} in Claude Code.` : `Only the user can run this. Ask them to run it in their own terminal: ${terminalLine(args)}`;
+}
+
 /** The gate's answer for one tool call. Reads the rules, changes nothing. */
 export function decide(sessionOrigin: string, event: NormalizedHookEvent): SafetyVerdict {
   const tool_name = event.toolName ?? "";
@@ -109,7 +118,7 @@ export function decide(sessionOrigin: string, event: NormalizedHookEvent): Safet
   const cwd = typeof event.raw.cwd === "string" && event.raw.cwd ? event.raw.cwd : sessionOrigin;
   const ownCommand = typeof tool_input.command === "string" && !event.filePaths ? runsOwnCommand(tool_input.command) : null;
   const own: SafetyVerdict = ownCommand
-    ? { allowed: false, reason: `Only the user can run this. Ask them to run it in their own terminal: ${terminalLine(ownCommand.slice(BIN.length + 1))}` }
+    ? { allowed: false, reason: onlyTheUser(ownCommand) }
     : checkToolWrite({ tool: tool_name, input: tool_input, cwd, places: protectedPlaces(projects), filePaths: event.filePaths });
 
   if (!own.allowed) return own;
@@ -117,6 +126,7 @@ export function decide(sessionOrigin: string, event: NormalizedHookEvent): Safet
   // Reading finished sessions is for the user to start, with the plugin's command.
   const starts = (tool_name === "Agent" || tool_name === "Task") && new RegExp(`(?:^|:)${READER}$`).test(String(tool_input.subagent_type ?? ""));
   const reads = /^mcp__.*__(?:read_session|submit_proposals)$/.test(tool_name) && tool_name.includes(BIN) && event.raw.agent_type !== `${BIN}:${READER}`;
+  if (/^mcp__.*__user_form$/.test(tool_name) && tool_name.includes(BIN)) return { allowed: false, reason: `Only the user can open this form, by typing /${BIN}:review, /${BIN}:start, /${BIN}:off, /${BIN}:personal or /${BIN}:retire.` };
   if (starts || reads) return { allowed: false, reason: `Only the user can start reading finished sessions, by typing /${BIN}:dream.` };
 
   switch (tool_name) {

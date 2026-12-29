@@ -136,7 +136,7 @@ describe("reviewing proposals", () => {
     const { asked } = await review(["a", "c"]);
     assert.doesNotMatch(asked[1], /pdate/, "an older one can only be replaced");
     assert.deepEqual(stored(), []);
-    const { shown } = await review(["a", "r", ""]);
+    const { shown } = await review(["a", "p", ""]);
     assert.match(shown, /D-001 {2}Indent with tabs \(same title\)\n {4}Use tabs in Go files\./);
     assert.deepEqual(approvedEntries(dir).map((e) => [e.id, e.entry?.supersedes, e.enforce]), [["R-001", ["D-001"], "required"]]);
     assert.equal(listDecisions(dir, { includeAll: true })[0].supersededBy, "R-001");
@@ -163,7 +163,7 @@ describe("reviewing proposals", () => {
     assert.deepEqual(approvedEntries(dir).map((e) => e.id), ["R-001", "R-002", "R-003"]);
 
     propose({ ...near, title: "Source files indent with tabs", text: "The linter expects tabs in source files." });
-    const many = await review(["a", "r", "", "r", "R-002", "r-003", ""]);
+    const many = await review(["a", "p", "", "p", "R-002", "r-003", ""]);
     assert.match(many.shown, /R-002 is not one of these/);
     assert.deepEqual(approvedEntries(dir).map((e) => e.id), ["R-001", "R-002", "R-004"]);
     assert.deepEqual([entry("R-003").superseded_by, entry("R-004").supersedes], ["R-004", ["R-003"]]);
@@ -181,7 +181,7 @@ describe("reviewing proposals", () => {
     assert.equal(first.asked.length, 1, "a new one needs no second question");
 
     propose({ text: "Use tabs everywhere." });
-    const { shown, asked } = await review(["a", "r", "n", "a", "u", ""]);
+    const { shown, asked } = await review(["a", "p", "n", "a", "u", ""]);
     assert.match(asked[2], /Save it/);
     const [asNew, replacing, updating] = filesShown(shown);
     assert.match(asNew, /^\[MAXME R-002\] Use tabs everywhere/);
@@ -245,16 +245,23 @@ describe("reviewing proposals", () => {
     propose({ kind: "gotcha", text: "Second." });
     await review(["a", "c"]);
     assert.deepEqual(stored().map((e) => [e.id, e.status]), [["G-001", "active"]]);
-    await review(["a", "r", ""]);
+    await review(["a", "p", ""]);
     assert.deepEqual(approvedEntries(dir).map((e) => [e.id, e.text]), [["G-002", "Second."]]);
     assert.deepEqual([entry("G-001").status, entry("G-001").superseded_by], ["superseded", "G-002"]);
+  });
+
+  it("doesn't take the key for reject as a yes to replacing", async () => {
+    oldDecision(dir, "Indent with tabs", "Use tabs in Go files.");
+    propose();
+    await review(["a", "r", ""]);
+    assert.deepEqual([approvedEntries(dir).map((e) => e.id), stored()], [["D-001"], []]);
   });
 
   it("offers the decision that a proposal says it replaces", async () => {
     oldDecision(dir, "Deploy from the staging branch", "Production deploys come from staging.");
     oldDecision(dir, "Name files in lower case", "Lower case only.");
     propose({ kind: "decision", title: "Deploy production from main", text: "Production deploys come from main.\nReplaces: deploys from the staging branch" });
-    const { shown } = await review(["a", "r", ""]);
+    const { shown } = await review(["a", "p", ""]);
     assert.match(shown, /D-001 {2}Deploy from the staging branch/);
     assert.ok(!shown.includes("D-002"));
     assert.deepEqual(approvedEntries(dir).map((e) => e.id).sort(), ["D-002", "D-003"]);
@@ -397,6 +404,12 @@ describe("only a person can review", () => {
       assert.ok(runsOwnCommand(c), c);
     }
     for (const c of [`${BIN} status`, `${BIN} dream review`, `git commit -m "Add ${BIN} review"`, "gh pr review 3", `grep -r "${BIN} review" docs`]) assert.equal(runsOwnCommand(c), null, c);
+  });
+
+  it("blocks the ways to open a form and answer it for the user", () => {
+    for (const c of [`claude -p "/${BIN}:review"`, `echo "/${BIN}:start" | claude -p`, `claude --settings x.json -p '/${BIN}:retire R-001'`,
+      `node /x/${BIN}/plugin/server.mjs`, `cd plugin && node ./plugin/server.mjs < in.json`, `${BIN} serve`]) assert.ok(runsOwnCommand(c), c);
+    for (const c of ["claude --version", `claude -p "/${BIN}:tidy"`, `cat plugin/server.mjs`, "node other/server.mjs", `grep "/${BIN}:review" README.md`]) assert.equal(runsOwnCommand(c), null, c);
   });
 
   it("is blocked for agents, with the command for the user", () => {
