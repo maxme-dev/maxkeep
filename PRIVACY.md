@@ -17,6 +17,8 @@ Only in projects where you turned MAXME on:
   them when Claude looks something up, also without you asking. It can search your
   other projects too: Claude is told to do that only when you ask, but nothing
   blocks it. The setting `history.skip` leaves folders out completely.
+- **The session that just ended,** on your computer only, to note which rules
+  loaded. While your own rules are on, this happens in every project.
 - **Your approved rules and the project's files**, when you type `/maxme:tidy`.
 
 These can contain personal data, if you or your files do.

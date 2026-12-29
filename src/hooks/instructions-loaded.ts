@@ -11,6 +11,18 @@ import { logLoad, logPersonalLoad } from "../storage/load-log.js";
 
 const RULE_FILE = new RegExp(String.raw`^(.+)[/\\]\.claude[/\\]rules[/\\]${BIN}[/\\]([RDG]-\d{3,})\.md$`);
 
+/**
+ * Which of the app's rules a file holds, and in which project. No project: one of
+ * the user's own. The file says which project it is, also when the session runs in
+ * a folder above or below it. Null for any other file.
+ */
+export function ownRule(file: string): { id: string; project?: string } | null {
+  const own = /^([PL]-\d{3,})\.md$/.exec(basename(file));
+  if (own && resolve(dirname(file)) === resolve(personalRulesDir())) return { id: own[1] };
+  const m = RULE_FILE.exec(file);
+  return m && { id: m[2], project: m[1] };
+}
+
 /** Logs the load, in the project that the file is in. */
 export function handleInstructionsLoaded(event: unknown, at = new Date().toISOString()): void {
   const e = (typeof event === "object" && event !== null ? event : {}) as Record<string, unknown>;
@@ -19,15 +31,13 @@ export function handleInstructionsLoaded(event: unknown, at = new Date().toISOSt
   const why = text("load_reason") ?? "unknown";
   const session = text("session_id") ? { session: text("session_id") } : {};
   const file = text("file_path") ?? "";
-  const own = /^([PL]-\d{3,})\.md$/.exec(basename(file));
-  if (own && resolve(dirname(file)) === resolve(personalRulesDir())) {
-    logPersonalLoad({ at, id: own[1], why, ...(opened ? { file: opened } : {}), ...session });
+  const rule = ownRule(file);
+  if (!rule) return;
+  const { id, project } = rule;
+  if (!project) {
+    logPersonalLoad({ at, id, why, ...(opened ? { file: opened } : {}), ...session });
     return;
   }
-  // The file says which project it is, also when the session runs in a folder above or below it.
-  const m = RULE_FILE.exec(file);
-  if (!m) return;
-  const [, project, id] = m;
   const inside = opened && relative(project, opened);
   logLoad(project, {
     at, id, why,

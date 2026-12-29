@@ -37,7 +37,7 @@ with what follows `maxme` in this table, and run it in the project's folder:
 | `maxme rules`, `maxme rules R-001` | List the rules, or show one with its quote and history |
 | `maxme retire R-001` | Take out one rule. The original goes to an archive |
 | `maxme personal` | Your own preferences and lessons, for every project. See below |
-| `maxme log` | Which rules loaded, and what the gate blocked or asked about |
+| `maxme log` | Which rules loaded, and what the gate blocked or asked about. With `claude -p`, rules that loaded at the start can appear only once the session has ended, and not at all with `--no-session-persistence` |
 | `maxme check` | Check that the rule files match what you approved. Exits with 1 if not, and needs no login, so it works in CI |
 | `maxme hook test "npm publish"` | Show what the gate would answer. Runs nothing |
 | `maxme status` | A short overview |

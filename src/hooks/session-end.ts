@@ -22,6 +22,7 @@ import { queueEndedSession } from "../audit/queue.js";
 import { waitingSessions } from "../audit/run-queue.js";
 import { loadAuditorMode } from "../utils/auditor-mode.js";
 import { isOn } from "../storage/turned-on.js";
+import { logMissedLoads } from "./missed-loads.js";
 import type { IdeKind } from "../types.js";
 import { claudeCodeInputAdapter } from "./adapters/claude-code.js";
 import { cursorInputAdapter } from "./adapters/cursor.js";
@@ -111,6 +112,9 @@ export async function runSessionEndHook(workspacePath?: string, ide: IdeKind = "
     if (!workspacePath) return;
 
     const event = inputAdapterFor(ide).parse(raw, "sessionEnd");
+    if (ide === "claude-code" && event.sessionId && event.transcriptPath) {
+      try { logMissedLoads(workspacePath, event.sessionId, event.transcriptPath); } catch { /* the session still has to be queued */ }
+    }
     handleSessionEnd(workspacePath, event);
   } catch {
     // Hook failures must be silent: this is bookkeeping, not a safety check.

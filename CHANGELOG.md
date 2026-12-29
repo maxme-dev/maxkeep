@@ -8,6 +8,13 @@
 - The marketplace also offers [MAXME Watch](https://github.com/maxme-dev/maxme-watch), a
   separate plugin.
 
+### Fixed
+
+- `maxme log` also shows the rules that loaded at the start of a session in script
+  mode (`claude -p`). There, Claude Code can load them before it runs the plugin's
+  hooks. They are added when the session ends, from the file that Claude Code keeps
+  about it, so not with `--no-session-persistence`.
+
 ## [0.7.0-beta.1] - 2026-12-26
 
 First version of MAXME. It is built from AXME Code at commit 7ab78f2 (v0.6.3 plus
