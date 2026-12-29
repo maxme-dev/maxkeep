@@ -64,6 +64,63 @@ export async function askLong(ask: AskForm, message: string, fields: Fields): Pr
 }
 
 /**
+ * Codex 0.180 hides the end of a form's text in a small window, without a sign, and it
+ * can't be scrolled. So there the text comes in pages that fit 24 lines, the usual smallest
+ * window, and the first line of a page says how to see that something is missing.
+ */
+const PAGE_LINES = 12, PAGE_WIDTH = 72, PAGE_PLAIN = 5;
+const rows = (line: string): number => Math.max(1, Math.ceil(line.length / PAGE_WIDTH));
+
+export function pages(message: string): string[] {
+  const lines = message.split("\n").flatMap((line) => {
+    // A path stays in one piece: the window wraps it.
+    if (!line.includes(" ") && rows(line) <= PAGE_PLAIN) return [line];
+    // A quoted line stays marked as one on every line.
+    const mark = line.startsWith("> ") ? "> " : "";
+    const out: string[] = [];
+    let rest = line;
+    while (rest.length > PAGE_WIDTH) {
+      const at = rest.lastIndexOf(" ", PAGE_WIDTH);
+      const cut = at > PAGE_WIDTH / 2 ? at : PAGE_WIDTH;
+      out.push(rest.slice(0, cut));
+      rest = mark + rest.slice(cut === at ? cut + 1 : cut);
+    }
+    return [...out, rest];
+  });
+  if (lines.reduce((n, l) => n + rows(l), 0) <= PAGE_PLAIN) return [message];
+  const all: string[][] = [[]];
+  let used = 0;
+  for (const line of lines) {
+    if (used && used + rows(line) > PAGE_LINES) { all.push([]); used = 0; }
+    all.at(-1)!.push(line);
+    used += rows(line);
+  }
+  return all.map((page, i) => {
+    const end = all.length > 1 ? `End of page ${i + 1} of ${all.length}` : "End of the text";
+    return [`Can't see "${end}" below? Then make this window taller first.`, "", ...page, `(${end})`].join("\n");
+  });
+}
+
+/** The choices that change nothing. */
+export const LATER = "Decide later", NOT_NOW = "Not now", KEEP_ON = "Keep it on";
+const CHANGES_NOTHING = [LATER, NOT_NOW, KEEP_ON, "No"];
+
+/** Codex highlights the first choice, so one Enter too many has to change nothing. */
+const safeFirst = (fields: Fields): Fields => Object.fromEntries(Object.entries(fields).map(([k, f]) => {
+  const safe = "enum" in f ? f.enum.find((o) => CHANGES_NOTHING.includes(o)) : undefined;
+  return [k, "enum" in f && safe ? { ...f, enum: [safe, ...f.enum.filter((o) => o !== safe)] } : f];
+}));
+
+export const inPages = (ask: AskForm): AskForm => async (message, fields) => {
+  const all = pages(message);
+  for (const page of all.slice(0, -1)) {
+    const a = await ask(page, { go: choice("Next", [READ_ON, STOP]) });
+    if (a?.go !== READ_ON) return null;
+  }
+  return ask(all.at(-1)!, safeFirst(fields));
+};
+
+/**
  * The questions of a terminal command as forms. What it prints is shown with its next
  * question, and `rest` gives what came after the last one.
  */

@@ -1,7 +1,9 @@
 /**
  * Cursor hook adapter.
  *
- * Not maintained: kept for later, only the tests run it.
+ * Written from the docs and from reports by users. Not yet seen in the real app.
+ * Cursor's product is called Grok Build since 30 November 2026; the names in its
+ * hooks stayed.
  *
  * Stdin shape (verified against cursor.com/docs/agent/hooks, 2026-05):
  *   common base fields:
@@ -18,7 +20,8 @@
  *   exit code 0 = success, 2 = deny, other = fail-open
  */
 
-import { PRODUCT } from "../../brand.js";
+import { MCP_SERVER, PRODUCT } from "../../brand.js";
+import { CANT_ASK } from "./types.js";
 import type { HookInputAdapter, HookOutputAdapter, NormalizedHookEvent, DenyResult } from "./types.js";
 
 function asString(v: unknown): string | undefined {
@@ -43,7 +46,10 @@ function asObject(v: unknown): Record<string, unknown> | undefined {
 function normalizeCursorToolName(name: string | undefined): string | undefined {
   if (!name) return name;
   if (name === "Shell") return "Bash";
-  return name;
+  if (name === "Delete") return "Edit"; // a change to the file, for the gate
+  // "MCP:<tool>" leaves out the server, so only the tools the gate knows by name are renamed.
+  const own = /^MCP:(read_session|submit_proposals|user_form)$/.exec(name)?.[1];
+  return own ? `mcp__${MCP_SERVER}__${own}` : name;
 }
 
 export const cursorInputAdapter: HookInputAdapter = {
@@ -71,6 +77,9 @@ export const cursorInputAdapter: HookInputAdapter = {
     if (obj.transcript_path === null) transcriptPath = null;
     else transcriptPath = asString(obj.transcript_path);
 
+    // Empty for shell commands in some versions; there it can be in the tool's own arguments.
+    const cwd = [obj.cwd, toolInput?.cwd, toolInput?.working_directory].find((d) => typeof d === "string" && d !== "");
+
     const reason = kind === "sessionEnd" ? asString(obj.reason) : undefined;
 
     return {
@@ -81,15 +90,15 @@ export const cursorInputAdapter: HookInputAdapter = {
       sessionId,
       transcriptPath,
       reason,
-      raw: obj,
+      raw: cwd ? { ...obj, cwd } : obj,
     };
   },
 };
 
 export const cursorOutputAdapter: HookOutputAdapter = {
-  // Not maintained for now, so an ask blocks.
+  // The docs say that "ask" is accepted for preToolUse but not enforced, so an ask blocks.
   emitAsk(reason, kind): DenyResult {
-    return this.emitDeny(reason, kind);
+    return this.emitDeny(`${reason}. ${CANT_ASK}`, kind);
   },
 
   emitDeny(reason, _kind): DenyResult {

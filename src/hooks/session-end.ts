@@ -27,6 +27,7 @@ import type { IdeKind } from "../types.js";
 import { claudeCodeInputAdapter } from "./adapters/claude-code.js";
 import { cursorInputAdapter } from "./adapters/cursor.js";
 import { codexInputAdapter } from "./adapters/codex.js";
+import { hookInput } from "./hook-input.js";
 import type { HookInputAdapter, NormalizedHookEvent } from "./adapters/types.js";
 
 function inputAdapterFor(ide: IdeKind): HookInputAdapter {
@@ -90,11 +91,9 @@ export async function runSessionEndHook(workspacePath?: string, ide: IdeKind = "
   if (process.env[ENV.SKIP_HOOKS] === "1") return;
 
   try {
-    const chunks: Buffer[] = [];
-    for await (const chunk of process.stdin) chunks.push(chunk);
     let raw: unknown = {};
     try {
-      raw = JSON.parse(Buffer.concat(chunks).toString("utf-8"));
+      raw = JSON.parse(await hookInput());
     } catch {
       // Empty/invalid stdin is fine — we'll proceed without transcript attachment
     }

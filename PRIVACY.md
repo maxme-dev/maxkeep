@@ -36,7 +36,8 @@ Everything is a plain file on your computer, not encrypted:
   Code keeps the session; which rules loaded; and what the safety gate stopped.
 - **In the project's `.claude/rules/maxme/` folder:** the rules Claude Code loads.
 - **In `~/.maxme/`:** the projects you turned on, your settings, and your own
-  preferences and lessons if you approved any.
+  preferences and lessons if you approved any. In Codex also a note of the form you
+  asked for, until it opens.
 
 MAXME makes no copy of your sessions. It keeps these files until you delete them.
 Approved rules, their quotes and the settings can go into the project's git
@@ -47,6 +48,8 @@ repository when you commit them, unless you set `git` to `off`.
 - **To Anthropic, through your own Claude Code and under your agreement with
   them:** the rules Claude loads, what `recall` finds, the finished session that
   `/maxme:dream` reads, and the rules and files that `/maxme:tidy` reads.
+- **To OpenAI or Cursor (Grok Build), if you use the plugin in their app:** your
+  approved rules, your own rules if they are on, and what `recall` finds.
 - **To GitHub, only if you turn on the setting `commit_tag`:** the number of a pull
   request, to ask whether it was merged. This uses your own `gh` command.
 

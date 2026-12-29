@@ -37,8 +37,11 @@ import { SessionReader } from "./audit/reader.js";
 import { isPluginCopy } from "./setup/one-install.js";
 import { CutOffError, inTerminalVersion, required, showsWhole, type AskForm } from "./forms/form.js";
 import { ACTIONS, runForPerson } from "./forms/person.js";
+import { takeAsked } from "./forms/asked.js";
+import { inPages } from "./forms/form.js";
 import { finishOutput } from "./utils/finish-output.js";
 import { howToIn, terminalLine } from "./utils/how-to-run.js";
+import { hostApp } from "./utils/ide-detect.js";
 import { queueEndedSession, queueOrphanSessions } from "./audit/queue.js";
 import { APP_VERSION } from "./types.js";
 
@@ -70,6 +73,10 @@ function resolveServerRoot(): string {
 const serverCwd = resolveServerRoot();
 const serverHasGit = existsSync(join(serverCwd, ".git"));
 const serverWorkspace = detectWorkspace(serverCwd);
+// Codex starts the plugin's server in the plugin's own folder and doesn't say which
+// project is open. The hook at the start of a session does, and the agent passes it on.
+const inClaude = hostApp() === "claude-code";
+const knowsProject = inClaude || isOn(serverCwd);
 const isWorkspace = serverHasGit ? false : serverWorkspace.type !== "single";
 const defaultProjectPath = serverCwd;
 const defaultWorkspacePath = isWorkspace ? serverCwd : null;
@@ -186,6 +193,9 @@ function commitTagRequired(): boolean {
 }
 
 function buildInstructions(): string {
+  if (!knowsProject) return `${PRODUCT} keeps a project's approved rules and decisions, and blocks risky commands. Where it is turned on, a message at the start of the session says so and names the project: pass that as project_path in every call. ` +
+    "Use `recall` before you make a choice that may have been settled already. Use `propose` when the user states a lasting rule, decision or preference: it isn't in force until the user accepts it, so never say that something was saved. Use `handoff` when long work stops half way. " +
+    "When a command is blocked, tell the user which command and why, and don't look for a way around it.";
   const on = isOn(defaultProjectPath);
   const parts = [`${PRODUCT} keeps this project's approved rules and decisions, and blocks risky commands. Project: ${defaultProjectPath}.`];
   if (isWorkspace) {
@@ -201,7 +211,7 @@ function buildInstructions(): string {
   parts.push("Use `handoff` when the user ends the session or a long piece of work stops half way.");
   if (existsSync(join(defaultProjectPath, STORAGE_DIR, "plans", "handoff.md"))) parts.push('The last session left a handoff: read it with `recall` and id "handoff" if the user continues that work.');
   parts.push(`Only the user can change the safety rules, ${PRODUCT}'s own files and its hooks. When a command is blocked, tell the user which command and why, and don't look for a way around it. Publishing and releasing are for the user: prepare everything, then give them the commands.`);
-  if (isPluginCopy()) parts.push(`If the user has no \`${BIN}\` command in their terminal, they can type /${BIN}:review, /${BIN}:start, /${BIN}:off, /${BIN}:personal, /${BIN}:automatic or /${BIN}:retire in Claude Code, which asks them in a form.`);
+  if (isPluginCopy() && inClaude) parts.push(`If the user has no \`${BIN}\` command in their terminal, they can type /${BIN}:review, /${BIN}:start, /${BIN}:off, /${BIN}:personal, /${BIN}:automatic or /${BIN}:retire in Claude Code, which asks them in a form.`);
   if (commitTagRequired()) {
     parts.push(`Every git commit and git push command must end with \`${GATE_MARKER} pr=<NUMBER|none> repo=<OWNER/REPO>\`, or it is blocked. Example: \`git commit -m "fix bug" ${GATE_MARKER} pr=42 repo=owner/name\`. Use pr=none if there is no PR yet.`);
   }
@@ -221,6 +231,11 @@ const server = new McpServer(
 const projectPath = z.string().optional().describe("Absolute path of the project. Leave it out for the current one.");
 const page = z.number().int().min(1).optional().describe("Page number, for a long answer. Leave it out for the first page.");
 const needed = (name: string, hint: string) => z.string({ error: `${name} is REQUIRED: ${hint}. Call again with all fields in one call.` });
+
+const projectFor = (path: string | undefined): string => {
+  if (!path && !knowsProject) throw new Error("project_path is REQUIRED here: the absolute path of the project that is open. Call again with it.");
+  return path ?? defaultProjectPath;
+};
 
 /** Runs a tool. An error is an answer that says how to fix the call. */
 function answer(run: () => string) {
@@ -255,7 +270,7 @@ server.registerTool("propose", {
     id: z.string().optional().describe("For replace and retire: the id of the entry, such as D-012"),
   },
   annotations: label("Propose a rule for the user's review", "adds"),
-}, async ({ project_path, ...input }) => answer(() => proposeTool(project_path ?? defaultProjectPath, input, ownedMapping()?.claudeSessionId)));
+}, async ({ project_path, ...input }) => answer(() => proposeTool(projectFor(project_path), input, ownedMapping()?.claudeSessionId)));
 
 server.registerTool("recall", {
   description:
@@ -272,7 +287,7 @@ server.registerTool("recall", {
   },
   annotations: label("Look up approved rules or past sessions", "reads"),
 }, async ({ project_path, ...input }) => answer(() => {
-  const project = project_path ?? defaultProjectPath;
+  const project = projectFor(project_path);
   return recallTool(project, input, defaultWorkspacePath && project !== defaultWorkspacePath ? defaultWorkspacePath : undefined, ownedMapping()?.claudeSessionId);
 }));
 
@@ -292,12 +307,13 @@ server.registerTool("handoff", {
     prs: z.array(z.object({ url: z.string(), title: z.string(), status: z.string() })).optional(),
   },
   annotations: label("Leave a note for the next session", "replaces"),
-}, async ({ project_path, ...input }) => answer(() => handoffTool(project_path ?? defaultProjectPath, input, ownedMapping()?.appSessionId)));
+}, async ({ project_path, ...input }) => answer(() => handoffTool(projectFor(project_path), input, ownedMapping()?.appSessionId)));
 
 // --- For the plugin's subagent that reads finished sessions ---
 
+// Other apps have neither that subagent nor the commands for the forms below.
 const reader = new SessionReader();
-if (isPluginCopy()) {
+if (isPluginCopy() && inClaude) {
   const only = `Only for the ${BIN}:session-reader subagent, which the user starts with /${BIN}:dream. It is blocked for any other agent.`;
   server.registerTool("read_session", {
     description: `Give the next finished session, in parts. ${only}`,
@@ -320,9 +336,9 @@ if (isPluginCopy()) {
 
 // --- For the person: the hook on a typed command calls this, never an agent ---
 
-if (isPluginCopy()) {
+if (isPluginCopy() && hostApp() !== "cursor") {
   const ask: AskForm = async (message, properties) => {
-    if (!showsWhole(message, inTerminalVersion())) throw new CutOffError();
+    if (inClaude && !showsWhole(message, inTerminalVersion())) throw new CutOffError();
     // The person may take their time. The default would be a minute.
     if (!server.server.getClientCapabilities()?.elicitation) throw new Error("This app can't show a form.");
     // Not elicitInput: it throws where a required answer is missing, and the person should hear which one.
@@ -330,7 +346,18 @@ if (isPluginCopy()) {
     return r.action === "accept" ? Object.fromEntries(Object.entries(r.content ?? {}).map(([k, v]) => [k, String(v)])) : null;
   };
   let open = false;
-  server.registerTool("user_form", {
+  if (!inClaude) server.registerTool("user_form", {
+    description: `Opens a form for the user. Only right after the user typed a ${PRODUCT} command, such as "${BIN} review", and a message told you to call this.`,
+    inputSchema: {},
+    annotations: label("Ask the user in a form", "replaces"),
+  }, async () => {
+    const say = (text: string) => ({ content: [{ type: "text" as const, text }] });
+    const asked = takeAsked();
+    if (!asked) return { ...say(`The user didn't just type a ${PRODUCT} command, so no form was opened. They can type "${BIN} review", or start, off, personal or retire in place of review.`), isError: true };
+    try { return say(await runForPerson(asked.action, asked.args, asked.project, inPages(ask))); }
+    catch (err) { return say((err as Error).message); }
+  });
+  else server.registerTool("user_form", {
     description: `Opens a form for the user. Only for the commands that the user types, such as /${BIN}:review. It is blocked for agents.`,
     inputSchema: { action: z.enum(ACTIONS), args: z.string().optional() },
     annotations: label("Ask the user in a form", "replaces"),

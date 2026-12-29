@@ -25,7 +25,8 @@ import { retireRule } from "../tools/retire.js";
 import { clean, oneLine } from "../tools/save-input.js";
 import { askToTrust } from "../tools/trust.js";
 import { howTo, terminalLine } from "../utils/how-to-run.js";
-import { asForms, choice, CutOffError, required, type AskForm } from "./form.js";
+import { hostApp } from "../utils/ide-detect.js";
+import { asForms, choice, CutOffError, KEEP_ON, NOT_NOW, required, type AskForm } from "./form.js";
 import { lookAtAutomatic, reviewInForms, type FormReport } from "./review-form.js";
 
 export const ACTIONS = ["review", "start", "off", "personal", "retire", "automatic"] as const;
@@ -120,7 +121,7 @@ async function start(projectPath: string, ask: AskForm): Promise<string> {
       if (!await askToTrust(projectPath, io)) return io.rest();
       io.rest();
     }
-    const a = await ask(`Turn ${PRODUCT} on in this project?\n${projectPath}\nIt keeps the rules you approve and blocks risky commands.`, { answer: choice("Your answer", [yes, "Not now"]) });
+    const a = await ask(`Turn ${PRODUCT} on in this project?\n${projectPath}\nIt keeps the rules you approve and blocks risky commands.`, { answer: choice("Your answer", [yes, NOT_NOW]) });
     if (a?.answer !== yes) return "Nothing was changed.";
     const state = initProject(projectPath);
     io.print(`${PRODUCT} is turned on${state === "again" ? " again" : ""} in ${projectPath}.`);
@@ -129,14 +130,14 @@ async function start(projectPath: string, ask: AskForm): Promise<string> {
   const mismatch = gitMismatch(projectPath);
   if (mismatch) io.print(mismatch);
   await offerCleanUp(projectPath, io);
-  io.print(`The safety gate works right away. Start a new session for the rest. Claude proposes rules, and you accept them with ${howTo("review")}.`);
+  io.print(`The safety gate works right away. Start a new session for the rest. ${hostApp() === "codex" ? "Codex" : "Claude"} proposes rules, and you accept them with ${howTo("review")}.`);
   return io.rest();
 }
 
 async function off(projectPath: string, ask: AskForm): Promise<string> {
   if (!isSetUp(projectPath)) return notOn(projectPath)!;
   const yes = "Turn it off";
-  const a = await ask(`Turn ${PRODUCT} off in this project?\n${projectPath}\nThe gate then checks nothing here. Your rules are kept.`, { answer: choice("Your answer", ["Keep it on", yes]) });
+  const a = await ask(`Turn ${PRODUCT} off in this project?\n${projectPath}\nThe gate then checks nothing here. Your rules are kept.`, { answer: choice("Your answer", [KEEP_ON, yes]) });
   if (a?.answer !== yes) return "Nothing was changed.";
   const said: string[] = [];
   turnOff(projectPath, (line) => said.push(line));
@@ -145,8 +146,8 @@ async function off(projectPath: string, ask: AskForm): Promise<string> {
 
 async function personal(ask: AskForm): Promise<string> {
   const now = personalIsOn();
-  const [on, no] = ["On: Claude Code loads them in every project", "Off: no project gets them"];
-  const a = await ask(`Your own rules are ${now ? "on" : "off"}. You have ${personalEntries().length}.`, { answer: choice("Your own rules", [on, no]) });
+  const [on, no] = ["On: they load in every project", "Off: no project gets them"];
+  const a = await ask(`Your own rules are ${now ? "on" : "off"}. You have ${personalEntries().length}.`, { answer: choice("Your own rules", now || hostApp() === "claude-code" ? [on, no] : [no, on]) });
   if (!a || (a.answer !== on && a.answer !== no)) return "Nothing was changed.";
   if ((a.answer === on) === now) return `Nothing was changed.\n${personalStatus()}`;
   const said: string[] = [];
@@ -155,6 +156,7 @@ async function personal(ask: AskForm): Promise<string> {
 }
 
 async function automatic(projectPath: string, ask: AskForm): Promise<string> {
+  if (hostApp() !== "claude-code") return "Adding rules without asking works only in Claude Code for now. Here, every rule waits for your review.";
   const why = notOn(projectPath);
   if (why) return why;
   const now = automaticIsOn(projectPath);

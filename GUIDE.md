@@ -12,6 +12,7 @@ stored where, and how to remove everything. This page says MAXME for short.
 - [What it writes, and where](#what-it-writes-and-where)
 - [What leaves your computer](#what-leaves-your-computer)
 - [Turning it off or removing it](#turning-it-off-or-removing-it)
+- [Codex and Cursor](#codex-and-cursor)
 - [If something goes wrong](#if-something-goes-wrong)
 - [Moving from EchoMem](#moving-from-echomem)
 
@@ -277,6 +278,46 @@ order:
 
 **Don't delete `~/.maxme/` before step 3.** Those hooks start a file in it. If
 that file is missing, Claude Code blocks every tool call, in every project.
+
+## Codex and Cursor
+
+> **This is new and comes with the next beta.** The Codex part was tried in Codex 0.180,
+> with a stand-in for the model. The Cursor part follows its documentation and hasn't been
+> tried in the app yet. Cursor's product is now called Grok Build.
+
+The same plugin works in these apps, with less than in Claude Code:
+
+| | Claude Code | Codex | Cursor |
+|---|---|---|---|
+| Safety gate | yes | yes, after you trust its hooks with `/hooks` | written, not tried |
+| When the gate would ask you | asks | blocks, and says how to run it yourself | blocks, the same |
+| Approved rules | each loads when it is needed | all at the start of a session, up to about 9,000 characters. The rest is named, for `recall` | the same as Codex |
+| `recall`, `propose`, `handoff` | yes | yes | not tried |
+| Turning on, reviewing | in a form | in a form, or in a terminal | in a terminal |
+| `/maxme:dream`, `/maxme:tidy`, `/maxme:automatic`, the log of loaded rules | yes | no | no |
+
+To install it in Codex:
+
+```bash
+codex plugin marketplace add maxme-dev/maxme-keep
+codex plugin add maxme@maxme
+```
+
+Start Codex, type `/hooks` and trust the MAXME hooks. **Until you do, Codex skips them
+silently and nothing is checked.** After an update you may have to trust them again.
+Then type `maxme start` as a message, and a form asks if you want to turn MAXME on. In the
+same way, `maxme review` shows the rules that wait for you, and `maxme retire R-001`,
+`maxme personal` and `maxme off` do what they do in Claude Code. A form opens only when
+you typed one of these as the whole message, so Codex can't open one by itself.
+
+Codex hides the end of a long text in a small window without saying so. That is why a long
+review comes in short pages there. Each one says at the top which last line you should see.
+
+The gate also stops Codex from turning the plugin or its hooks off in `config.toml`.
+Other changes to that file go through if they are made as a file edit, not by a command.
+
+In these apps, the approved rules and what `recall` finds go to the company behind the
+app, and that includes your own rules for every project if you turned them on.
 
 ## If something goes wrong
 

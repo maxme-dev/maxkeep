@@ -30,11 +30,21 @@
   reply), and `/maxme:review` lets you approve, change or remove each one. Safety rules
   and changes to rules you have always ask. It goes back to asking when you keep less
   than 75% of the last 20. It is off by default.
+- **First steps towards Codex and Cursor** (Cursor's product is now called Grok Build).
+  The same plugin sees which app it runs in. In Codex, the gate checks commands and
+  file changes, your approved rules are given at the start of a session, and `recall`,
+  `propose` and `handoff` work. Type `maxme start` or `maxme review` there, and a form opens.
+  Codex can't open one by itself, or turn the plugin off in its own settings file.
+  It was tried in Codex 0.180 with a stand-in for the model. The part for Cursor follows
+  its documentation and has not been tried in the app. See the [guide](GUIDE.md#codex-and-cursor).
 - The review points out a proposal that `CLAUDE.md`, Claude's own memory or AXME Code's
   notes already seem to say.
 
 ### Fixed
 
+- Cursor can load Claude Code plugins by itself, but calls its shell by another name. The
+  gate let every command through there without a word. Now it knows that name.
+  This was tested with messages in Cursor's format, not in the app.
 - The review no longer offers to replace a rule only because it shares two common words
   with the proposal.
 - The plugin's server finishes sending its last answer before it stops. On a Mac, a long

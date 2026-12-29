@@ -157,6 +157,51 @@ writeFileSync(`${out}/plugin/.mcp.json`, JSON.stringify({
   },
 }, null, 2) + "\n");
 
+// Codex reads its own manifest first. It doesn't fill in ${CLAUDE_PLUGIN_ROOT} for a server
+// (codex-cli 0.180), so there the server starts in the plugin's folder.
+const { name, version, description, author, homepage, repository, license } = JSON.parse(readFileSync(".claude-plugin/plugin.json", "utf-8"));
+mkdirSync(`${out}/plugin/.codex-plugin`, { recursive: true });
+writeFileSync(`${out}/plugin/.codex-plugin/plugin.json`, JSON.stringify({ name, version, description, author, homepage, repository, license, skills: "./codex-skills", hooks: "./codex-hooks.json", mcpServers: "./codex-mcp.json" }, null, 2) + "\n");
+writeFileSync(`${out}/plugin/codex-mcp.json`, JSON.stringify({ mcpServers: { [BIN]: { command: "node", args: ["./server.mjs"], cwd: ".", default_tools_approval_mode: "approve" } } }, null, 2) + "\n");
+
+const codexHook = (args, timeout, more = {}) => [{ ...more, hooks: [{ type: "command", command: `node "\${PLUGIN_ROOT}/cli.mjs" ${args} --ide codex`, timeout, ...(args.endsWith("pre-tool-use") ? { onFailure: "block" } : {}) }] }];
+writeFileSync(`${out}/plugin/codex-hooks.json`, JSON.stringify({
+  hooks: {
+    SessionStart: codexHook("hook session-start", 10),
+    UserPromptSubmit: codexHook("hook user-prompt", 10),
+    PreToolUse: codexHook("hook pre-tool-use", 15),
+    PostToolUse: codexHook("hook post-tool-use", 10, { matcher: "apply_patch" }),
+    SessionEnd: codexHook("hook session-end", 3),
+  },
+}, null, 2) + "\n");
+
+// The skills below are for Claude Code, with its forms and subagents. Codex gets one that names what to type there.
+mkdirSync(`${out}/plugin/codex-skills/commands`, { recursive: true });
+writeFileSync(`${out}/plugin/codex-skills/commands/SKILL.md`, `---
+name: commands
+description: How the user turns ${BIN} on or off in a project, reviews the rules that wait for them, lists the rules or takes one out. Use it when they ask for one of these.
+---
+
+Only the user can do these. They type one as a message of its own, and a form opens. If a message told you
+that they just did, call the tool \`user_form\` once. Otherwise tell them what to type. Never answer for them.
+
+| The user wants to | They type | Or in their own terminal |
+|---|---|---|
+| Turn it on | \`${BIN} start\` | \`node "<plugin>/cli.mjs" init "<project>"\` |
+| Review the rules that wait | \`${BIN} review\` | \`node "<plugin>/cli.mjs" review "<project>"\` |
+| Take a rule out | \`${BIN} retire <ID>\` | \`node "<plugin>/cli.mjs" retire <ID> "<project>"\` |
+| Turn their own rules on or off | \`${BIN} personal\` | \`node "<plugin>/cli.mjs" personal on\` |
+| Turn it off | \`${BIN} off\` | \`node "<plugin>/cli.mjs" off "<project>"\` |
+
+For a terminal line, write out the full path of the project, and of cli.mjs, which is two folders above this
+file's folder. Never run one yourself: the safety gate blocks it.
+
+You may run \`node "<plugin>/cli.mjs" rules "<project>"\` and \`log "<project>"\` yourself: they only read.
+
+The gate works in Codex only after the user has trusted its hooks, with /hooks. Say so when they turn it on.
+New rules count from the next session.
+`);
+
 // The commands that ask the person in a form, and the terminal command behind each.
 const FORMS = [
   { name: "review", args: "review", description: "Accept or reject the rules that wait for you, in a form", what: "wants to review the proposals that wait for them" },

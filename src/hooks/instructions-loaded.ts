@@ -4,6 +4,7 @@
  * others. It prints nothing and never fails: a session must not notice it.
  */
 
+import { hookInput } from "./hook-input.js";
 import { basename, dirname, isAbsolute, relative, resolve } from "node:path";
 import { BIN, ENV } from "../brand.js";
 import { personalRulesDir } from "../entries/rule-files.js";
@@ -49,9 +50,7 @@ export function handleInstructionsLoaded(event: unknown, at = new Date().toISOSt
 export async function runInstructionsLoadedHook(): Promise<void> {
   if (process.env[ENV.SKIP_HOOKS] === "1") return; // a model run of our own
   try {
-    const chunks: Buffer[] = [];
-    for await (const chunk of process.stdin) chunks.push(chunk as Buffer);
-    handleInstructionsLoaded(JSON.parse(Buffer.concat(chunks).toString("utf-8")));
+    handleInstructionsLoaded(JSON.parse(await hookInput()));
   } catch {
     // A missing line in the log is better than an error in the session.
   }
