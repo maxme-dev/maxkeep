@@ -175,7 +175,8 @@ export const memoryFolders = (project: string): string[] =>
 
 /**
  * What a person typed in one session, message by message. Not what a tool, another agent or a
- * question card put in their place. Null if the session can't be found or may not be read.
+ * question card put in their place, nor the prompt of a script: one that is started inside the
+ * app looks like the app from its environment, but Claude Code notes who wrote the prompt. Null if the session can't be found or may not be read.
  */
 export function typedIn(id: string): string[] | null {
   const f = /^[\w-]{8,}$/.test(id) ? sessionFiles().find((x) => x.id === id) : undefined;
@@ -183,7 +184,8 @@ export function typedIn(id: string): string[] | null {
   const file = readFileSync(f.path);
   const skip = leftOut();
   if (foldersOf(file).some((c) => skip.some((d) => within(c, d)))) return null;
-  const lines = file.toString("utf-8").split("\n").filter((l) => typesOf(l) && !l.includes('"type":"tool_result"') && !l.includes('"isSidechain":true'));
+  const lines = file.toString("utf-8").split("\n").filter((l) => typesOf(l) && !l.includes('"type":"tool_result"') && !l.includes('"isSidechain":true')
+    && !l.includes('"turnOrigin":"sdk"') && !l.includes('"entrypointInherited":true'));
   return readSession(lines.join("\n")).flatMap((b) => {
     if (b.speaker !== "user" && b.speaker !== "notice") return [];
     // In a project thread, a tap on a card arrives as a message in the card's words.

@@ -124,6 +124,14 @@ describe("adding a rule without asking", () => {
     { type: "assistant", message: { content: [{ type: "tool_use", id: "t", name: "AskUserQuestion", input: { questions: [] } }] } },
     { type: "user", message: { content: [{ type: "tool_result", tool_use_id: "t", content: SAID }] } }]);
   ask("it was a prompt for another agent", /weren't found/, {}, [typed(SAID, { isSidechain: true })]);
+  ask("a script wrote it, started inside the app", /weren't found/, {}, [
+    { type: "user", promptSource: "sdk", turnOrigin: "sdk", entrypoint: "claude-desktop", message: { content: SAID } }]);
+  ask("an agent wrote it for a run of its own", /weren't found/, {}, [
+    { type: "user", promptSource: "sdk", entrypoint: "claude-desktop", entrypointInherited: true, message: { content: SAID } }]);
+  it("adds what was typed in the app, which also goes through the SDK", () => {
+    session([typed(SAID, { promptSource: "sdk", turnOrigin: "human", entrypoint: "claude-desktop" })]);
+    assert.match(propose(), /^Added as A-001/);
+  });
   ask("the quote is from a long message", /long message/, {}, [typed(`${SAID} ${"pasted text ".repeat(LONG_MESSAGE / 10)}`)]);
   ask("the quote is short", /too short/, { quote: "in cents" });
   ask("the rule says something else than the quote", /doesn't say the same/, { title: "Colour of buttons", text: "Buttons are orange on every page.", why: undefined });
