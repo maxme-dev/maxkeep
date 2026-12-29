@@ -157,6 +157,15 @@ writeFileSync(`${out}/plugin/.mcp.json`, JSON.stringify({
   },
 }, null, 2) + "\n");
 
+// The commands that ask the person in a form, and the terminal command behind each.
+const FORMS = [
+  { name: "review", args: "review", description: "Accept or reject the rules that wait for you, in a form", what: "wants to review the proposals that wait for them" },
+  { name: "start", args: "init", description: `Turn ${BIN} on in this project`, what: `wants to turn ${BIN} on in this project` },
+  { name: "off", args: "off", description: `Turn ${BIN} off in this project`, what: `wants to turn ${BIN} off in this project` },
+  { name: "personal", args: "personal on", noPath: true, description: "Turn your own rules, which count in every project, on or off", what: "wants to turn their own rules on or off (for off, the line ends with off)" },
+  { name: "retire", args: "retire $ARGUMENTS", hint: "[ID of the rule, such as R-001]", description: "Take an approved rule out of use", what: "wants to take a rule out of use" },
+];
+
 // Plugin hooks — safety enforcement via bundled CLI. All commands quote the
 // ${CLAUDE_PLUGIN_ROOT} expansion so paths with spaces survive sh -c and
 // cmd.exe /c unchanged.
@@ -170,6 +179,11 @@ writeFileSync(`${out}/plugin/hooks/hooks.json`, JSON.stringify({
         timeout: 10,
       }],
     }],
+    // What a person types is answered in forms, by the server and without the model.
+    UserPromptExpansion: FORMS.map(({ name }) => ({
+      matcher: `${BIN}:${name}`,
+      hooks: [{ type: "mcp_tool", server: `plugin:${BIN}:${BIN}`, tool: "user_form", input: { action: name, args: "${command_args}" }, timeout: 3600 }],
+    })),
     PreToolUse: [{
       hooks: [{
         type: "command",
@@ -219,15 +233,14 @@ skill("dream", [
   "background: false",
   `allowed-tools: ${readerTools}`,
 ], `Read finished sessions of the project in \${CLAUDE_PROJECT_DIR} and hand in your proposals. How many sessions the user asked for: "$ARGUMENTS". If that is empty, read one.`);
-// Approving and switching on or off need a person at a terminal, where the plugin puts no command.
-const paste = (name, args, description, what) => skill(name, [`description: ${description}`], `The user ${what}. That needs a person at a terminal, so don't run it. Reply with only this: they can paste this line in their own terminal.
+// The hook above catches these before Claude sees them. The text is for a Claude Code where that hook can't run.
+for (const { name, args, noPath, hint, description, what } of FORMS) {
+  skill(name, [`description: ${description}`, ...(hint ? [`argument-hint: "${hint}"`] : [])], `The user ${what}. The form for it didn't open. Only a person may do this, so don't run it. Reply with only this: they can paste this line in their own terminal.
 
 \`\`\`bash
-node "\${CLAUDE_PLUGIN_ROOT}/cli.mjs" ${args} "\${CLAUDE_PROJECT_DIR}"
+node "\${CLAUDE_PLUGIN_ROOT}/cli.mjs" ${args}${noPath ? "" : ' "${CLAUDE_PROJECT_DIR}"'}
 \`\`\``);
-paste("review", "review", "Get the terminal command to accept or reject proposals", "wants to review the proposals that wait for them");
-paste("start", "init", `Get the terminal command to turn ${BIN} on in this project`, `wants to turn ${BIN} on in this project`);
-paste("off", "off", `Get the terminal command to turn ${BIN} off in this project`, `wants to turn ${BIN} off in this project`);
+}
 
 skill("tidy", [
   "description: Check the approved rules for outdated, double or unclear ones, and propose changes for your review",

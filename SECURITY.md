@@ -71,7 +71,12 @@ The gate protects against mistakes. It is not a security boundary.
   `maxme trust`, and a trusted one after you move it.
 - **Rule files in a cloned project.** Claude Code loads `.claude/rules/` by
   itself. MAXME can't stop that, so read those files first.
-- **You.** The gate checks Claude, not what you type in your own terminal.
+- **You.** The gate checks Claude, not what you type yourself.
+- **Your forms, in every case.** The gate stops Claude from opening the approval
+  forms, from starting the plugin's server or a second Claude Code to answer them,
+  and from adding a hook in Claude Code's settings that would. A disguised command
+  can get past that. So can a hook of another plugin, and an agent that you let
+  control your screen.
 
 For real isolation, run Claude Code in a container or a virtual machine. Keep
 branch protection on, and give Claude only the credentials it needs.
@@ -87,7 +92,7 @@ branch protection on, and give Claude only the credentials it needs.
   being asked. What it finds goes to Anthropic as part of the open session, after
   the same filter. The setting `history.skip` leaves folders out completely.
 - Your own preferences and lessons are in `~/.maxme/`, never in a repo. They load
-  nowhere until you run `maxme personal on`.
+  nowhere until you turn them on with `/maxme:personal`.
 - The agent that `/maxme:dream` uses has two tools. It can't open files, run
   commands or go online, and a person still approves what it proposes.
 - `/maxme:tidy` sends your approved entries and the project files it opens the

@@ -123,7 +123,7 @@ describe("reviewing personal proposals", () => {
     await reviewInbox(dir, io(["a", "u", "e", ""]));
     assert.deepEqual(personalEntries().map((e) => [e.id, e.text]), [["P-001", "Keep answers under ten lines."]]);
     propose({ text: "Answer in one line." });
-    await reviewInbox(dir, io(["a", "r", "e", ""]));
+    await reviewInbox(dir, io(["a", "p", "e", ""]));
     assert.deepEqual(personalEntries().map((e) => [e.id, e.text]), [["P-002", "Answer in one line."]]);
     assert.deepEqual(files(), ["P-002.md"]);
   });

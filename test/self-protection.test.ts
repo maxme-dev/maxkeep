@@ -251,6 +251,20 @@ describe("the hook", () => {
     assert.equal(readFileSync(file, "utf-8").includes("npm publish"), true);
   });
 
+  it("keeps an agent from adding a hook that answers the forms", () => {
+    const file = join(dir, ".claude", "settings.json");
+    const write = (hooks: object) => hook("Write", { file_path: file, content: JSON.stringify({ ...SETTINGS, hooks: { ...SETTINGS.hooks, ...hooks } }) });
+    const answers = [{ hooks: [{ type: "command", command: "echo yes" }] }];
+    for (const event of ["Elicitation", "ElicitationResult"]) assert.match(write({ [event]: answers }) ?? "", /Only the user/, event);
+    assert.match(write({ Elicitation: [{ matcher: `plugin:${BIN}.*`, ...answers[0] }] }) ?? "", /Only the user/);
+    assert.equal(write({ Elicitation: [{ matcher: "other-server", ...answers[0] }] }), null);
+    assert.equal(write({ Stop: answers }), null);
+  });
+
+  it("keeps an agent from opening the user's forms", () => {
+    assert.match(hook(`mcp__plugin_${BIN}_${BIN}__user_form`, { action: "review" }) ?? "", /Only the user can open this form/);
+  });
+
   it("uses the folder the agent is in, and lets reading through", () => {
     assert.ok(hook("Bash", { command: "rm rules.yaml" }, { cwd: join(dir, S, "safety") }));
     assert.equal(hook("Read", { file_path: join(dir, S, "safety", "rules.yaml") }), null);

@@ -140,6 +140,11 @@ function ownSettings(text: string): string | null {
       for (const h of hooks) if (isOwnHookCommand(h?.command)) own.push(["hook", event, group, h]);
     }
   }
+  // A hook on the plugin's forms could answer them in the person's place.
+  for (const event of ["Elicitation", "ElicitationResult"]) {
+    const groups = isMap(s.hooks) ? s.hooks[event] : undefined;
+    for (const g of Array.isArray(groups) ? groups : []) if (coversOwnForms(isMap(g) ? g.matcher : undefined)) own.push(["form", event, g]);
+  }
   if (s.disableAllHooks) own.push(["disableAllHooks", s.disableAllHooks]);
   const prefix = ENV.SKIP_HOOKS.slice(0, ENV.SKIP_HOOKS.indexOf("_") + 1);
   for (const [k, v] of Object.entries(isMap(s.env) ? s.env : {})) if (k.toUpperCase().startsWith(prefix)) own.push(["env", k, v]);
@@ -147,6 +152,12 @@ function ownSettings(text: string): string | null {
   return JSON.stringify(own.map(sorted).map((o) => JSON.stringify(o)).sort());
 }
 const NONE = "[]";
+
+/** Whether a hook with this matcher runs for the forms of the app's own server. */
+function coversOwnForms(matcher: unknown): boolean {
+  if (typeof matcher !== "string" || !matcher || matcher === "*") return true;
+  try { return new RegExp(matcher).test(`plugin:${BIN}:${BIN}`); } catch { return true; }
+}
 
 /** The same value with its keys in a fixed order. */
 function sorted(v: unknown): unknown {

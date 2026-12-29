@@ -89,11 +89,12 @@ async function session(prompt, toolCalls = []) {
   return { ...r, sent: texts.join("\n"), left: calls.length };
 }
 
-/** The line that a command such as `start` gives, exactly as the user gets it. */
+/** The line that a command such as `start` gives the user in `claude -p`, where nobody can answer a form. */
 async function lineFrom(name) {
   const { sent, out } = await session(`/${BIN}:${name}`);
-  const line = sent.match(/^node ".*cli\.mjs" .*$/m)?.[0];
-  check(line, `/${BIN}:${name} gives a line for the terminal`, out);
+  const line = out.match(/^node ".*cli\.mjs" .*$/m)?.[0];
+  check(line, `/${BIN}:${name} gives a line for the terminal where no form can open`, out);
+  check(!sent.includes("cli.mjs"), `/${BIN}:${name} stays out of what the model gets`, sent);
   return line ?? "exit 1";
 }
 

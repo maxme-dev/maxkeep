@@ -33,6 +33,8 @@ describe("messages of a copy that has only the plugin", () => {
     for (const [args, text] of Object.entries(said)) assert.doesNotMatch(text, PLAIN, args);
     assert.match(said.init, /\/maxme:review/);
     assert.match(said.rules, /\/maxme:review/);
+    assert.match(said.review, /needs a person at a terminal\. Or type \/maxme:review in Claude Code/);
+    assert.match(run(["personal"]).text, /\/maxme:personal/);
     assert.match(said["rules R-9"], /node ".*cli\.mjs" rules/);
     assert.match(run(["help"]).text, /with node ".*cli\.mjs" in place of maxme/);
   });

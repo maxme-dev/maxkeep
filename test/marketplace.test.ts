@@ -58,7 +58,7 @@ describe("the marketplace", () => {
 
   it("lets only the user start its commands, and gives the reader two tools", () => {
     const read = (...p: string[]) => readFileSync(join(plugin, ...p), "utf-8");
-    assert.deepEqual(readdirSync(join(plugin, "skills")).sort(), ["dream", "off", "review", "start", "tidy"]);
+    assert.deepEqual(readdirSync(join(plugin, "skills")).sort(), ["dream", "off", "personal", "retire", "review", "start", "tidy"]);
     for (const s of readdirSync(join(plugin, "skills"))) assert.match(read("skills", s, "SKILL.md"), /^disable-model-invocation: true$/m, s);
     const agent = read("agents", "session-reader.md");
     assert.match(agent, /^tools: mcp__plugin_maxme_maxme__read_session, mcp__plugin_maxme_maxme__submit_proposals$/m);
@@ -102,7 +102,7 @@ describe("the marketplace", () => {
     const ask = [{ jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "t", version: "1" } } }, { jsonrpc: "2.0", method: "notifications/initialized" }, { jsonrpc: "2.0", id: 2, method: "tools/list" }];
     const r = spawnSync(process.execPath, [join(plugin, "server.mjs")], { cwd: dir, encoding: "utf-8", timeout: 20_000, input: ask.map((m) => JSON.stringify(m) + "\n").join(""), env: { ...process.env, HOME: dir, USERPROFILE: dir, CLAUDE_PLUGIN_ROOT: plugin } });
     const tools = r.stdout.trim().split("\n").map((l) => JSON.parse(l)).find((m) => m.id === 2).result.tools as Array<{ name: string; annotations?: Record<string, unknown> }>;
-    assert.deepEqual(tools.map((t) => t.name).sort(), ["handoff", "propose", "read_session", "recall", "submit_proposals"]);
+    assert.deepEqual(tools.map((t) => t.name).sort(), ["handoff", "propose", "read_session", "recall", "submit_proposals", "user_form"]);
     for (const t of tools) for (const [key, type] of [["title", "string"], ["readOnlyHint", "boolean"], ["destructiveHint", "boolean"], ["openWorldHint", "boolean"]]) assert.equal(typeof t.annotations?.[key], type, `${t.name} ${key}`);
   });
 
