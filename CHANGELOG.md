@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- New licence: the Sustainable Use License instead of MIT. MAXME Keep stays free to use,
+  also at work, but nobody may sell it. The parts from AXME Code and everything published
+  before this change stay under MIT.
 - The plugin is now called **MAXME Keep** where people see a name. The install name
   stays `maxme`, and so do the commands, files and settings. If you have it, you don't
   need to do anything.

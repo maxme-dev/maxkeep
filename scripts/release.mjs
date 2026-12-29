@@ -60,6 +60,8 @@ const edit = (p, change) => { const doc = json(p); change(doc); writeFileSync(pa
 edit("package.json", (d) => { d.version = version; });
 edit("package-lock.json", (d) => { d.version = version; d.packages[""].version = version; });
 edit(".claude-plugin/plugin.json", (d) => { d.version = version; });
+// plugin/ is the last release until now, so the marketplace names the licence of that one.
+edit(".claude-plugin/marketplace.json", (d) => { d.plugins[0].license = json(".claude-plugin/plugin.json").license; });
 const today = new Date();
 const date = [today.getFullYear(), today.getMonth() + 1, today.getDate()].map((n) => String(n).padStart(2, "0")).join("-");
 if (heading) writeFileSync(path("CHANGELOG.md"), text("CHANGELOG.md").replace(heading[0], `## [${version}] - ${date}`));

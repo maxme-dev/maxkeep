@@ -106,6 +106,6 @@ first.
 
 MAXME is not made by Anthropic or by AxmeAI. It is based on
 [AXME Code](https://github.com/AxmeAI/axme-code) (MIT); see [NOTICE.md](NOTICE.md) and
-[LICENSE](LICENSE). The code in this folder is built from the
+[LICENSE](LICENSE). It is free to use, but you can't sell it. The code in this folder is built from the
 [source](https://github.com/maxme-dev/maxme) and is not minified.
 [THIRD-PARTY.md](THIRD-PARTY.md) lists the libraries in it.
