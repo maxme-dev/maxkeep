@@ -92,9 +92,6 @@ you ask for, and puts proposals in your inbox. It changes no rules.
   password is replaced, and text inside `<private>` tags is removed. No filter
   catches everything.
 
-We haven't measured yet how good the proposals from `/maxme:dream` or
-`/maxme:tidy` are.
-
 The plugin never starts a model itself. Only a build from source has
 `maxme dream`, `propose`, `audit-kb` and `import echomem`, which do, and
 `maxme auth`, which sets how they sign in.

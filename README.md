@@ -20,10 +20,6 @@ change them afterwards.
 A separate safety gate stops commands such as a push to `main` before they run, even if
 Claude forgets a rule.
 
-> **This is a beta with little everyday use so far.** It has automated tests, but we
-> haven't measured whether it makes Claude's work better. Try it in a project you
-> can afford to break.
-
 ## How it looks
 
 While you work, you say something worth keeping:
@@ -140,13 +136,13 @@ The terminal version of Claude Code cuts off long forms. There, `/maxme:review` 
 you a line to paste in a terminal instead. The [guide](GUIDE.md#commands) has the rest, such as listing rules, reading the
 log, and rules of your own for every project.
 
-## What it can't do
+## Limits
 
 - **The gate stops mistakes, not attacks.** A disguised command, or one inside a
   script, can get through. So can ordinary ones that no rule names, such as
   `rm -rf src`. Keep backups and branch protection.
-- **Claude can still ignore a rule.** MAXME Keep makes sure a rule is there to load, not
-  that Claude follows it.
+- **Rules guide, the gate blocks.** Claude loads your rules but can still ignore one.
+  The gate checks a command either way.
 - **A project you cloned starts unprotected.** If it brings its own MAXME Keep rules, the
   gate stays off until you say you trust them.
   [Read this first](GUIDE.md#projects-you-cloned).

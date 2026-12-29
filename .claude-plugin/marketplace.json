@@ -10,7 +10,7 @@
       "name": "maxme",
       "displayName": "MAXME Keep",
       "source": "./plugin",
-      "description": "Finds rules worth keeping in your finished sessions, asks you, and gives Claude only what you approved. Blocks dangerous commands before they run. Beta.",
+      "description": "Finds rules worth keeping in your finished sessions, asks you, and gives Claude only what you approved. Blocks dangerous commands before they run.",
       "homepage": "https://github.com/maxme-dev/maxme-keep",
       "license": "MIT"
     },
@@ -22,7 +22,7 @@
         "url": "https://github.com/maxme-dev/maxme-watch.git",
         "path": "plugin"
       },
-      "description": "Reports updates, retiring AI models and known vulnerabilities in your Claude setup and projects, and holds plugin updates until you approve them. Early version.",
+      "description": "Reports updates, retiring AI models and known vulnerabilities in your Claude setup and projects, and holds plugin updates until you approve them.",
       "homepage": "https://github.com/maxme-dev/maxme-watch",
       "license": "SEE LICENSE IN LICENSE"
     }
