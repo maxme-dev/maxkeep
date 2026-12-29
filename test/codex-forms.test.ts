@@ -91,6 +91,11 @@ describe("its pages", () => {
     assert.deepEqual(words(body.join("\n")), words(long));
     assert.ok(body.every((l) => l.startsWith("> ")));
     assert.deepEqual(pages("Turn it on?\n/a/b"), ["Turn it on?\n/a/b"]);
+    const path = `/Users/someone/${"long-folder/".repeat(9)}project`;
+    assert.deepEqual(pages(`Turn it on in this project?\n${path}\nIt keeps rules.`), [`Turn it on in this project?\n${path}\nIt keeps rules.`]);
+    const mixed = pages(`${long}\n${path}\n${long}`);
+    assert.equal(mixed.filter((p) => p.split("\n").includes(path)).length, 1, "in one piece");
+    for (const p of mixed) assert.ok(p.split("\n").reduce((n, l) => n + Math.max(1, Math.ceil(l.length / 78)), 0) <= 15, p);
     assert.equal(pages("x".repeat(3000)).flatMap((p) => p.split("\n").slice(2, -1)).join(""), "x".repeat(3000));
   });
 

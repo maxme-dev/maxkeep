@@ -68,10 +68,13 @@ export async function askLong(ask: AskForm, message: string, fields: Fields): Pr
  * can't be scrolled. So there the text comes in pages that fit 24 lines, the usual smallest
  * window, and the first line of a page says how to see that something is missing.
  */
-const PAGE_LINES = 12, PAGE_WIDTH = 72, PAGE_PLAIN = 3;
+const PAGE_LINES = 12, PAGE_WIDTH = 72, PAGE_PLAIN = 5;
+const rows = (line: string): number => Math.max(1, Math.ceil(line.length / PAGE_WIDTH));
 
 export function pages(message: string): string[] {
   const lines = message.split("\n").flatMap((line) => {
+    // A path stays in one piece: the window wraps it.
+    if (!line.includes(" ") && rows(line) <= PAGE_PLAIN) return [line];
     // A quoted line stays marked as one on every line.
     const mark = line.startsWith("> ") ? "> " : "";
     const out: string[] = [];
@@ -84,9 +87,14 @@ export function pages(message: string): string[] {
     }
     return [...out, rest];
   });
-  if (lines.length <= PAGE_PLAIN) return [message];
-  const all: string[][] = [];
-  for (let i = 0; i < lines.length; i += PAGE_LINES) all.push(lines.slice(i, i + PAGE_LINES));
+  if (lines.reduce((n, l) => n + rows(l), 0) <= PAGE_PLAIN) return [message];
+  const all: string[][] = [[]];
+  let used = 0;
+  for (const line of lines) {
+    if (used && used + rows(line) > PAGE_LINES) { all.push([]); used = 0; }
+    all.at(-1)!.push(line);
+    used += rows(line);
+  }
   return all.map((page, i) => {
     const end = all.length > 1 ? `End of page ${i + 1} of ${all.length}` : "End of the text";
     return [`Can't see "${end}" below? Then make this window taller first.`, "", ...page, `(${end})`].join("\n");
