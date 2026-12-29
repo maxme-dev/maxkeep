@@ -22,6 +22,8 @@
 
 - The review no longer offers to replace a rule only because it shares two common words
   with the proposal.
+- The plugin's server finishes sending its last answer before it stops. On a Mac, a long
+  one could be cut off if the connection closed at that moment.
 - In the terminal, `r` rejects a proposal and nothing else. Replacing a rule is now `p`.
 
 - `maxme log` also shows the rules that loaded at the start of a session in script
