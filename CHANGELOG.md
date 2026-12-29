@@ -29,8 +29,7 @@
   a script. The next session shows them (in the Claude app, Claude tells you in its first
   reply), and `/maxme:review` lets you approve, change or remove each one. Safety rules
   and changes to rules you have always ask. It goes back to asking when you keep less
-  than 75% of the last 20. It is off by default, and has not been tried in everyday use
-  yet.
+  than 75% of the last 20. It is off by default.
 - The review points out a proposal that `CLAUDE.md`, Claude's own memory or AXME Code's
   notes already seem to say.
 

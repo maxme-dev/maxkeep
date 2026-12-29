@@ -1,6 +1,6 @@
 # MAXME plugin for Claude Code
 
-**Beta.** You decide which rules Claude Code works with, and risky commands are
+You decide which rules Claude Code works with, and risky commands are
 stopped before they run. MAXME finds rules worth keeping in your finished sessions,
 asks you, and gives Claude Code only what you approved, unless you let it add rules from
 your own words.
