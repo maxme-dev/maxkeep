@@ -309,6 +309,11 @@ async function main() {
       // Codex and Cursor can run the plugin's hooks too, and don't say so.
       const ide = parseIdeFlag(args) ?? detectIdeFromHookStdin(sent) ?? hostApp();
       process.env[ENV.IDE] = ide;
+      if (hookName === "user-prompt") {
+        const { runUserPromptHook } = await import("./hooks/user-prompt.js");
+        runUserPromptHook(sent);
+        break;
+      }
       if (!workspacePath && ide !== "claude-code") {
         const { foldersOf } = await import("./hooks/hook-input.js");
         workspacePath = foldersOf(sent).map(projectAt).find((p) => p !== null) ?? undefined;

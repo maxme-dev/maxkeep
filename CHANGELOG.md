@@ -33,7 +33,8 @@
 - **First steps towards Codex and Cursor** (Cursor's product is now called Grok Build).
   The same plugin sees which app it runs in. In Codex, the gate checks commands and
   file changes, your approved rules are given at the start of a session, and `recall`,
-  `propose` and `handoff` work. Turning it on and reviewing is done in a terminal there.
+  `propose` and `handoff` work. Type `maxme start` or `maxme review` there, and a form opens.
+  Codex can't open one by itself, or turn the plugin off in its own settings file.
   It was tried in Codex 0.180 with a stand-in for the model. The part for Cursor follows
   its documentation and has not been tried in the app. See the [guide](GUIDE.md#codex-and-cursor).
 - The review points out a proposal that `CLAUDE.md`, Claude's own memory or AXME Code's

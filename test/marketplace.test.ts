@@ -56,6 +56,9 @@ describe("the marketplace", () => {
     assert.ok(existsSync(join(plugin, manifest.skills, "commands", "SKILL.md")));
     const server = json(plugin, manifest.mcpServers).mcpServers[BIN];
     assert.equal(server.cwd, "."); // Codex doesn't fill in the plugin's folder
+    const hooks = json(plugin, manifest.hooks).hooks;
+    assert.deepEqual(Object.keys(hooks), ["SessionStart", "UserPromptSubmit", "PreToolUse", "PostToolUse", "SessionEnd"]);
+    assert.equal(hooks.PreToolUse[0].hooks[0].onFailure, "block");
     const installed = join(dir, ".codex", "plugins", "cache", BIN);
     cpSync(plugin, installed, { recursive: true });
     const input = [
@@ -66,7 +69,7 @@ describe("the marketplace", () => {
     ].map((m) => JSON.stringify({ jsonrpc: "2.0", ...m })).join("\n") + "\n";
     const r = spawnSync(server.command, server.args, { cwd: installed, input, encoding: "utf-8", timeout: 20_000, env: { ...process.env, HOME: dir, USERPROFILE: dir } });
     const answers = r.stdout.trim().split("\n").map((l) => JSON.parse(l));
-    assert.deepEqual(answers.find((a) => a.id === 2).result.tools.map((t: { name: string }) => t.name).sort(), ["handoff", "propose", "recall"]);
+    assert.deepEqual(answers.find((a) => a.id === 2).result.tools.map((t: { name: string }) => t.name).sort(), ["handoff", "propose", "recall", "user_form"]);
     assert.match(answers.find((a) => a.id === 3).result.content[0].text, /project_path is REQUIRED/);
   });
 

@@ -36,7 +36,8 @@ Everything is a plain file on your computer, not encrypted:
   Code keeps the session; which rules loaded; and what the safety gate stopped.
 - **In the project's `.claude/rules/maxme/` folder:** the rules Claude Code loads.
 - **In `~/.maxme/`:** the projects you turned on, your settings, and your own
-  preferences and lessons if you approved any.
+  preferences and lessons if you approved any. In Codex also a note of the form you
+  asked for, until it opens.
 
 MAXME makes no copy of your sessions. It keeps these files until you delete them.
 Approved rules, their quotes and the settings can go into the project's git

@@ -37,6 +37,8 @@ import { SessionReader } from "./audit/reader.js";
 import { isPluginCopy } from "./setup/one-install.js";
 import { CutOffError, inTerminalVersion, required, showsWhole, type AskForm } from "./forms/form.js";
 import { ACTIONS, runForPerson } from "./forms/person.js";
+import { takeAsked } from "./forms/asked.js";
+import { inPages } from "./forms/form.js";
 import { finishOutput } from "./utils/finish-output.js";
 import { howToIn, terminalLine } from "./utils/how-to-run.js";
 import { hostApp } from "./utils/ide-detect.js";
@@ -334,9 +336,9 @@ if (isPluginCopy() && inClaude) {
 
 // --- For the person: the hook on a typed command calls this, never an agent ---
 
-if (isPluginCopy() && inClaude) {
+if (isPluginCopy() && hostApp() !== "cursor") {
   const ask: AskForm = async (message, properties) => {
-    if (!showsWhole(message, inTerminalVersion())) throw new CutOffError();
+    if (inClaude && !showsWhole(message, inTerminalVersion())) throw new CutOffError();
     // The person may take their time. The default would be a minute.
     if (!server.server.getClientCapabilities()?.elicitation) throw new Error("This app can't show a form.");
     // Not elicitInput: it throws where a required answer is missing, and the person should hear which one.
@@ -344,7 +346,18 @@ if (isPluginCopy() && inClaude) {
     return r.action === "accept" ? Object.fromEntries(Object.entries(r.content ?? {}).map(([k, v]) => [k, String(v)])) : null;
   };
   let open = false;
-  server.registerTool("user_form", {
+  if (!inClaude) server.registerTool("user_form", {
+    description: `Opens a form for the user. Only right after the user typed a ${PRODUCT} command, such as "${BIN} review", and a message told you to call this.`,
+    inputSchema: {},
+    annotations: label("Ask the user in a form", "replaces"),
+  }, async () => {
+    const say = (text: string) => ({ content: [{ type: "text" as const, text }] });
+    const asked = takeAsked();
+    if (!asked) return { ...say(`The user didn't just type a ${PRODUCT} command, so no form was opened. They can type "${BIN} review", or start, off, personal or retire in place of review.`), isError: true };
+    try { return say(await runForPerson(asked.action, asked.args, asked.project, inPages(ask))); }
+    catch (err) { return say((err as Error).message); }
+  });
+  else server.registerTool("user_form", {
     description: `Opens a form for the user. Only for the commands that the user types, such as /${BIN}:review. It is blocked for agents.`,
     inputSchema: { action: z.enum(ACTIONS), args: z.string().optional() },
     annotations: label("Ask the user in a form", "replaces"),

@@ -25,18 +25,28 @@ export function terminalLine(args: string): string {
   return `node "${join(root, "cli.mjs")}" ${args}`;
 }
 
+/** The same command as a message in Codex, where a hook sees it. */
+const inCodex = (args: string): string | undefined => inClaude(args)?.replace(/^\/(.*?):/, "$1 ");
+
+/** What a person types in the app, if there is something. */
+export function inApp(args: string): { how: string; app: string } | null {
+  if (!isPluginCopy()) return null;
+  const app = hostApp();
+  const how = app === "claude-code" ? inClaude(args) : app === "codex" ? inCodex(args) : undefined;
+  return how ? { how, app: app === "codex" ? "as a message in Codex" : "in Claude Code" } : null;
+}
+
 /** The shortest way that works. */
-export const howTo = (args: string): string => (isPluginCopy() && hostApp() === "claude-code" ? inClaude(args) : undefined) ?? terminalLine(args);
+export const howTo = (args: string): string => inApp(args)?.how ?? terminalLine(args);
 
 /** The same with the place to type it: `where` is said of a terminal. */
 export function howToIn(args: string, where: "in a terminal" | "in their own terminal"): string {
-  const how = howTo(args);
-  return `\`${how}\` ${how.startsWith("/") ? "in Claude Code" : where}`;
+  return `\`${howTo(args)}\` ${inApp(args)?.app ?? where}`;
 }
 
 /** For a command that was run without a person at a terminal. */
 export function needsPerson(args: string): string {
-  const how = howTo(args);
-  if (how.startsWith("/")) return `This needs a person at a terminal. Or type ${how} in Claude Code, which asks you in a form.`;
-  return `\`${how}\` needs a person at a terminal.`;
+  const typed = inApp(args);
+  if (typed) return `This needs a person at a terminal. Or type ${typed.how} ${typed.app}, which asks you in a form.`;
+  return `\`${howTo(args)}\` needs a person at a terminal.`;
 }

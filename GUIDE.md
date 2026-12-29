@@ -293,8 +293,8 @@ The same plugin works in these apps, with less than in Claude Code:
 | When the gate would ask you | asks | blocks, and says how to run it yourself | blocks, the same |
 | Approved rules | each loads when it is needed | all at the start of a session, up to about 9,000 characters. The rest is named, for `recall` | the same as Codex |
 | `recall`, `propose`, `handoff` | yes | yes | not tried |
-| Turning on, reviewing | in a form | in a terminal | in a terminal |
-| `/maxme:dream`, `/maxme:tidy`, the log of loaded rules | yes | no | no |
+| Turning on, reviewing | in a form | in a form, or in a terminal | in a terminal |
+| `/maxme:dream`, `/maxme:tidy`, `/maxme:automatic`, the log of loaded rules | yes | no | no |
 
 To install it in Codex:
 
@@ -305,7 +305,16 @@ codex plugin add maxme@maxme
 
 Start Codex, type `/hooks` and trust the MAXME hooks. **Until you do, Codex skips them
 silently and nothing is checked.** After an update you may have to trust them again.
-Then ask Codex how to turn MAXME on: it gives you the line for your terminal.
+Then type `maxme start` as a message, and a form asks if you want to turn MAXME on. In the
+same way, `maxme review` shows the rules that wait for you, and `maxme retire R-001`,
+`maxme personal` and `maxme off` do what they do in Claude Code. A form opens only when
+you typed one of these as the whole message, so Codex can't open one by itself.
+
+Codex hides the end of a long text in a small window without saying so. That is why a long
+review comes in short pages there. Each one says at the top which last line you should see.
+
+The gate also stops Codex from turning the plugin or its hooks off in `config.toml`.
+Other changes to that file go through if they are made as a file edit, not by a command.
 
 In these apps, the approved rules and what `recall` finds go to the company behind the
 app, and that includes your own rules for every project if you turned them on.

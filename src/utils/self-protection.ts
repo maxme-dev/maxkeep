@@ -20,7 +20,7 @@ import { commandName, isShell, parseShell, runsAnother, type ShellCommand } from
 export interface Places {
   /** Folders in which nothing may be changed. */
   dirs: string[];
-  /** Claude Code settings files that may hold the app's hooks. */
+  /** Settings files of Claude Code, Codex and Cursor that may hold the app's hooks. */
   settings: string[];
 }
 
@@ -30,9 +30,14 @@ export interface ToolCall { tool: string; input: Record<string, unknown>; cwd: s
 export function protectedPlaces(projects: string[]): Places {
   const user = process.env.CLAUDE_CONFIG_DIR || join(homedir(), ".claude");
   const claude = [...projects.map((p) => join(p, ".claude")), join(homedir(), ".claude"), user];
+  const codex = [...[...projects, homedir()].map((p) => join(p, ".codex")), ...(process.env.CODEX_HOME ? [process.env.CODEX_HOME] : [])];
   return {
     dirs: [...[...projects, homedir()].map((p) => join(p, STORAGE_DIR)), ...claude.map((c) => join(c, "rules", BIN))].map((p) => resolve(p)),
-    settings: claude.flatMap((c) => [join(c, "settings.json"), join(c, "settings.local.json")]).map((p) => resolve(p)),
+    settings: [
+      ...claude.flatMap((c) => [join(c, "settings.json"), join(c, "settings.local.json")]),
+      ...codex.flatMap((c) => [join(c, "config.toml"), join(c, "hooks.json")]),
+      ...[...projects, homedir()].map((p) => join(p, ".cursor", "hooks.json")),
+    ].map((p) => resolve(p)),
   };
 }
 
@@ -93,9 +98,9 @@ const escape = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 /** In any project, not only this one. */
 const OWN_DIR = new RegExp(`(?:^|/)(?:${escape(STORAGE_DIR)}|\\.claude/rules/${BIN})(?:/|$)`);
-const SETTINGS_FILE = /(?:^|\/)\.claude\/settings(?:\.local)?\.json$/;
+const SETTINGS_FILE = /(?:^|\/)(?:\.claude\/settings(?:\.local)?\.json|\.codex\/(?:config\.toml|hooks\.json)|\.cursor\/hooks\.json)$/;
 /** The same places named inside a piece of code. */
-const MENTION = new RegExp(`(?:^|[^\\w.-])${escape(STORAGE_DIR)}(?![\\w-])|rules[\\\\/]+${BIN}(?![\\w-])|\\.claude[\\\\/]+settings(?:\\.local)?\\.json`, "i");
+const MENTION = new RegExp(`(?:^|[^\\w.-])${escape(STORAGE_DIR)}(?![\\w-])|rules[\\\\/]+${BIN}(?![\\w-])|\\.claude[\\\\/]+settings(?:\\.local)?\\.json|\\.codex[\\\\/]+(?:config\\.toml|hooks\\.json)|\\.cursor[\\\\/]+hooks\\.json`, "i");
 
 function protectedAs(path: string, places: Places): "file" | "settings" | null {
   const paths = forms(path);
@@ -106,7 +111,7 @@ function protectedAs(path: string, places: Places): "file" | "settings" | null {
 
 /** What is really there to lose: existing folders, and settings files with the app's entries. */
 const existing = (places: Places): string[] =>
-  [...places.dirs.filter((d) => existsSync(d)), ...places.settings.filter((s) => ownSettings(readText(s)) !== NONE)];
+  [...places.dirs.filter((d) => existsSync(d)), ...places.settings.filter((s) => ownSettings(readText(s), s) !== NONE)];
 
 function expandHome(p: string): string {
   // Git Bash on Windows writes C:\\Users as /c/Users.
@@ -128,13 +133,15 @@ function readText(path: string): string {
 }
 
 /** Everything in a settings file that decides whether the app's hooks run, as one comparable text. Null if it can't be read. */
-function ownSettings(text: string): string | null {
+function ownSettings(text: string, file: string): string | null {
+  if (/\.toml$/i.test(file)) return ownToml(text);
   let s: unknown;
   try { s = text.trim() === "" ? {} : JSON.parse(text); } catch { return null; }
   if (!isMap(s)) return null;
   const own: unknown[] = [];
   for (const [event, groups] of Object.entries(isMap(s.hooks) ? s.hooks : {})) {
     for (const g of Array.isArray(groups) ? groups : []) {
+      if (isMap(g) && isOwnHookCommand(g.command)) own.push(["hook", event, g]); // Cursor's have no groups
       if (!isMap(g) || !Array.isArray(g.hooks)) continue;
       const { hooks, ...group } = g;
       for (const h of hooks) if (isOwnHookCommand(h?.command)) own.push(["hook", event, group, h]);
@@ -153,6 +160,22 @@ function ownSettings(text: string): string | null {
 }
 const NONE = "[]";
 
+/** The same for Codex's config.toml: each line about the app, or that turns hooks or plugins on or off, with its table. */
+function ownToml(text: string): string {
+  const own: string[] = [];
+  let table = "";
+  // Text over more lines could look like settings.
+  for (const raw of text.replace(/\"{3}[\s\S]*?(?:\"{3}|$)|'{3}[\s\S]*?(?:'{3}|$)/g, '"long text"').split(/\r?\n/)) {
+    const line = raw.trim();
+    if (!line || line.startsWith("#")) continue;
+    const header = /^\[+([^\]]+)\]+/.exec(line);
+    if (header) table = header[1];
+    const at = `${table} ${header ? "" : line}`;
+    if (at.toLowerCase().includes(BIN) || /\bfeatures\b.*\b(?:hooks|plugins)\b/.test(at) || /\bmanaged_hooks_only\b|\bdisable\w*hooks\b/.test(at)) own.push(JSON.stringify(at));
+  }
+  return JSON.stringify(own.sort());
+}
+
 /** Whether a hook with this matcher runs for the forms of the app's own server. */
 function coversOwnForms(matcher: unknown): boolean {
   if (typeof matcher !== "string" || !matcher || matcher === "*") return true;
@@ -169,15 +192,16 @@ function sorted(v: unknown): unknown {
 /** True only when the edit clearly leaves the app's entries as they are. */
 function keepsOwnSettings(file: string, tool: string, input: Record<string, unknown>): boolean {
   const before = readText(file);
-  const after = resultOf(before, tool, input);
+  const after = resultOf(before, tool, input, file);
   if (after === null) return false;
-  const was = ownSettings(before);
-  return was !== null && was === ownSettings(after);
+  const was = ownSettings(before, file);
+  return was !== null && was === ownSettings(after, file);
 }
 
 /** The file's text after this edit, or null when that can't be told. */
-function resultOf(before: string, tool: string, input: Record<string, unknown>): string | null {
+function resultOf(before: string, tool: string, input: Record<string, unknown>, file: string): string | null {
   if (tool === "Write") return typeof input.content === "string" ? input.content : null;
+  if (typeof input.command === "string") return patched(before, input.command, file);
   const edits = tool === "Edit" ? [input] : tool === "MultiEdit" && Array.isArray(input.edits) ? input.edits : null;
   if (!edits) return null;
   let text = before;
@@ -186,6 +210,23 @@ function resultOf(before: string, tool: string, input: Record<string, unknown>):
     text = e.replace_all ? text.split(e.old_string).join(e.new_string) : text.replace(e.old_string, () => e.new_string);
   }
   return text;
+}
+
+/** The file's text after a patch from Codex, or null when that can't be told. */
+function patched(before: string, patch: string, file: string): string | null {
+  const parts = patch.replace(/\r\n/g, "\n").split(/^\*\*\* (?=(?:Add|Update|Delete) File: )/m).filter((p) => norm(p.split("\n", 1)[0]).endsWith(norm(basename(file))));
+  if (parts.length !== 1 || !/^(?:Add|Update)/.test(parts[0]) || /^\*\*\* Move to: /m.test(parts[0])) return null;
+  const lines = parts[0].split("\n").slice(1).filter((l) => !l.startsWith("***"));
+  if (parts[0].startsWith("Add")) return lines.filter((l) => l.startsWith("+")).map((l) => `${l.slice(1)}\n`).join("");
+  let text = `\n${before.replace(/\r\n/g, "\n")}`;
+  const hunks = lines.join("\n").split(/^@@.*$/m).map((h) => h.split("\n").filter(Boolean)).filter((h) => h.length);
+  for (const hunk of hunks) {
+    const side = (drop: string) => `\n${hunk.filter((l) => l[0] !== drop).map((l) => `${l.slice(1)}\n`).join("")}`;
+    const [was, now] = [side("+"), side("-")];
+    if (was === "\n" || text.split(was).length !== 2) return null;
+    text = text.replace(was, () => now);
+  }
+  return text.slice(1);
 }
 
 // --- Shell ---
@@ -275,6 +316,8 @@ function commandTarget(command: string, cwd: string, places: Places): string | n
       hit = codeTarget(c, commands, name, places, here);
     } else if (name === "claude" || name === "codex") {
       if (/^plugins?$/.test(args[0]) && /^(?:disable|uninstall|remove|rm)$/.test(args[1]) && operands.some((a) => a.split("@")[0] === BIN)) hit = `the ${BIN} plugin`;
+      if (args[0] === "features" && args[1] === "disable" && operands.some((a) => /^(?:hooks|plugins)$/.test(a))) hit = "hooks and plugins in Codex";
+      if (operands.some((a) => a.split("@")[0] === BIN) && /^(?:mcp|plugins? marketplace) (?:remove|rm)$/.test(operands.slice(0, -1).join(" "))) hit = `the ${BIN} plugin`;
     } else if (name === "git") {
       hit = gitTarget(args, own, holds);
     } else if (isApp(words[0]) || isReader(name, args)) {

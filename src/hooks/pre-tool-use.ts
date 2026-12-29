@@ -29,7 +29,7 @@ import { cursorInputAdapter, cursorOutputAdapter } from "./adapters/cursor.js";
 import { codexInputAdapter, codexOutputAdapter } from "./adapters/codex.js";
 import { hookInput } from "./hook-input.js";
 import type { DenyResult, HookInputAdapter, HookOutputAdapter, NormalizedHookEvent } from "./adapters/types.js";
-import { howTo, terminalLine } from "../utils/how-to-run.js";
+import { inApp, terminalLine } from "../utils/how-to-run.js";
 import { hostApp } from "../utils/ide-detect.js";
 
 function adaptersFor(ide: IdeKind): { input: HookInputAdapter; output: HookOutputAdapter } {
@@ -83,8 +83,8 @@ function onlyTheUser(command: string): string {
   if (command.startsWith("/")) return `Only the user can run this, by typing ${command} in Claude Code.`;
   const args = command.slice(BIN.length + 1);
   if (args === "serve") return "Only the user can run this. Claude Code starts the server itself.";
-  const how = howTo(args.split(" ").slice(0, /^(?:personal|retire|automatic) /.test(args) ? 2 : 1).join(" "));
-  return how.startsWith("/") ? `Only the user can run this. Ask them to type ${how} in Claude Code.` : `Only the user can run this. Ask them to run it in their own terminal: ${terminalLine(args)}`;
+  const typed = inApp(args.split(" ").slice(0, /^(?:personal|retire|automatic) /.test(args) ? 2 : 1).join(" "));
+  return typed ? `Only the user can run this. Ask them to type ${typed.how} ${typed.app}.` : `Only the user can run this. Ask them to run it in their own terminal: ${terminalLine(args)}`;
 }
 
 /** The gate's answer for one tool call. Reads the rules, changes nothing. */
@@ -128,7 +128,8 @@ export function decide(sessionOrigin: string, event: NormalizedHookEvent): Safet
   // Reading finished sessions is for the user to start, with the plugin's command.
   const starts = (tool_name === "Agent" || tool_name === "Task") && new RegExp(`(?:^|:)${READER}$`).test(String(tool_input.subagent_type ?? ""));
   const reads = /^mcp__.*__(?:read_session|submit_proposals)$/.test(tool_name) && tool_name.includes(BIN) && event.raw.agent_type !== `${BIN}:${READER}`;
-  if (/^mcp__.*__user_form$/.test(tool_name) && tool_name.includes(BIN)) return { allowed: false, reason: hostApp() !== "claude-code" ? `Only the user can open this form, and only in Claude Code. Here, ask them to run this in their own terminal: ${terminalLine("review")}` : `Only the user can open this form, by typing /${BIN}:review, /${BIN}:start, /${BIN}:off, /${BIN}:personal, /${BIN}:automatic or /${BIN}:retire.` };
+  // In Codex the agent passes on what the person typed, and the server checks that they did.
+  if (/^mcp__.*__user_form$/.test(tool_name) && tool_name.includes(BIN) && event.ide !== "codex") return { allowed: false, reason: hostApp() !== "claude-code" ? `Only the user can open this form, and only in Claude Code. Here, ask them to run this in their own terminal: ${terminalLine("review")}` : `Only the user can open this form, by typing /${BIN}:review, /${BIN}:start, /${BIN}:off, /${BIN}:personal, /${BIN}:automatic or /${BIN}:retire.` };
   if (starts || reads) return { allowed: false, reason: `Only the user can start reading finished sessions, by typing /${BIN}:dream in Claude Code.` };
 
   switch (tool_name) {

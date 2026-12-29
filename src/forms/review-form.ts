@@ -13,12 +13,13 @@ import { approveIt, leaveIt, removeIt, textOf, toLookAt } from "../audit/automat
 import { alwaysLoaded, overLimit, sizeOf, updateRuleFiles } from "../entries/rule-files.js";
 import { personalDetail, type StoredEntry } from "../entries/store.js";
 import { checkText, clean, oneLine } from "../tools/save-input.js";
-import { askLong, choice, MESSAGE_LIMIT, quoted, text, type AskForm, type Fields } from "./form.js";
+import { askLong, choice, LATER, MESSAGE_LIMIT, quoted, text, type AskForm, type Fields } from "./form.js";
 
 /** The most proposals in one form. Long ones make it fewer. */
 export const PER_FORM = 10;
 
-export const LATER = "Decide later", REJECT = "Reject", EDIT = "Edit it first", ACCEPT = "Accept", BOTH = "Accept, and keep what you have too";
+export { LATER };
+export const REJECT = "Reject", EDIT = "Edit it first", ACCEPT = "Accept", BOTH = "Accept, and keep what you have too";
 export const ONE_BY_ONE = "Choose one by one";
 export const allOf = (what: string, n: number) => (n === 1 ? `${what} it` : `${what} all ${n}`);
 const EVERY = "Accept, for every session of every project", LOOKUP = "Accept, only for when Claude looks it up";
