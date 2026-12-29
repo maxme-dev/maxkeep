@@ -268,7 +268,12 @@ describe("showing them", () => {
     const out = JSON.parse(run("claude-desktop"));
     assert.match(out.systemMessage, /A-001/);
     assert.equal(out.hookSpecificOutput.hookEventName, "SessionStart");
+    assert.match(out.hookSpecificOutput.additionalContext, /Start your first reply with it[\s\S]*A-001/, "the app doesn't show the notice, so Claude says it");
     assert.match(run("claude-desktop"), /^\[\w+\] Turned on/);
+    add("garden");
+    const inTerminal = JSON.parse(run("cli"));
+    assert.match(inTerminal.systemMessage, /A-002/);
+    assert.doesNotMatch(inTerminal.hookSpecificOutput.additionalContext, /A-002/, "the terminal shows it, so once is enough");
   });
 
   it("says in the lists that nobody reviewed it", () => {

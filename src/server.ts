@@ -344,7 +344,8 @@ if (isPluginCopy()) {
       finally { open = false; }
     }
     // Blocking the command is what keeps the model out of it: the reason goes to the person only.
-    return { content: [{ type: "text" as const, text: JSON.stringify({ decision: "block", reason }) }] };
+    // Claude Code shows it under a heading that sounds like an error, such as "A hook blocked your prompt".
+    return { content: [{ type: "text" as const, text: JSON.stringify({ decision: "block", reason: `This is ${PRODUCT}'s answer, not an error.\n${reason}` }) }] };
   });
 }
 

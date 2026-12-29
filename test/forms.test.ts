@@ -102,8 +102,8 @@ describe("the review in forms", () => {
     propose({ title: "Said so", text: "Ship on Mondays." });
     const { ask, forms } = person(null);
     await reviewInForms(dir, ask);
-    assert.match(forms[0].message, /New, from what you said:\n1\. New rule\n> Said so\n> Ship on Mondays\.\n\nNew, suggested by Claude:\n2\. New rule\n> Ports\n> The API/);
-    assert.match(forms[0].message, /word for word:\n3\. [\s\S]*closer look:\n4\. Safety rule\n> No deploys/);
+    assert.match(forms[0].message, /New, from what you said:\n1\. Said so\n> Ship on Mondays\.\n\nNew, suggested by Claude:\n2\. Ports\n> The API/);
+    assert.match(forms[0].message, /word for word:\n3\. [\s\S]*closer look:\n4\. Safety rule: No deploys\n\n5\. /);
     for (const why of ["looks like R-001", "for every project", "long"]) assert.ok(forms[0].message.includes(`(${why})`), why);
     assert.deepEqual(options(forms[0], "kind_3"), [ONE_BY_ONE, allOf(REJECT, 1), LATER]);
     assert.deepEqual(options(forms[0], "kind_4"), [ONE_BY_ONE, allOf(REJECT, 4), LATER]);
@@ -114,7 +114,7 @@ describe("the review in forms", () => {
     const { ask, forms } = person(first({ kind_2: ONE_BY_ONE }), submit({ answer_1: REJECT }));
     const r = await reviewInForms(dir, ask);
     assert.deepEqual([r.accepted.length, r.rejected, r.left, forms.length], [2, 1, 0, 2]);
-    assert.match(forms[1].message, /1 to decide[\s\S]*3\. Safety rule[\s\S]*You said: /);
+    assert.match(forms[1].message, /^Pick a choice, then submit[\s\S]*3\. Safety rule[\s\S]*You said: /);
     assert.match(forms[1].fields.answer_1.title, /^3\. /);
   });
 

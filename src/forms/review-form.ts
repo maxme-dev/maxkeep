@@ -105,10 +105,12 @@ export function itemFor(projectPath: string, p: InboxProposal, edited = false): 
   acts.set(REJECT, { do: "reject" });
   if (p.change !== "retire") acts.set(EDIT, { do: "edit" });
   acts.set(LATER, { do: "later" });
-  const whole = clean([nameOf(p), quoted(p.title), quoted(p.text), ...(p.paths?.length ? [`Applies to: ${p.paths.join(", ")}`] : []), ...(p.asks ? [`Not added automatically: ${p.asks}.`] : [])].join("\n"));
-  if (whole.length > SHORT) look ||= "long";
+  const kind = nameOf(p), title = oneLine(p.title).slice(0, 120);
+  const head = kind === "New rule" ? title : `${kind}: ${title}`;
+  const whole = clean([head, quoted(p.text), ...(p.paths?.length ? [`Applies to: ${p.paths.join(", ")}`] : []), ...(p.asks ? [`Not added automatically: ${p.asks}.`] : [])].join("\n"));
+  if (whole.length > SHORT || title !== oneLine(p.title)) look ||= "long";
   const group: Group = have ? "have" : look || !acts.has(ACCEPT) ? "look" : p.basis === "user" ? "said" : "suggested";
-  const brief = group === "said" || group === "suggested" ? whole : clean(`${nameOf(p)}${look ? ` (${look})` : ""}\n${quoted(oneLine(p.title).slice(0, 120))}`);
+  const brief = group === "said" || group === "suggested" ? whole : clean(`${head}${look ? ` (${look})` : ""}`);
   return { p, edited, shown: clean(lines.join("\n")), beside: besideOf(beside), acts, group, brief };
 }
 
@@ -189,7 +191,7 @@ export async function reviewInForms(projectPath: string, ask: AskForm): Promise<
       const rest = waiting.length - batch.length;
       const message = [
         `${batch.length} to decide${rest ? `, and ${rest} more after these` : ""}. Pick a choice in each list, then submit. "${ONE_BY_ONE}" shows everything about each one.`,
-        ...some.map((g) => `${g.title}:\n${g.items.map((i) => `${nr(i)}. ${i.brief}`).join("\n")}`),
+        ...some.map((g) => `${g.title}:\n${g.items.map((i) => `${nr(i)}. ${i.brief}`).join("\n\n")}`),
       ].join("\n\n");
       const fields = Object.fromEntries(some.map((g, i) => [`kind_${i + 1}`, choice(`${g.title}: ${g.items.map(nr).join(", ")}`,
         [...(g.accept ? [allOf("Accept", g.items.length)] : []), ONE_BY_ONE, allOf(REJECT, g.items.length), LATER])]));
@@ -207,7 +209,7 @@ export async function reviewInForms(projectPath: string, ask: AskForm): Promise<
     }
 
     const batch: Item[] = [];
-    let message = `${(single.length || 1)} to decide. Pick a choice in each list, then submit.`;
+    let message = single.length > 1 ? `${single.length} to decide. Pick a choice in each list, then submit.` : "Pick a choice, then submit.";
     const fields: Fields = {};
     // Those to look at again come first, while the person still has them in mind.
     for (const w of (single.length ? single : waiting).sort((a, b) => Number(again.has(b.id)) - Number(again.has(a.id))).slice(0, PER_FORM)) {
