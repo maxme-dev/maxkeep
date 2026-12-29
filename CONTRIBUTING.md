@@ -55,7 +55,8 @@ Claude Code settings it finds.
 - **The product name is spelled only in `src/brand.ts`** within `src/`.
   `test/brand.test.ts` checks that.
 - **Keep `LICENSE` and `NOTICE.md` in every copy.**
-- The code for Codex and Cursor still runs in the tests, but nobody maintains it.
+- One plugin serves Claude Code, Codex and Cursor. What differs is in `src/hooks/adapters/`
+  and `src/utils/ide-detect.ts`. Say in the docs what was tried in the real app and what wasn't.
 
 ## Style
 

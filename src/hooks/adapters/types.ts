@@ -53,6 +53,9 @@ export interface DenyResult {
   exitCode: number;
 }
 
+/** Added where the app has no way to ask the person before a call. */
+export const CANT_ASK = "This app can't ask them from here, so it was not run. Tell them what you wanted to do. If they agree, they can run it in their own terminal.";
+
 /** Emits a deny or ask response in the IDE's native protocol. */
 export interface HookOutputAdapter {
   emitDeny(reason: string, kind: HookKind): DenyResult;

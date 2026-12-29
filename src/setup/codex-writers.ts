@@ -1,8 +1,6 @@
 /**
  * Idempotent writers for Codex-specific config files.
  *
- * Not maintained: kept for later, only the tests run it.
- *
  * Layout (all project-level):
  *   .codex/config.toml   — [mcp_servers.<bin>] registration (Codex config is TOML)
  *   .codex/hooks.json    — SessionStart / PreToolUse / PostToolUse / SessionEnd

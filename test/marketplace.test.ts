@@ -50,6 +50,26 @@ describe("the marketplace", () => {
     assert.equal(existsSync(join(plugin, "package.json")), false, "Claude Code would install packages for everyone");
   });
 
+  it("gives Codex a server that it can start, and only the tools that work there", () => {
+    const manifest = json(plugin, ".codex-plugin", "plugin.json");
+    assert.equal(manifest.version, json(plugin, ".claude-plugin", "plugin.json").version);
+    assert.ok(existsSync(join(plugin, manifest.skills, "commands", "SKILL.md")));
+    const server = json(plugin, manifest.mcpServers).mcpServers[BIN];
+    assert.equal(server.cwd, "."); // Codex doesn't fill in the plugin's folder
+    const installed = join(dir, ".codex", "plugins", "cache", BIN);
+    cpSync(plugin, installed, { recursive: true });
+    const input = [
+      { id: 1, method: "initialize", params: { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "codex-mcp-client", version: "0" } } },
+      { method: "notifications/initialized" },
+      { id: 2, method: "tools/list" },
+      { id: 3, method: "tools/call", params: { name: "recall", arguments: {} } },
+    ].map((m) => JSON.stringify({ jsonrpc: "2.0", ...m })).join("\n") + "\n";
+    const r = spawnSync(server.command, server.args, { cwd: installed, input, encoding: "utf-8", timeout: 20_000, env: { ...process.env, HOME: dir, USERPROFILE: dir } });
+    const answers = r.stdout.trim().split("\n").map((l) => JSON.parse(l));
+    assert.deepEqual(answers.find((a) => a.id === 2).result.tools.map((t: { name: string }) => t.name).sort(), ["handoff", "propose", "recall"]);
+    assert.match(answers.find((a) => a.id === 3).result.content[0].text, /project_path is REQUIRED/);
+  });
+
   it("is the published build: it runs by itself, and starts no model", () => {
     const cli = join(plugin, "cli.mjs");
     assert.equal(run(process.execPath, [cli, "--version"]).stdout.trim(), json(repo, "package.json").version);

@@ -157,6 +157,37 @@ writeFileSync(`${out}/plugin/.mcp.json`, JSON.stringify({
   },
 }, null, 2) + "\n");
 
+// Codex reads its own manifest first. It doesn't fill in ${CLAUDE_PLUGIN_ROOT} for a server
+// (codex-cli 0.180), so there the server starts in the plugin's folder.
+const { name, version, description, author, homepage, repository, license } = JSON.parse(readFileSync(".claude-plugin/plugin.json", "utf-8"));
+mkdirSync(`${out}/plugin/.codex-plugin`, { recursive: true });
+writeFileSync(`${out}/plugin/.codex-plugin/plugin.json`, JSON.stringify({ name, version, description, author, homepage, repository, license, skills: "./codex-skills", mcpServers: "./codex-mcp.json" }, null, 2) + "\n");
+writeFileSync(`${out}/plugin/codex-mcp.json`, JSON.stringify({ mcpServers: { [BIN]: { command: "node", args: ["./server.mjs"], cwd: "." } } }, null, 2) + "\n");
+
+// The skills below are for Claude Code, with its forms and subagents. Codex gets one that names the terminal commands.
+mkdirSync(`${out}/plugin/codex-skills/commands`, { recursive: true });
+writeFileSync(`${out}/plugin/codex-skills/commands/SKILL.md`, `---
+name: commands
+description: How the user turns ${BIN} on or off in a project, reviews the rules that wait for them, lists the rules or takes one out. Use it when they ask for one of these.
+---
+
+Only the user may run these, in their own terminal. Never run one yourself: the safety gate blocks it.
+Give them the one line they need, with the full path of cli.mjs, which is two folders above this file's
+folder, and the full path of the project.
+
+| The user wants to | Line |
+|---|---|
+| Turn it on | \`node "<plugin>/cli.mjs" init "<project>"\` |
+| Review the rules that wait | \`node "<plugin>/cli.mjs" review "<project>"\` |
+| Take a rule out | \`node "<plugin>/cli.mjs" retire <ID> "<project>"\` |
+| Turn it off | \`node "<plugin>/cli.mjs" off "<project>"\` |
+
+You may run \`node "<plugin>/cli.mjs" rules "<project>"\` and \`log "<project>"\` yourself: they only read.
+
+The gate works in Codex only after the user has trusted its hooks, with /hooks. Say so when they turn it on.
+New rules count from the next session.
+`);
+
 // The commands that ask the person in a form, and the terminal command behind each.
 const FORMS = [
   { name: "review", args: "review", description: "Accept or reject the rules that wait for you, in a form", what: "wants to review the proposals that wait for them" },

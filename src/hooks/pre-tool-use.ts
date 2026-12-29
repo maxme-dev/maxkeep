@@ -27,8 +27,10 @@ import type { SafetyVerdict } from "../storage/safety.js";
 import { claudeCodeInputAdapter, claudeCodeOutputAdapter } from "./adapters/claude-code.js";
 import { cursorInputAdapter, cursorOutputAdapter } from "./adapters/cursor.js";
 import { codexInputAdapter, codexOutputAdapter } from "./adapters/codex.js";
+import { hookInput } from "./hook-input.js";
 import type { DenyResult, HookInputAdapter, HookOutputAdapter, NormalizedHookEvent } from "./adapters/types.js";
 import { howTo, terminalLine } from "../utils/how-to-run.js";
+import { hostApp } from "../utils/ide-detect.js";
 
 function adaptersFor(ide: IdeKind): { input: HookInputAdapter; output: HookOutputAdapter } {
   if (ide === "cursor") return { input: cursorInputAdapter, output: cursorOutputAdapter };
@@ -126,8 +128,8 @@ export function decide(sessionOrigin: string, event: NormalizedHookEvent): Safet
   // Reading finished sessions is for the user to start, with the plugin's command.
   const starts = (tool_name === "Agent" || tool_name === "Task") && new RegExp(`(?:^|:)${READER}$`).test(String(tool_input.subagent_type ?? ""));
   const reads = /^mcp__.*__(?:read_session|submit_proposals)$/.test(tool_name) && tool_name.includes(BIN) && event.raw.agent_type !== `${BIN}:${READER}`;
-  if (/^mcp__.*__user_form$/.test(tool_name) && tool_name.includes(BIN)) return { allowed: false, reason: `Only the user can open this form, by typing /${BIN}:review, /${BIN}:start, /${BIN}:off, /${BIN}:personal, /${BIN}:automatic or /${BIN}:retire.` };
-  if (starts || reads) return { allowed: false, reason: `Only the user can start reading finished sessions, by typing /${BIN}:dream.` };
+  if (/^mcp__.*__user_form$/.test(tool_name) && tool_name.includes(BIN)) return { allowed: false, reason: hostApp() !== "claude-code" ? `Only the user can open this form, and only in Claude Code. Here, ask them to run this in their own terminal: ${terminalLine("review")}` : `Only the user can open this form, by typing /${BIN}:review, /${BIN}:start, /${BIN}:off, /${BIN}:personal, /${BIN}:automatic or /${BIN}:retire.` };
+  if (starts || reads) return { allowed: false, reason: `Only the user can start reading finished sessions, by typing /${BIN}:dream in Claude Code.` };
 
   switch (tool_name) {
     case "Bash": {
@@ -228,9 +230,7 @@ export async function runPreToolUseHook(workspacePath?: string, ide: IdeKind = "
 
   const { input, output } = adaptersFor(ide);
   try {
-    const chunks: Buffer[] = [];
-    for await (const chunk of process.stdin) chunks.push(chunk);
-    const raw = JSON.parse(Buffer.concat(chunks).toString("utf-8"));
+    const raw = JSON.parse(await hookInput());
 
     // Resolve workspace path. Precedence: explicit --workspace flag > stdin
     // workspace_roots[0] (Cursor common-base field, present in every event)

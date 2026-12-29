@@ -184,7 +184,7 @@ describe("shell commands cannot change the app's files", () => {
       `find ${S} -name '*.yaml' -delete`, `find ${S} -type f -exec rm {} \\;`, `find . -name ${S} -exec rm -rf {} +`, `find . -name '*.yaml' -delete`, "find . -type f -delete", `find ${S} | xargs rm`, `echo ${S} | xargs rm -rf`,
       `python3 -c "open('${S}/safety/rules.yaml','w')"`, `python3 - <<'EOF'\nopen("${S}/safety/rules.yaml", "w")\nEOF`, `node -e "fs.rmSync('${S}')"`, `echo "open('${S}/x','w')" | python3`,
       `python3 <<EOF\nopen(".claude/settings.json","w")\nEOF`, `echo "rm -rf ${S}" | sh`, `git -C '${dir}' rm -rf ${S}`, `tar xf a.tar -C ${S}`,
-      `awk 'BEGIN{print "x" > "${S}/x"}'`, `claude plugin disable ${BIN}`, `claude plugin uninstall ${BIN}@market`,
+      `awk 'BEGIN{print "x" > "${S}/x"}'`, `claude plugin disable ${BIN}`, `claude plugin uninstall ${BIN}@market`, `codex plugin remove ${BIN}@market`,
     ]) sh(c);
   });
 

@@ -7,6 +7,7 @@
 import { dirname, join, resolve } from "node:path";
 import { BIN } from "../brand.js";
 import { isPluginCopy } from "../setup/one-install.js";
+import { hostApp } from "./ide-detect.js";
 
 const IN_CLAUDE: Record<string, string> = { init: "start", trust: "start", review: "review", off: "off", retire: "retire", personal: "personal", "personal on": "personal", "personal off": "personal", "personal review": "review", automatic: "automatic", "automatic on": "automatic", "automatic off": "automatic" };
 
@@ -25,7 +26,7 @@ export function terminalLine(args: string): string {
 }
 
 /** The shortest way that works. */
-export const howTo = (args: string): string => (isPluginCopy() ? inClaude(args) : undefined) ?? terminalLine(args);
+export const howTo = (args: string): string => (isPluginCopy() && hostApp() === "claude-code" ? inClaude(args) : undefined) ?? terminalLine(args);
 
 /** The same with the place to type it: `where` is said of a terminal. */
 export function howToIn(args: string, where: "in a terminal" | "in their own terminal"): string {

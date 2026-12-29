@@ -253,6 +253,10 @@ async function main() {
       const ws = existsSync(join(projectPath, ".git")) ? null : detectWorkspace(projectPath);
       if (ws && ws.type !== "single") console.log(`\nThis folder holds ${ws.projects.length} projects. Each one is turned on by itself, with \`${howTo("init <path>")}\`.`);
 
+      const { hostApp } = await import("./utils/ide-detect.js");
+      if (plugin && hostApp() === "codex") {
+        console.log(`\nCodex runs the ${PRODUCT} hooks only after you trust them: type /hooks there. Until then it skips them silently, and nothing is checked.`);
+      }
       if (ide === "codex") {
         console.log("\nCodex loads .codex/ only for projects you trust: accept the prompt when it first starts here,");
         console.log(`then run /hooks and trust the four ${PRODUCT} hooks. Until then it skips them silently.`);
@@ -298,13 +302,24 @@ async function main() {
       let workspacePath = wsIdx >= 0 && args[wsIdx + 1] ? args[wsIdx + 1] : undefined;
       // Parse --ide flag from CLI args (defaults to claude-code).
       const { parseIdeFlag } = await import("./utils/ide-detect.js");
-      const ide = parseIdeFlag(args) ?? "claude-code";
+      const { ENV } = await import("./brand.js");
+      const { peekHookInput } = await import("./hooks/hook-input.js");
+      const { detectIdeFromHookStdin, hostApp } = await import("./utils/ide-detect.js");
+      const sent = await peekHookInput();
+      // Codex and Cursor can run the plugin's hooks too, and don't say so.
+      const ide = parseIdeFlag(args) ?? detectIdeFromHookStdin(sent) ?? hostApp();
+      process.env[ENV.IDE] = ide;
+      if (!workspacePath && ide !== "claude-code") {
+        const { foldersOf } = await import("./hooks/hook-input.js");
+        workspacePath = foldersOf(sent).map(projectAt).find((p) => p !== null) ?? undefined;
+        if (!workspacePath) break;
+      }
       // From the plugin, which runs in every project.
-      if (!workspacePath && ide === "claude-code") {
+      if (!workspacePath) {
         workspacePath = projectAt(process.env.CLAUDE_PROJECT_DIR || process.cwd()) ?? undefined;
-        if (!workspacePath) { process.stdin.resume(); break; }
+        if (!workspacePath) break;
         const { EVENT_OF, settingsHookRuns } = await import("./setup/one-install.js");
-        if (EVENT_OF[hookName] && settingsHookRuns(EVENT_OF[hookName], hookName, process.env.CLAUDE_PROJECT_DIR || workspacePath)) { process.stdin.resume(); break; }
+        if (EVENT_OF[hookName] && settingsHookRuns(EVENT_OF[hookName], hookName, process.env.CLAUDE_PROJECT_DIR || workspacePath)) break;
       }
 
       if (hookName === "pre-tool-use") {
@@ -320,9 +335,8 @@ async function main() {
         const { runInstructionsLoadedHook } = await import("./hooks/instructions-loaded.js");
         await runInstructionsLoadedHook();
       } else if (hookName === "session-start") {
-        // Codex only: stdout becomes developer context for the session.
         const { runSessionStartHook } = await import("./hooks/session-start.js");
-        await runSessionStartHook(workspacePath);
+        runSessionStartHook(workspacePath, ide);
       }
       break;
     }
@@ -331,6 +345,16 @@ async function main() {
       // The plugin's SessionStart hook. It runs in every folder that is
       // opened, so it says nothing where the app is off. It writes only that it
       // showed the rules that were added automatically.
+      const { detectIdeFromHookStdin, hostApp } = await import("./utils/ide-detect.js");
+      const { foldersOf, peekHookInput } = await import("./hooks/hook-input.js");
+      const sent = process.stdin.isTTY ? undefined : await peekHookInput();
+      const app = detectIdeFromHookStdin(sent) ?? hostApp();
+      if (app !== "claude-code") {
+        const { runSessionStartHook } = await import("./hooks/session-start.js");
+        const project = foldersOf(sent).map(projectAt).find((p) => p !== null);
+        if (project) runSessionStartHook(project, app);
+        break;
+      }
       const folder = resolve(args[1] || ".");
       if (!isOn(folder)) break;
       const context = `[${PRODUCT}] Turned on for this project.`;

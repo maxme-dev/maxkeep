@@ -1,11 +1,9 @@
 /**
  * Idempotent writers for Cursor-specific config files.
  *
- * Not maintained: kept for later, only the tests run it.
- *
  * Layout:
  *   .cursor/mcp.json            — Cursor's MCP server registration (mirrors .mcp.json)
- *   .cursor/hooks.json          — preToolUse / postToolUse / sessionEnd commands
+ *   .cursor/hooks.json          — sessionStart / preToolUse / postToolUse / sessionEnd commands
  *   .cursor/rules/<bin>.mdc — auto-applied rule (Cursor's CLAUDE.md analogue)
  *
  * All three writers preserve user-added entries on re-run: the merge logic
@@ -25,12 +23,13 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 
 const HOOK_TIMEOUT_MS: Record<HookKind, number> = {
+  sessionStart: 10,
   preToolUse: 15,
   postToolUse: 10,
   sessionEnd: 120,
 };
 
-type HookKind = "preToolUse" | "postToolUse" | "sessionEnd";
+type HookKind = "sessionStart" | "preToolUse" | "postToolUse" | "sessionEnd";
 
 interface CursorHookEntry {
   command: string;
@@ -102,7 +101,7 @@ export function writeCursorMcpJson(projectPath: string): void {
 }
 
 /**
- * Write `.cursor/hooks.json` with three event arrays. Each entry uses
+ * Write `.cursor/hooks.json` with four event arrays. Each entry uses
  * `buildHookCommand()` with `--ide cursor` appended so the hook
  * subprocess can pick the right adapter without re-detecting.
  *
@@ -127,8 +126,9 @@ export function writeCursorHooksJson(
   if (!cfg.version) cfg.version = 1;
   if (!cfg.hooks) cfg.hooks = {};
 
-  const hookKinds: HookKind[] = ["preToolUse", "postToolUse", "sessionEnd"];
+  const hookKinds: HookKind[] = ["sessionStart", "preToolUse", "postToolUse", "sessionEnd"];
   const cliHookNames: Record<HookKind, string> = {
+    sessionStart: "session-start",
     preToolUse: "pre-tool-use",
     postToolUse: "post-tool-use",
     sessionEnd: "session-end",

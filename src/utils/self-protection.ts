@@ -273,7 +273,7 @@ function commandTarget(command: string, cwd: string, places: Places): string | n
     if (INTERPRETER.test(name) || isShell(name) || (/^[gmn]?awk$/.test(name) && !isReader(name, args))) {
       if (isApp(args[0] ?? "", name)) continue;
       hit = codeTarget(c, commands, name, places, here);
-    } else if (name === "claude") {
+    } else if (name === "claude" || name === "codex") {
       if (/^plugins?$/.test(args[0]) && /^(?:disable|uninstall|remove|rm)$/.test(args[1]) && operands.some((a) => a.split("@")[0] === BIN)) hit = `the ${BIN} plugin`;
     } else if (name === "git") {
       hit = gitTarget(args, own, holds);

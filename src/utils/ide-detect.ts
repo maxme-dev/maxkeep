@@ -13,10 +13,10 @@
  * `.cursor/hooks.json` commands, so the heuristic path is only a defence-
  * in-depth fallback for older configs.
  *
- * Codex is never inferred from stdin: its hook payload is deliberately
- * Claude-Code-shaped (session_id, transcript_path, tool_name, ...), so
- * there is no reliable discriminating key. `.codex/hooks.json` commands
- * always carry `--ide codex` explicitly.
+ * The plugin's hooks carry no flag, because Codex and Cursor can load the same
+ * plugin as Claude Code. Codex's payload is Claude-Code-shaped on purpose, but
+ * its events in a turn have a `turn_id`. SessionStart and SessionEnd have none;
+ * there, Codex's session files give it away (seen on codex-cli 0.180).
  */
 
 import { ENV } from "../brand.js";
@@ -52,8 +52,8 @@ export function detectIdeFromEnv(env: NodeJS.ProcessEnv = process.env): IdeKind 
 }
 
 /**
- * Peek at parsed hook stdin and infer Cursor vs Claude Code by which keys
- * are present. Cursor's hook payload always carries `cursor_version` and
+ * Peek at parsed hook stdin and infer the app by which keys are present.
+ * Cursor's hook payload always carries `cursor_version` and
  * `workspace_roots`; Claude Code's never does.
  */
 export function detectIdeFromHookStdin(raw: unknown): IdeKind | undefined {
@@ -61,8 +61,8 @@ export function detectIdeFromHookStdin(raw: unknown): IdeKind | undefined {
   const obj = raw as Record<string, unknown>;
   if (typeof obj.cursor_version === "string") return "cursor";
   if (Array.isArray(obj.workspace_roots)) return "cursor";
-  // Claude Code has no equivalent unique top-level key, so we only
-  // positively identify Cursor here.
+  if (typeof obj.turn_id === "string") return "codex";
+  if (typeof obj.transcript_path === "string" && /[\\/]rollout-[^\\/]+\.jsonl$/.test(obj.transcript_path)) return "codex";
   return undefined;
 }
 
@@ -79,4 +79,13 @@ export function resolveIde(
     ?? detectIdeFromEnv(env)
     ?? detectIdeFromHookStdin(hookRaw)
     ?? "claude-code";
+}
+
+/**
+ * The app this process works for, for messages: what a hook found out, or else
+ * where this copy of the plugin is installed.
+ */
+export function hostApp(env: NodeJS.ProcessEnv = process.env, app = process.argv[1] ?? ""): IdeKind {
+  const at = /[\\/]\.(codex|cursor)[\\/]plugins[\\/]/.exec(app)?.[1] as IdeKind | undefined;
+  return detectIdeFromEnv(env) ?? at ?? "claude-code";
 }

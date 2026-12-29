@@ -1,10 +1,8 @@
 /**
  * Codex CLI hook adapter.
  *
- * Not maintained: kept for later, only the tests run it.
- *
  * Stdin shape (per learn.chatgpt.com/docs/hooks, checked against codex-cli
- * 0.166, 2026-11): the common base carries session_id, transcript_path
+ * 0.166, 2026-11, and 0.180, 2026-12): the common base carries session_id, transcript_path
  * (string | null), cwd, hook_event_name, model, permission_mode, turn_id.
  * PreToolUse / PostToolUse add tool_name, tool_input, tool_use_id (and
  * tool_response on Post). SessionEnd adds reason (always "other").
@@ -29,6 +27,7 @@
 
 import { isAbsolute, resolve } from "node:path";
 import { claudeCodeOutputAdapter } from "./claude-code.js";
+import { CANT_ASK } from "./types.js";
 import type { HookInputAdapter, HookOutputAdapter, NormalizedHookEvent } from "./types.js";
 
 function asString(v: unknown): string | undefined {
@@ -102,5 +101,11 @@ export const codexInputAdapter: HookInputAdapter = {
   },
 };
 
-/** Codex accepts the Claude Code deny envelope verbatim (exit 0 + JSON). Its ask isn't supported here, so an ask blocks. */
-export const codexOutputAdapter: HookOutputAdapter = { ...claudeCodeOutputAdapter, emitAsk: claudeCodeOutputAdapter.emitDeny };
+/**
+ * Codex accepts the Claude Code deny envelope verbatim (exit 0 + JSON). It has no ask:
+ * it takes one as a failed hook, and may run the call. So an ask blocks.
+ */
+export const codexOutputAdapter: HookOutputAdapter = {
+  ...claudeCodeOutputAdapter,
+  emitAsk: (reason, kind) => claudeCodeOutputAdapter.emitDeny(`${reason}. ${CANT_ASK}`, kind),
+};

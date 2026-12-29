@@ -1,37 +1,31 @@
 /**
- * SessionStart hook — Codex only (the Claude Code plugin has `check-init`).
+ * SessionStart in Codex and Cursor. Claude Code has `check-init`, and loads the
+ * rule files itself. These two don't know that folder, so here the approved
+ * rules are handed over as text. It writes no files, and says nothing where the
+ * app is not turned on.
  *
- * Codex adds what this prints to the session. It writes no files, and says
- * nothing where the app is not turned on.
- *
- * Output uses the documented JSON form
- * (`hookSpecificOutput.additionalContext`). Plain text would also reach the
- * model — except that ours starts with "[", which Codex takes as the start
- * of a JSON document, fails to parse, and reports the hook as Failed with
- * no context delivered (seen live on codex-cli 0.166).
+ * Codex takes the JSON form only for text that starts with "[", as ours does:
+ * it reads that as the start of a JSON document and reports the hook as failed
+ * (seen live on codex-cli 0.166 and 0.180).
  */
 
 import { ENV, PRODUCT } from "../brand.js";
+import { rulesAsText } from "../entries/rules-text.js";
 import { configExists } from "../storage/config.js";
 import { isOn } from "../storage/turned-on.js";
+import type { IdeKind } from "../types.js";
 
-export async function runSessionStartHook(workspacePath?: string): Promise<void> {
-  if (process.env[ENV.SKIP_HOOKS] === "1") return;
-
-  let cwdFromStdin: string | undefined;
+export function runSessionStartHook(projectPath: string | undefined, ide: IdeKind): void {
+  if (process.env[ENV.SKIP_HOOKS] === "1" || !projectPath || !configExists(projectPath) || !isOn(projectPath)) return;
+  let rules: string;
   try {
-    const chunks: Buffer[] = [];
-    for await (const chunk of process.stdin) chunks.push(chunk);
-    const raw = JSON.parse(Buffer.concat(chunks).toString("utf-8")) as { cwd?: unknown };
-    if (typeof raw.cwd === "string") cwdFromStdin = raw.cwd;
-  } catch {
-    // Empty or non-JSON stdin is fine — --workspace / cwd fallback below.
+    rules = rulesAsText(projectPath);
+  } catch (err) {
+    // The person hears about it from the agent; there is no other way here.
+    rules = `Its approved rules could not be read, so none are loaded. Tell the user: ${(err as Error).message}`;
   }
-
-  const root = workspacePath ?? cwdFromStdin ?? process.cwd();
-  if (!configExists(root) || !isOn(root)) return;
-  const additionalContext = `[${PRODUCT}] Turned on for this project. \`recall\` finds its approved rules and decisions.`;
-  process.stdout.write(
-    JSON.stringify({ hookSpecificOutput: { hookEventName: "SessionStart", additionalContext } }) + "\n",
-  );
+  const text = `[${PRODUCT}] Turned on for this project. \`recall\` finds its approved rules and decisions. In calls to its tools, pass project_path: ${JSON.stringify(projectPath)}.${rules && `\n\n${rules}`}`;
+  process.stdout.write(JSON.stringify(ide === "cursor"
+    ? { additional_context: text }
+    : { hookSpecificOutput: { hookEventName: "SessionStart", additionalContext: text } }) + "\n");
 }
