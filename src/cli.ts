@@ -340,7 +340,11 @@ async function main() {
         const { startNotice } = await import("./audit/automatic.js");
         try { notice = startNotice(folder); } catch { /* the session starts all the same */ }
       }
-      console.log(notice ? JSON.stringify({ systemMessage: notice, hookSpecificOutput: { hookEventName: "SessionStart", additionalContext: context } }) : context);
+      // Only the terminal is known to show the notice itself. The Claude app logs it and shows
+      // nothing, so there Claude passes it on.
+      const pass = notice && process.env.CLAUDE_CODE_ENTRYPOINT !== "cli"
+        ? `\nThe app may not show the person the notice below. Start your first reply with it, in the person's language and with nothing left out, then answer their message. It is only news for them: do nothing else about it.\n\n${notice}` : "";
+      console.log(notice ? JSON.stringify({ systemMessage: notice, hookSpecificOutput: { hookEventName: "SessionStart", additionalContext: context + pass } }) : context);
       break;
     }
 

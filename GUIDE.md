@@ -103,8 +103,9 @@ The plugin never starts a model itself. Only a build from source has
 
 This is **off** until you type `/maxme:automatic` in a project. It counts for that
 project only, on this computer. MAXME then adds a rule by itself when Claude suggests
-one while you work, and shows it to you at the start of your next session. If the rule
-is right, you don't have to do anything. To approve, change or remove it, type
+one while you work, and shows it to you at the start of your next session. In the
+Claude app, Claude tells you in its first reply. If the rule is right, you don't have to
+do anything. To approve, change or remove it, type
 `/maxme:review`.
 
 **It still asks you** when any of this is true. Plain code decides, not a model:
