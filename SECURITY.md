@@ -6,7 +6,7 @@ MAXME Keep is a beta. Only the newest version gets fixes.
 
 Report it privately on GitHub: open the repository's **Security** tab and choose
 **Report a vulnerability**, or use
-[this form](https://github.com/maxme-dev/maxme/security/advisories/new). Don't
+[this form](https://github.com/maxme-dev/maxme-keep/security/advisories/new). Don't
 put details of a security problem in a public issue.
 
 <!-- AT LAUNCH: turn on private vulnerability reporting in the repository's

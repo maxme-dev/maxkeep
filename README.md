@@ -17,6 +17,9 @@ what you approve is used in later sessions. If you'd rather not approve each one
 can [let it add rules from your own words](GUIDE.md#adding-rules-without-asking) and
 change them afterwards.
 
+A separate safety gate stops commands such as a push to `main` before they run, even if
+Claude forgets a rule.
+
 > **This is a beta with little everyday use so far.** It has automated tests, but we
 > haven't measured whether it makes Claude's work better. Try it in a project you
 > can afford to break.
@@ -177,6 +180,9 @@ If you turned on rules for every project, or built MAXME Keep from source, follo
 [full steps](GUIDE.md#turning-it-off-or-removing-it) instead. The order matters.
 
 ## Also from MAXME
+
+MAXME Keep looks after what comes from your own work. MAXME Watch looks after what
+changes from outside.
 
 [MAXME Watch](https://github.com/maxme-dev/maxme-watch) reports updates, retiring AI
 models and known vulnerabilities in your Claude setup and projects, and holds plugin

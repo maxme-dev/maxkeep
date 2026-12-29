@@ -97,18 +97,18 @@ a script gets through, and so does one that no rule names.
 Type `/maxme:off` in each project where it is on. Otherwise Claude Code keeps loading the approved rules. Then run `/plugin uninstall maxme@maxme`. Your
 rules stay in `.maxme/`; delete that folder and `~/.maxme/` if you don't want them.
 If you also used MAXME without the plugin, read the
-[guide](https://github.com/maxme-dev/maxme/blob/main/GUIDE.md#turning-it-off-or-removing-it)
+[guide](https://github.com/maxme-dev/maxme-keep/blob/main/GUIDE.md#turning-it-off-or-removing-it)
 first.
 
 ## Help
 
-- [Guide](https://github.com/maxme-dev/maxme/blob/main/GUIDE.md), with
-  [what to do if something goes wrong](https://github.com/maxme-dev/maxme/blob/main/GUIDE.md#if-something-goes-wrong)
-- [Ask a question or report a bug](https://github.com/maxme-dev/maxme/issues)
-- [Report a security problem in private](https://github.com/maxme-dev/maxme/security/advisories/new)
+- [Guide](https://github.com/maxme-dev/maxme-keep/blob/main/GUIDE.md), with
+  [what to do if something goes wrong](https://github.com/maxme-dev/maxme-keep/blob/main/GUIDE.md#if-something-goes-wrong)
+- [Ask a question or report a bug](https://github.com/maxme-dev/maxme-keep/issues)
+- [Report a security problem in private](https://github.com/maxme-dev/maxme-keep/security/advisories/new)
 
 MAXME is not made by Anthropic or by AxmeAI. It is based on
 [AXME Code](https://github.com/AxmeAI/axme-code) (MIT); see [NOTICE.md](NOTICE.md) and
 [LICENSE](LICENSE). It is free to use, but you can't sell it. The code in this folder is built from the
-[source](https://github.com/maxme-dev/maxme) and is not minified.
+[source](https://github.com/maxme-dev/maxme-keep) and is not minified.
 [THIRD-PARTY.md](THIRD-PARTY.md) lists the libraries in it.

@@ -9,4 +9,4 @@ must stay in every copy. The changes since the fork are under the Sustainable Us
 License in the same file. MAXME is a separate project; AXME AI does not maintain or
 endorse it.
 
-Changes since the fork are listed in [CHANGELOG.md](https://github.com/maxme-dev/maxme/blob/main/CHANGELOG.md).
+Changes since the fork are listed in [CHANGELOG.md](https://github.com/maxme-dev/maxme-keep/blob/main/CHANGELOG.md).
