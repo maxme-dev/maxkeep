@@ -17,6 +17,9 @@ Only in projects where you turned MAXME on:
   them when Claude looks something up, also without you asking. It can search your
   other projects too: Claude is told to do that only when you ask, but nothing
   blocks it. The setting `history.skip` leaves folders out completely.
+- **What you typed in the session that is open,** on your computer only, and only if you
+  turned on automatic rules: to check that a rule rests on your own words. Then also
+  `CLAUDE.md` and Claude's own notes about the project, to spot repeats.
 - **The session that just ended,** on your computer only, to note which rules
   loaded. While your own rules are on, this happens in every project.
 - **Your approved rules and the project's files**, when you type `/maxme:tidy`.
@@ -28,7 +31,7 @@ These can contain personal data, if you or your files do.
 Everything is a plain file on your computer, not encrypted:
 
 - **In the project's `.maxme/` folder:** what you approved, with the quote it rests
-  on; proposals that wait for you; Claude's note for the next session; which
+  on; the same for rules that were added automatically, which stay out of git; proposals that wait for you; Claude's note for the next session; which
   sessions there were, with their times, the files Claude changed and where Claude
   Code keeps the session; which rules loaded; and what the safety gate stopped.
 - **In the project's `.claude/rules/maxme/` folder:** the rules Claude Code loads.

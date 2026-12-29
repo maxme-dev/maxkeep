@@ -5,7 +5,7 @@ import { homedir } from "node:os";
 import { join, relative } from "node:path";
 import { BIN, PRODUCT } from "../brand.js";
 import { approvedEntries, findApproved } from "../entries/approved.js";
-import { isCurrent, localDate, scopeOf, type Entry } from "../entries/entry.js";
+import { isAutomatic, isCurrent, localDate, scopeOf, type Entry } from "../entries/entry.js";
 import { personalRulesDir, ruleFile, rulesDir, showRuleFile } from "../entries/rule-files.js";
 import { readStore, storeRoot, type StoredEntry } from "../entries/store.js";
 import { readLoads, type RuleLoad } from "../storage/load-log.js";
@@ -31,7 +31,7 @@ const SHOWN_LOADS = 5;
 export const localTime = (at: string | number) => { const d = new Date(at); return `${localDate(d)} ${d.toTimeString().slice(0, 5)}`; };
 export const whyLoaded = (l: RuleLoad) => `${WHY[l.why] ?? l.why}${l.file ? ` ${l.file}` : ""}`;
 const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
-const approval = (e: Entry) => (e.approved ? `approved ${e.approved}` : "no approval recorded");
+const approval = (e: Entry) => (isAutomatic(e) ? `added automatically ${e.automatic}, not reviewed` : e.approved ? `approved ${e.approved}` : "no approval recorded");
 const applies = (e: Entry): string[] =>
   ([["Files", e.paths], ["Commands", e.commands], ["Errors", e.errors]] as const).filter(([, v]) => v.length).map(([k, v]) => `${k}: ${v.join(", ")}`);
 const isOwn = (e: Entry) => scopeOf(e) === "personal";
@@ -100,7 +100,7 @@ export function showRule(projectPath: string, id: string, today = localDate()): 
       : e.status === "archived" ? "retired" : `expired, the last day was ${e.expires}`;
   const history = [
     `${e.created}  Created`,
-    ...(e.approved ? [`${e.approved}  ${e.approved === e.created ? "Approved" : "Last approved"}`] : ["No approval is recorded, so somebody wrote the file by hand."]),
+    ...(e.approved ? [`${e.approved}  ${e.approved === e.created ? "Approved" : "Last approved"}`] : isAutomatic(e) ? ["Added automatically. Nobody has reviewed it, and git leaves it out."] : ["No approval is recorded, so somebody wrote the file by hand."]),
     ...(e.supersedes.length ? [`Took the place of ${e.supersedes.map(named).join(", ")}`] : []),
     ...(e.true_until && !current ? [`${e.true_until}  ${cap(state)}${e.retired_reason ? `: ${e.retired_reason}` : ""}`] : []),
     ...(e.expires && current ? [`${e.expires}  Last day`] : []),

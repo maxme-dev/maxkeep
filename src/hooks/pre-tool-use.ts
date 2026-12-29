@@ -81,7 +81,7 @@ function onlyTheUser(command: string): string {
   if (command.startsWith("/")) return `Only the user can run this, by typing ${command} in Claude Code.`;
   const args = command.slice(BIN.length + 1);
   if (args === "serve") return "Only the user can run this. Claude Code starts the server itself.";
-  const how = howTo(args.split(" ").slice(0, /^(?:personal|retire) /.test(args) ? 2 : 1).join(" "));
+  const how = howTo(args.split(" ").slice(0, /^(?:personal|retire|automatic) /.test(args) ? 2 : 1).join(" "));
   return how.startsWith("/") ? `Only the user can run this. Ask them to type ${how} in Claude Code.` : `Only the user can run this. Ask them to run it in their own terminal: ${terminalLine(args)}`;
 }
 
@@ -126,7 +126,7 @@ export function decide(sessionOrigin: string, event: NormalizedHookEvent): Safet
   // Reading finished sessions is for the user to start, with the plugin's command.
   const starts = (tool_name === "Agent" || tool_name === "Task") && new RegExp(`(?:^|:)${READER}$`).test(String(tool_input.subagent_type ?? ""));
   const reads = /^mcp__.*__(?:read_session|submit_proposals)$/.test(tool_name) && tool_name.includes(BIN) && event.raw.agent_type !== `${BIN}:${READER}`;
-  if (/^mcp__.*__user_form$/.test(tool_name) && tool_name.includes(BIN)) return { allowed: false, reason: `Only the user can open this form, by typing /${BIN}:review, /${BIN}:start, /${BIN}:off, /${BIN}:personal or /${BIN}:retire.` };
+  if (/^mcp__.*__user_form$/.test(tool_name) && tool_name.includes(BIN)) return { allowed: false, reason: `Only the user can open this form, by typing /${BIN}:review, /${BIN}:start, /${BIN}:off, /${BIN}:personal, /${BIN}:automatic or /${BIN}:retire.` };
   if (starts || reads) return { allowed: false, reason: `Only the user can start reading finished sessions, by typing /${BIN}:dream.` };
 
   switch (tool_name) {

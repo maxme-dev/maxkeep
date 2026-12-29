@@ -25,6 +25,8 @@ export interface InboxProposal extends Omit<CheckedProposal, "basis" | "evidence
   /** What it does to `target`, the id of an entry. Missing means a new entry. */
   change?: "replace" | "retire";
   target?: string;
+  /** Why it wasn't added automatically, where that is turned on. For the person, not for the agent. */
+  asks?: string;
 }
 
 export interface Answer {

@@ -46,7 +46,9 @@ Claude Code settings it finds.
 ## Rules the project keeps
 
 - **Only a person approves.** No tool for the agent may change a rule, a setting
-  or a safety rule. It can only propose.
+  or a safety rule. It can only propose. The one exception is a person's own choice:
+  where they turned on `/maxme:automatic`, `propose` may add a new rule. It stays marked
+  as automatic, and never replaces one or touches the gate.
 - **The gate has no model in it,** and it blocks when it can't check.
 - **No usage tracking.** `test/no-telemetry.test.ts` fails on a new network call
   that isn't on its list.

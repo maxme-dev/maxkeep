@@ -7,11 +7,11 @@ import { commandName, parseShell } from "./shell-parse.js";
 const PERSON_ONLY = new Set(["review", "serve", "setup", "init", "retire", "off", "trust", "audit-kb"]);
 
 /** The plugin's commands that open a form for a person. Claude Code runs what follows `-p` as if it was typed. */
-const TYPED = new RegExp(String.raw`/${BIN}:(?:review|start|off|personal|retire)\b`);
+const TYPED = new RegExp(String.raw`/${BIN}:(?:review|start|off|personal|retire|automatic)\b`);
 
 /** Programs that can hand a command line a terminal of its own. */
 const TERMINALS = new Set(["script", "expect", "unbuffer", "tmux", "screen", "osascript"]);
-const IN_TEXT = new RegExp(String.raw`\b${BIN}(?:\.js)?["']?\s+((?:${[...PERSON_ONLY].join("|")}|config\s+(?:--user\s+)?set|personal\s+(?:on|off|review))\b[^"';&|]*)`);
+const IN_TEXT = new RegExp(String.raw`\b${BIN}(?:\.js)?["']?\s+((?:${[...PERSON_ONLY].join("|")}|config\s+(?:--user\s+)?set|personal\s+(?:on|off|review)|automatic\s+(?:on|off))\b[^"';&|]*)`);
 
 /**
  * The person-only command that this command line starts, written as a person
@@ -33,7 +33,7 @@ export function runsOwnCommand(command: string): string | null {
 }
 
 const isPersonOnly = ([sub, ...rest]: string[]): boolean =>
-  PERSON_ONLY.has(sub) || (sub === "config" && rest.find((w) => !w.startsWith("-")) === "set") || (sub === "personal" && rest.length > 0);
+  PERSON_ONLY.has(sub) || (sub === "config" && rest.find((w) => !w.startsWith("-")) === "set") || ((sub === "personal" || sub === "automatic") && rest.length > 0);
 
 export function isApp(word: string, before = ""): boolean {
   const name = commandName(word);

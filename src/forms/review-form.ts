@@ -4,10 +4,11 @@
  * A form that isn't submitted changes nothing, and what has no answer keeps waiting.
  */
 
-import { acceptProposal, isPersonal, lookAlikes, previewOf, rejectProposal, splitWhy, targetOf, waitingProposals, type AcceptOptions, type GateRule } from "../audit/review.js";
+import { acceptProposal, isPersonal, lookAlikes, previewOf, rejectProposal, splitWhy, targetOf, waitingProposals, writtenIn, type AcceptOptions, type GateRule } from "../audit/review.js";
 import type { InboxProposal } from "../audit/inbox.js";
 import { splitPaths } from "../audit/make-room.js";
 import { retireApproved, type Approved } from "../entries/approved.js";
+import { approveIt, leaveIt, removeIt, textOf, toLookAt } from "../audit/automatic.js";
 import { alwaysLoaded, overLimit, sizeOf, updateRuleFiles } from "../entries/rule-files.js";
 import { personalDetail, type StoredEntry } from "../entries/store.js";
 import { checkText, clean, oneLine } from "../tools/save-input.js";
@@ -49,6 +50,8 @@ export function itemFor(projectPath: string, p: InboxProposal, edited = false): 
   if (p.paths?.length) lines.push(`Applies to: ${p.paths.join(", ")}`);
   lines.push(...p.evidence.map((e) => `${FROM[e.from] ?? e.from}: "${oneLine(e.quote)}"`));
 
+  if (p.asks) lines.push(`Not added automatically: ${p.asks}.`);
+
   if (p.change) {
     try {
       const target = targetOf(projectPath, p);
@@ -77,6 +80,8 @@ export function itemFor(projectPath: string, p: InboxProposal, edited = false): 
     if (!matches.length && !nothingNew && !loads && !edited && p.basis === "user") preset = ACCEPT;
     const personal = !isPersonal(p) && personalDetail([p.title, p.text, ...p.evidence.map((e) => e.quote), ...(p.paths ?? [])]);
     if (personal) { lines.push(`Careful: project rules are meant to be shared, and ${personal}.`); if (preset === ACCEPT) preset = LATER; }
+    const written = !isPersonal(p) && !nothingNew && writtenIn(projectPath, p);
+    if (written) { lines.push(written); if (preset === ACCEPT) preset = LATER; }
   }
   acts.set(REJECT, { do: "reject" });
   if (p.change !== "retire") acts.set(EDIT, { do: "edit" });
@@ -135,7 +140,7 @@ export async function reviewInForms(projectPath: string, ask: AskForm): Promise<
         }
         if (act.do === "edit") {
           const changed = await editForm(item.p, ask);
-          if (changed) { edits.set(id, changed); again.set(id, "with your changes"); } else later.add(id);
+          if (changed) { edits.set(id, { ...item.p, ...changed }); again.set(id, "with your changes"); } else later.add(id);
           continue;
         }
         const opts = act.do === "accept" ? { ...act.opts } : {};
@@ -163,17 +168,17 @@ export async function reviewInForms(projectPath: string, ask: AskForm): Promise<
 }
 
 /** The text is asked for in one line, so its reason has a field of its own. Null if nothing was changed. */
-async function editForm(p: InboxProposal, ask: AskForm): Promise<InboxProposal | null> {
+async function editForm(p: Pick<InboxProposal, "title" | "text">, ask: AskForm, then = "You see it once more before it is saved."): Promise<{ title: string; text: string } | null> {
   const now = splitWhy(p.text);
   const flat = { title: oneLine(p.title), text: oneLine(now.text), why: oneLine(now.why) };
-  const a = await askLong(ask, `Change what you want. You see it once more before it is saved.\n\n${quoted(p.title)}\n${quoted(p.text)}`,
+  const a = await askLong(ask, `Change what you want. ${then}\n\n${quoted(p.title)}\n${quoted(p.text)}`,
     { title: text("Title", flat.title), text: text("Text", flat.text), why: text("Why (can be empty)", flat.why) });
   if (!a) return null;
   // Only a field that was changed loses its line breaks.
   const pick = (key: keyof typeof flat, was: string) => { const v = oneLine(clean(a[key] ?? "")); return v === flat[key] ? was : v; };
   const [title, body, why] = [pick("title", p.title), pick("text", now.text), pick("why", now.why)];
   if (!title || !body) return null;
-  return { ...p, title, text: why ? `${body}\nWhy: ${why}` : body };
+  return { title, text: why ? `${body}\nWhy: ${why}` : body };
 }
 
 const RULES: Record<string, GateRule["type"]> = {
@@ -216,5 +221,46 @@ async function roomForm(projectPath: string, entry: StoredEntry, ask: AskForm, n
     retireApproved(projectPath, { id: other.id, entry: other } as Approved, why);
     updateRuleFiles(projectPath, note);
     note(`Took out ${other.id}.`);
+  }
+}
+
+export const LEAVE = "Leave it as it is", APPROVE = "Approve it, so that it is shared like your other rules", CHANGE = "Change it", REMOVE = "Remove it";
+
+export interface AutomaticReport { approved: string[]; removed: string[]; left: number; notes: string[]; stopped: boolean }
+
+/** The rules that were added without asking. Leaving one is an answer too, and it isn't shown here again. */
+export async function lookAtAutomatic(projectPath: string, ask: AskForm): Promise<AutomaticReport> {
+  const report: AutomaticReport = { approved: [], removed: [], left: 0, notes: [], stopped: false };
+  const note = (line: string) => { report.notes.push(line); };
+  const seen = new Set<string>();
+  for (;;) {
+    const list = toLookAt(projectPath).filter((e) => !seen.has(e.id));
+    if (!list.length) return report;
+    const batch: StoredEntry[] = [];
+    let message = `${list.length} added automatically, and in use. If one is right, leave it.`;
+    const fields: Fields = {};
+    for (const e of list.slice(0, PER_FORM)) {
+      const block = `\n\n${e.id}\n${clean([quoted(e.title), quoted(textOf(e)), ...(e.paths.length ? [`Applies to: ${e.paths.join(", ")}`] : []), `You said: "${e.evidence.quote}"`].join("\n"))}`;
+      if (batch.length && message.length + block.length > MESSAGE_LIMIT) break;
+      message += block;
+      batch.push(e);
+      fields[`answer_${batch.length}`] = choice(`${e.id}. ${oneLine(clean(e.title)).slice(0, 80)}`, [LEAVE, APPROVE, CHANGE, REMOVE], LEAVE);
+    }
+    const answers = await askLong(ask, message, fields);
+    if (!answers) return { ...report, stopped: true };
+    for (const [i, e] of batch.entries()) {
+      seen.add(e.id);
+      try {
+        const a = answers[`answer_${i + 1}`];
+        if (a === LEAVE) { leaveIt(projectPath, e); report.left++; }
+        else if (a === REMOVE) { removeIt(projectPath, e); report.removed.push(e.id); }
+        else if (a === APPROVE) report.approved.push(`${e.id} is now ${approveIt(projectPath, e).id}`);
+        else if (a === CHANGE) {
+          const changed = await editForm({ title: e.title, text: textOf(e) }, ask, "It is saved when you submit this, and counts as approved.");
+          if (changed) report.approved.push(`${e.id} is now ${approveIt(projectPath, e, changed).id}`);
+        }
+      } catch (err) { note(`${e.id}: ${clean((err as Error).message)}`); }
+    }
+    updateRuleFiles(projectPath, note);
   }
 }

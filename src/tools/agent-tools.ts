@@ -1,19 +1,22 @@
 /**
  * The three tools an agent gets. `propose` writes to the inbox, `handoff`
  * writes the note about where the session stopped, and `recall` only reads.
- * Nothing here can change an approved entry or a safety rule.
+ * Nothing here can change an approved entry or a safety rule. Where the user turned
+ * that on, `propose` can add a new entry, which stays marked as automatic.
  */
 
 import { randomUUID } from "node:crypto";
 import { homedir } from "node:os";
 import { isAbsolute, join, resolve } from "node:path";
+import { addAutomatically } from "../audit/automatic.js";
 import { addToInbox, isRejected, readAnswers, type InboxProposal } from "../audit/inbox.js";
 import { waitingProposals } from "../audit/review.js";
 import { BIN, PRODUCT, STORAGE_DIR } from "../brand.js";
 import { approvedEntries, findApproved, isPersonalKind, personalEntries, sameFamily } from "../entries/approved.js";
-import { isProjectPath, localDate } from "../entries/entry.js";
+import { isAutomatic, isProjectPath, localDate } from "../entries/entry.js";
 import { oldMemories } from "../history/old-memories.js";
 import { matchCount, readPastSession, needed, searchSessions, snippet } from "../history/past-sessions.js";
+import { automaticIsOn } from "../storage/automatic-switch.js";
 import { listScopedDecisions } from "../storage/decisions.js";
 import { personalIsOn } from "../storage/personal-switch.js";
 import { isOn } from "../storage/turned-on.js";
@@ -22,7 +25,7 @@ import { handoffContext, writeHandoff } from "../storage/plans.js";
 import { paginateSections } from "../utils/pagination.js";
 import { formatDecision, formatMemory, formatStored } from "./format-entry.js";
 import { checkText, clean, oneLine, requireText } from "./save-input.js";
-import { howToIn } from "../utils/how-to-run.js";
+import { howTo, howToIn } from "../utils/how-to-run.js";
 
 /** Characters per answer from `recall`. */
 export const RECALL_PAGE = 4_000;
@@ -70,6 +73,13 @@ export function proposeTool(projectPath: string, input: ProposeInput, session = 
   if (isRejected(readAnswers(project), p)) return "Not added: the user rejected this before. Don't propose it again under another title.";
   const waiting = waitingProposals(project);
   if (waiting.some((w) => w.kind === kind && w.title === p.title && w.text === p.text && w.target === target)) return "Not added: the same proposal already waits for the user.";
+  if (automaticIsOn(project)) {
+    const r = addAutomatically(project, p);
+    if ("id" in r) {
+      return `Added as ${r.id}, without a review, because the user turned that on. New sessions load it. Now tell the user in one line, with these words: Added rule ${r.id}: ${p.title}. To change or remove it: ${howTo("review")}`;
+    }
+    p.asks = r.why;
+  }
   addToInbox(project, [p]);
   return `Added to the inbox. It is not in force yet: it waits until the user accepts it with ${howToIn("review", "in their own terminal")} (${waiting.length + 1} waiting).`;
 }
@@ -116,7 +126,7 @@ export function recallTool(projectPath: string, input: RecallInput, workspacePat
   }
 
   const entries = approved.map((e) => ({
-    ...e, label: e.enforce ? `${e.kind}, ${e.enforce}` : isPersonalKind(e.kind) ? `${e.kind}, for every project` : e.kind, summary: e.text,
+    ...e, label: isAutomatic(e) ? `${e.kind}, added automatically, not reviewed` : e.enforce ? `${e.kind}, ${e.enforce}` : isPersonalKind(e.kind) ? `${e.kind}, for every project` : e.kind, summary: e.text,
     rest: [e.details, ...(e.entry ? [...e.entry.paths, ...e.entry.commands, ...e.entry.errors] : [])].join(" "),
   }));
   const show = (sections: string[], head: string) =>
@@ -124,7 +134,7 @@ export function recallTool(projectPath: string, input: RecallInput, workspacePat
 
   if (!input.query?.trim()) {
     if (entries.length === 0) return "Nothing is recorded yet.";
-    return show(entries.map((e) => `- ${e.id} (${e.label}): ${e.title}`), `All ${entries.length} approved entries. Fetch one with \`id\`.`);
+    return show(entries.map((e) => `- ${e.id} (${e.label}): ${e.title}`), `All ${entries.length} entries. Fetch one with \`id\`.`);
   }
   const words = wordsOf(input.query);
   const wanted = words.filter((w) => !COMMON.has(w));

@@ -169,6 +169,33 @@ export function snippet(text: string, words: string[]): string {
   return `${from ? "…" : ""}${flat.slice(from, from + SNIPPET).trim()}${from + SNIPPET < flat.length ? "…" : ""}`;
 }
 
+/** Where Claude Code may keep its own notes about a project. */
+export const memoryFolders = (project: string): string[] =>
+  sessionFolders().flatMap((root) => [...new Set([project, real(project)].map(folderName))].map((n) => join(root, n, "memory")));
+
+/**
+ * What a person typed in one session, message by message. Not what a tool, another agent or a
+ * question card put in their place. Null if the session can't be found or may not be read.
+ */
+export function typedIn(id: string): string[] | null {
+  const f = /^[\w-]{8,}$/.test(id) ? sessionFiles().find((x) => x.id === id) : undefined;
+  if (!f) return null;
+  const file = readFileSync(f.path);
+  const skip = leftOut();
+  if (foldersOf(file).some((c) => skip.some((d) => within(c, d)))) return null;
+  const lines = file.toString("utf-8").split("\n").filter((l) => typesOf(l) && !l.includes('"type":"tool_result"') && !l.includes('"isSidechain":true'));
+  return readSession(lines.join("\n")).flatMap((b) => {
+    if (b.speaker !== "user" && b.speaker !== "notice") return [];
+    // In a project thread, a tap on a card arrives as a message in the card's words.
+    if (/^<wake\b[^>]*\breason="decision-chosen"/.test(b.text)) return [];
+    const text = b.text.startsWith("<wake") ? unescape(typed(b)) : typed(b);
+    return text.trim() ? [clean(text)] : [];
+  });
+}
+
+const ENTITIES: Record<string, string> = { "&#39;": "'", "&#34;": '"', "&quot;": '"', "&lt;": "<", "&gt;": ">", "&amp;": "&" };
+const unescape = (s: string) => s.replace(/&(?:#39|#34|quot|lt|gt|amp);/g, (m) => ENTITIES[m]);
+
 /** One session from a line on, or null if there is none with this id that may be read. */
 export function readPastSession(id: string, fromLine = 1): { project: string; messages: Message[] } | null {
   const f = /^[\w-]{8,}$/.test(id) ? sessionFiles().find((x) => x.id.startsWith(id)) : undefined;

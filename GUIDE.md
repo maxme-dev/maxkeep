@@ -17,7 +17,7 @@ stored where, and how to remove everything. This page says MAXME for short.
 
 ## Commands
 
-> The forms, `/maxme:retire` and `/maxme:personal` come with the next beta. In today's
+> The forms, `/maxme:retire`, `/maxme:personal` and `/maxme:automatic` come with the next beta. In today's
 > version, 0.7.0-beta.1, `/maxme:start`, `/maxme:review` and `/maxme:off` each give you
 > one line to paste in your own terminal.
 
@@ -30,6 +30,7 @@ stored where, and how to remove everything. This page says MAXME for short.
 | `/maxme:review` | Goes through the proposals, several in one form |
 | `/maxme:tidy` | Looks for outdated, double or unclear entries and proposes changes. It changes nothing itself |
 | `/maxme:retire R-001` | Takes out one rule. Without an ID, you choose from a list |
+| `/maxme:automatic` | Lets MAXME add rules from what you say without asking, or stops that |
 | `/maxme:personal` | Turns your own rules, for every project, on or off |
 | `/maxme:off` | Turns MAXME off in this project |
 
@@ -54,6 +55,7 @@ decline a form:
 | `maxme rules`, `maxme rules R-001` | List the rules, or show one with its quote and history |
 | `maxme retire R-001` | Take out one rule. The original goes to an archive |
 | `maxme personal` | Your own preferences and lessons, for every project. See below |
+| `maxme automatic` | Whether rules are added without asking here, which ones were, and how many you kept |
 | `maxme log` | Which rules loaded, and what the gate blocked or asked about. With `claude -p`, rules that loaded at the start can appear only once the session has ended, and not at all with `--no-session-persistence` |
 | `maxme check` | Check that the rule files match what you approved. Exits with 1 if not, and needs no login, so it works in CI |
 | `maxme hook test "npm publish"` | Show what the gate would answer. Runs nothing |
@@ -94,6 +96,44 @@ We haven't measured yet how good the proposals from `/maxme:dream` or
 The plugin never starts a model itself. Only a build from source has
 `maxme dream`, `propose`, `audit-kb` and `import echomem`, which do, and
 `maxme auth`, which sets how they sign in.
+
+## Adding rules without asking
+
+This is **off** until you type `/maxme:automatic` in a project. It counts for that
+project only, on this computer. MAXME then adds a rule by itself when Claude suggests
+one while you work, and shows it to you at the start of your next session. If the rule
+is right, you don't have to do anything. To approve, change or remove it, type
+`/maxme:review`.
+
+**It still asks you** when any of this is true. Plain code decides, not a model:
+
+- Your exact words aren't in what you typed in that session, are shorter than three
+  words, share too few words with the rule, or are in a long message, which can hold
+  text you pasted.
+- It is a safety rule, a rule of your own for every project, or it changes a rule you
+  have.
+- It looks like a rule you have, removed or rejected, or like something in `CLAUDE.md`,
+  Claude's own memory or AXME Code's folder in the project.
+- Its words suggest more freedom for Claude, such as "without asking" or "skip", or
+  something risky, such as "deploy" or "delete". This is a list of English words, so it
+  misses some. A rule in another script than Latin always waits for you.
+- Five were added from that session already, or the 2,000 characters for automatic
+  rules that load in every session are full.
+
+The review tells you which of these it was. What `/maxme:dream` finds always waits for
+you.
+
+**What is different about these rules.** Their ID starts with A, such as `A-001`. They
+stay out of git, and Claude is told that nobody reviewed them when it looks one up. If
+you approve one, it gets a normal ID and is shared like the others. One that only loads
+with certain files, and hasn't for 30 days, is taken out.
+
+**It stops by itself.** MAXME looks at the last 20 suggestions of this kind, those you
+were asked about included. If you kept less than 75% of them unchanged, it asks you about
+every rule again, and tells you so. A rule counts as kept when you approve it, or when it
+is still there 14 days after you were shown it.
+
+Turning it off leaves the rules that were added in use, until you remove them.
 
 ## Your own rules, for every project
 
@@ -166,6 +206,7 @@ or rename a project, you have to trust it again.
 | `.maxme/rules/`, `decisions/`, `gotchas/`, `archive/` | What you approved, and what you retired | Yes |
 | `.maxme/safety/rules.yaml` | The project's own gate rules, once you add one | Yes |
 | `.maxme/config.yaml` | Settings | Yes |
+| `.maxme/automatic/` and the files `A-….md` in `.claude/rules/maxme/` | Rules that were added without asking | No |
 | Everything else in `.maxme/` | Inbox, queue, logs and session records | No |
 | `.claude/rules/maxme/` | The files Claude Code loads. Don't edit them | Yes |
 | `.mcp.json` | One added server, `maxme`. Not with the plugin | Up to you |
@@ -178,7 +219,7 @@ keep all of it out of git, run `maxme config set git off`. That covers
 
 | Path | Holds |
 |---|---|
-| `~/.maxme/` | Your trusted projects, your settings, your own preferences and lessons, and the copy of your memories if you imported from EchoMem. Without the plugin, also the file the hooks start |
+| `~/.maxme/` | Your trusted projects, those with automatic rules, your settings, your own preferences and lessons, and the copy of your memories if you imported from EchoMem. Without the plugin, also the file the hooks start |
 | `~/.claude/rules/maxme/` | Your own rules, only while `maxme personal` is on. If you set `CLAUDE_CONFIG_DIR`, they go there |
 | `~/.claude/settings.json` | Without the plugin: four hooks, added once for all projects. They do nothing where MAXME isn't on. If you set `CLAUDE_CONFIG_DIR`, they go there |
 
@@ -241,6 +282,7 @@ that file is missing, Claude Code blocks every tool call, in every project.
 - **Every command is blocked.** The message says why. Often `rules.yaml` has a
   mistake: fix the file. If you use MAXME without the plugin, its folder may have
   moved: install it again and run `maxme init`.
+- **A rule wasn't added automatically.** `/maxme:review` says why, next to the rule.
 - **Claude doesn't have the `propose` tool.** Check that the plugin is on in
   `/plugin`, then start a new session. Without the plugin, check that
   `maxme --version` works in a new terminal.

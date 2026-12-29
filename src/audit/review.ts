@@ -16,6 +16,7 @@ import { personalIsOn } from "../storage/personal-switch.js";
 import { addWorkingRule, type SafetyRuleType } from "../storage/safety.js";
 import { checkText, clean, oneLine, requireText } from "../tools/save-input.js";
 import { makeRoom } from "./make-room.js";
+import { alreadyIn } from "./repeats.js";
 import { howTo } from "../utils/how-to-run.js";
 import { isRejected, proposalKey, readAnswers, readInbox, answersPath, type Answer, type InboxProposal } from "./inbox.js";
 
@@ -78,7 +79,7 @@ function evidenceOf(p: InboxProposal): EntryEvidence {
 }
 
 /** What gets saved for anything but a safety rule. */
-function entryOf(p: InboxProposal, given: Pick<AcceptOptions, "paths" | "load"> = {}): SaveInput {
+export function entryOf(p: InboxProposal, given: Pick<AcceptOptions, "paths" | "load"> = {}): SaveInput {
   const { text, why } = splitWhy(p.text);
   const kind = p.kind as EntryKind;
   return {
@@ -349,6 +350,12 @@ async function chooseMatch(projectPath: string, p: InboxProposal, io: ReviewIo):
   }
 }
 
+/** A remark for the person if a file that Claude reads anyway seems to say it. */
+export function writtenIn(projectPath: string, p: InboxProposal): string | null {
+  const file = alreadyIn(projectPath, { title: p.title, text: splitWhy(p.text).text });
+  return file && `It may be a repeat: ${file} seems to say this already.`;
+}
+
 const FROM: Record<string, string> = { agent: "Quoted by the agent", import: "EchoMem", user: "You said", assistant: "Agent said", command: "Command", result: "Output", error: "Error", notice: "Notice" };
 
 function describe(projectPath: string, p: InboxProposal, n: number, of: number): string {
@@ -359,6 +366,8 @@ function describe(projectPath: string, p: InboxProposal, n: number, of: number):
     p.source === "import" && "This comes from EchoMem, which wrote it itself. Accept it only if you agree with it.",
     p.kind === "safety" && "If you accept, you choose the rule that the gate gets.",
     isPersonal(p) && p.change !== "retire" && `This is about you, so it counts in every project.${personalIsOn() ? "" : ` Personal rules are turned off: it is saved, and Claude gets it once you run \`${howTo("personal on")}\`.`}`,
+    p.asks && `Not added automatically: ${p.asks}.`,
+    shared && !p.change && writtenIn(projectPath, p),
     personal && `Project memory is meant to be shared, and ${personal}.`,
   ].filter(Boolean);
   let now: string[] = [];
