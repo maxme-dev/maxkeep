@@ -35,6 +35,7 @@ export const UNUSED_DAYS = 30;
 export const PER_SESSION = 5;
 /** A longer message is likely to hold text that was pasted. */
 export const LONG_MESSAGE = 1_500;
+const LOG_DELAY_MS = 1_000;
 const UNUSED = `Not loaded for ${UNUSED_DAYS} days.`;
 const DAY_MS = 86_400_000;
 
@@ -77,11 +78,17 @@ export function whyAsk(projectPath: string, p: InboxProposal): string | null {
 /** The message that holds the quote, or what is wrong with it. */
 function whereSaid(p: InboxProposal): { message: string } | string {
   const quote = oneLine(p.evidence[0]?.quote ?? "");
-  let messages: string[] | null = null;
-  try { messages = p.session ? typedIn(p.session) : null; } catch { /* the same as not found */ }
-  if (!messages) return "the session couldn't be read to check your words";
   const flat = (s: string) => oneLine(s).replace(/[‘’]/g, "'").replace(/[“”]/g, '"').toLowerCase();
-  const holding = messages.filter((m) => quote && flat(m).includes(flat(quote)));
+  const look = () => {
+    try { return (p.session ? typedIn(p.session) : null)?.filter((m) => quote && flat(m).includes(flat(quote))); } catch { return undefined; }
+  };
+  let holding = look();
+  if (!holding?.length) {
+    // Claude Code writes the message to its log a moment after it was sent, so a quick answer can be ahead of it.
+    Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, LOG_DELAY_MS);
+    holding = look();
+  }
+  if (!holding) return "the session couldn't be read to check your words";
   if (!holding.length) return "your exact words weren't found in the session";
   if (quote.split(" ").length < 3) return "the quote is too short to tell what you meant";
   // The first that is short enough: a pasted text may hold the same words.

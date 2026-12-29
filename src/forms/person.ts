@@ -25,7 +25,7 @@ import { retireRule } from "../tools/retire.js";
 import { clean, oneLine } from "../tools/save-input.js";
 import { askToTrust } from "../tools/trust.js";
 import { howTo, terminalLine } from "../utils/how-to-run.js";
-import { asForms, choice, CutOffError, type AskForm } from "./form.js";
+import { asForms, choice, CutOffError, required, type AskForm } from "./form.js";
 import { lookAtAutomatic, reviewInForms, type FormReport } from "./review-form.js";
 
 export const ACTIONS = ["review", "start", "off", "personal", "retire", "automatic"] as const;
@@ -36,10 +36,12 @@ const TERMINAL: Record<Action, string> = { review: "review", start: "init", off:
 /** Runs one of the commands and returns what to tell the person. */
 export async function runForPerson(action: Action, args: string, projectPath: string, ask: AskForm): Promise<string> {
   let asked = false, answered = false;
+  const missing: string[] = [];
   const counted: AskForm = async (message, fields) => {
     asked = true;
     const a = await ask(message, fields);
     if (a) answered = true;
+    if (a) for (const k of required(fields)) if (!a[k]) missing.push(fields[k].title);
     return a;
   };
   let out: string;
@@ -47,6 +49,7 @@ export async function runForPerson(action: Action, args: string, projectPath: st
     if (!(err instanceof CutOffError)) throw err;
     return `The terminal version of Claude Code cuts off a form this long, so you weren't asked. The Claude app shows it whole. Here, paste this line in a terminal:\n${lineFor(action, args, projectPath)}`;
   }
+  if (missing.length) out += `\nNo choice came back for: ${missing.map((m) => `"${m}"`).join(", ")}. Nothing changed there. Pick one in each list before you submit. If you did, it was lost: please report this.`;
   if (!asked || answered) return out;
   // Also where the app can't show a form, and then this is the way on.
   return `Nothing was changed. If you didn't see a form, paste this line in a terminal instead:\n${lineFor(action, args, projectPath)}`;
@@ -117,7 +120,7 @@ async function start(projectPath: string, ask: AskForm): Promise<string> {
       if (!await askToTrust(projectPath, io)) return io.rest();
       io.rest();
     }
-    const a = await ask(`Turn ${PRODUCT} on in this project?\n${projectPath}\nIt keeps the rules you approve and blocks risky commands.`, { answer: choice("Your answer", [yes, "Not now"], yes) });
+    const a = await ask(`Turn ${PRODUCT} on in this project?\n${projectPath}\nIt keeps the rules you approve and blocks risky commands.`, { answer: choice("Your answer", [yes, "Not now"]) });
     if (a?.answer !== yes) return "Nothing was changed.";
     const state = initProject(projectPath);
     io.print(`${PRODUCT} is turned on${state === "again" ? " again" : ""} in ${projectPath}.`);
@@ -133,7 +136,7 @@ async function start(projectPath: string, ask: AskForm): Promise<string> {
 async function off(projectPath: string, ask: AskForm): Promise<string> {
   if (!isSetUp(projectPath)) return notOn(projectPath)!;
   const yes = "Turn it off";
-  const a = await ask(`Turn ${PRODUCT} off in this project?\n${projectPath}\nThe gate then checks nothing here. Your rules are kept.`, { answer: choice("Your answer", ["Keep it on", yes], "Keep it on") });
+  const a = await ask(`Turn ${PRODUCT} off in this project?\n${projectPath}\nThe gate then checks nothing here. Your rules are kept.`, { answer: choice("Your answer", ["Keep it on", yes]) });
   if (a?.answer !== yes) return "Nothing was changed.";
   const said: string[] = [];
   turnOff(projectPath, (line) => said.push(line));
@@ -143,7 +146,7 @@ async function off(projectPath: string, ask: AskForm): Promise<string> {
 async function personal(ask: AskForm): Promise<string> {
   const now = personalIsOn();
   const [on, no] = ["On: Claude Code loads them in every project", "Off: no project gets them"];
-  const a = await ask(`Your own rules are ${now ? "on" : "off"}. You have ${personalEntries().length}.`, { answer: choice("Your own rules", [on, no], now ? on : no) });
+  const a = await ask(`Your own rules are ${now ? "on" : "off"}. You have ${personalEntries().length}.`, { answer: choice("Your own rules", [on, no]) });
   if (!a || (a.answer !== on && a.answer !== no)) return "Nothing was changed.";
   if ((a.answer === on) === now) return `Nothing was changed.\n${personalStatus()}`;
   const said: string[] = [];
@@ -156,7 +159,7 @@ async function automatic(projectPath: string, ask: AskForm): Promise<string> {
   if (why) return why;
   const now = automaticIsOn(projectPath);
   const [on, no] = ["On: add rules from what I say, and show me", "Off: ask me about every rule"];
-  const a = await ask(`Should ${PRODUCT} add rules in this project without asking?\nIt still asks about safety rules, changes to rules you have, and when it isn't sure.`, { answer: choice("New rules", [on, no], now ? on : no) });
+  const a = await ask(`Should ${PRODUCT} add rules in this project without asking? It is ${now ? "on" : "off"} now.\nIt still asks about safety rules, changes to rules you have, and when it isn't sure.`, { answer: choice("New rules", [on, no]) });
   if (!a || (a.answer !== on && a.answer !== no)) return "Nothing was changed.";
   if ((a.answer === on) !== now) setAutomatic(projectPath, !now);
   return `${(a.answer === on) === now ? "Nothing was changed.\n" : ""}${automaticStatus(projectPath)}`;

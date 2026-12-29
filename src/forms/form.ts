@@ -26,8 +26,11 @@ export const showsWhole = (message: string, terminal: boolean): boolean =>
 /** Not known counts as the terminal. */
 export const inTerminalVersion = (env = process.env): boolean => (env.CLAUDE_CODE_ENTRYPOINT ?? "cli") === "cli";
 
+/** Without a preset the person has to choose, so a form that nobody touched can't look like an answer. */
 export const choice = (title: string, options: string[], preset?: string): ChoiceField =>
   ({ type: "string", title, enum: options, ...(preset === undefined ? {} : { default: preset }) });
+/** The questions that have to be answered. */
+export const required = (fields: Fields): string[] => Object.entries(fields).filter(([, f]) => "enum" in f && f.default === undefined).map(([k]) => k);
 export const text = (title: string, preset?: string): TextField => ({ type: "string", title, ...(preset ? { default: preset } : {}) });
 
 /** Text that others wrote, marked on each line, so that it can't pass for a part of the form. */
@@ -75,7 +78,7 @@ export function asForms(ask: AskForm): { ask: (question: string) => Promise<stri
       const q = question.trim();
       const isYesNo = yesNo.test(q);
       const label = q.replace(yesNo, "").replace(/:$/, "");
-      const a = await askLong(ask, [rest(), label].filter(Boolean).join("\n\n"), { answer: isYesNo ? choice("Your answer", ["No", "Yes"], "No") : text("Your answer") });
+      const a = await askLong(ask, [rest(), label].filter(Boolean).join("\n\n"), { answer: isYesNo ? choice("Your answer", ["No", "Yes"]) : text("Your answer") });
       if (!a) return null;
       return isYesNo ? (a.answer === "Yes" ? "y" : "n") : a.answer ?? "";
     },

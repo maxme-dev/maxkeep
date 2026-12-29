@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
@@ -14,7 +14,7 @@ import { ALWAYS_LIMIT, automaticFits, AUTOMATIC_LIMIT, rulesDir, updateRuleFiles
 import { readStore } from "../src/entries/store.js";
 import type { AskForm } from "../src/forms/form.js";
 import { runForPerson } from "../src/forms/person.js";
-import { APPROVE, CHANGE, LEAVE, REMOVE } from "../src/forms/review-form.js";
+import { APPROVE, CHANGE, LATER, LEAVE, ONE_BY_ONE, REMOVE } from "../src/forms/review-form.js";
 import { handleInstructionsLoaded } from "../src/hooks/instructions-loaded.js";
 import { automaticIsOn, setAutomatic } from "../src/storage/automatic-switch.js";
 import { applyGitSetting } from "../src/storage/git-share.js";
@@ -69,6 +69,14 @@ function add(topic: string, over: Partial<ProposeInput> = {}, id = SESSION): str
 }
 
 describe("adding a rule without asking", () => {
+  it("waits a moment for a message that isn't in the log yet", () => {
+    session([typed("Hello.")]);
+    const [file] = readdirSync(join(home, "cc", "projects")).map((d) => join(home, "cc", "projects", d, `${SESSION}.jsonl`));
+    const line = JSON.stringify({ cwd: dir, timestamp: "2026-12-29T12:00:01.000Z", ...typed(SAID) });
+    spawn(process.execPath, ["-e", "setTimeout(() => require('fs').appendFileSync(process.argv[1], process.argv[2]), 50)", file, `${line}\n`], { stdio: "ignore" });
+    assert.match(propose(), /^Added as A-001/);
+  });
+
   it("adds what the user said, and the next session loads it", () => {
     session([typed(SAID)]);
     const answer = propose();
@@ -287,7 +295,7 @@ describe("showing them", () => {
   };
   it("lets the person leave, approve, change or remove each in one form", async () => {
     for (const t of TOPICS.slice(0, 4)) add(t);
-    const { ask, messages } = choose({ answer_1: LEAVE, answer_2: APPROVE, answer_3: CHANGE, answer_4: REMOVE }, { title: "Harbour", text: "Ships first.", why: "" });
+    const { ask, messages } = choose({ all: ONE_BY_ONE }, { answer_1: LEAVE, answer_2: APPROVE, answer_3: CHANGE, answer_4: REMOVE }, { title: "Harbour", text: "Ships first.", why: "" });
     const said = await runForPerson("review", "", dir, ask);
     assert.match(messages[0], /4 added automatically[\s\S]*You said: "kitchen/);
     assert.match(said, /A-002 is now R-001\.\nA-003 is now R-002\.\nRemoved A-004\.\n1 left as it is/);
@@ -296,6 +304,16 @@ describe("showing them", () => {
     assert.match(readFileSync(join(rulesDir(dir), "R-002.md"), "utf-8"), /Ships first/);
     assert.deepEqual(toLookAt(dir), [], "one that was left isn't asked about again");
     assert.match(await runForPerson("review", "", dir, choose().ask), /Nothing to review/);
+  });
+
+  it("answers for all at once, and a form that nobody touched doesn't count as leaving them", async () => {
+    for (const t of TOPICS.slice(0, 3)) add(t);
+    assert.match(await runForPerson("review", "", dir, choose({}).ask), /No choice came back for: "These 3"/);
+    assert.equal(toLookAt(dir).length, 3);
+    await runForPerson("review", "", dir, choose(LATER).ask);
+    assert.equal(toLookAt(dir).length, 3);
+    assert.match(await runForPerson("review", "", dir, choose("Leave all 3 as they are").ask), /3 left as they are/);
+    assert.deepEqual([ids().length, toLookAt(dir).length], [3, 0]);
   });
 
   it("does the same in a terminal, and changes nothing if the person quits", async () => {
