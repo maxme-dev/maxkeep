@@ -35,6 +35,7 @@ import { SessionReader } from "./audit/reader.js";
 import { isPluginCopy } from "./setup/one-install.js";
 import { CutOffError, inTerminalVersion, showsWhole, type AskForm } from "./forms/form.js";
 import { ACTIONS, runForPerson } from "./forms/person.js";
+import { finishOutput } from "./utils/finish-output.js";
 import { howToIn, terminalLine } from "./utils/how-to-run.js";
 import { queueEndedSession, queueOrphanSessions } from "./audit/queue.js";
 import { APP_VERSION } from "./types.js";
@@ -168,6 +169,7 @@ async function cleanupAndExit(reason: string): Promise<void> {
   } catch (err) {
     process.stderr.write(`${PRODUCT} cleanup scan failed (${reason}): ${err}\n`);
   }
+  await finishOutput(process.stdout);
   process.exit(0);
 }
 
