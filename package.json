@@ -1,7 +1,7 @@
 {
   "name": "maxme",
   "version": "0.7.0-beta.1",
-  "description": "Project memory, decisions and safety rules for Claude Code",
+  "description": "MAXME Keep: rules for Claude Code that you approve, a safety gate for risky commands, and a memory of past sessions",
   "type": "module",
   "main": "./dist/server.js",
   "bin": {
@@ -42,12 +42,12 @@
     "typescript": "^5.9.0"
   },
   "license": "SEE LICENSE IN LICENSE",
-  "homepage": "https://maxme.dev",
+  "homepage": "https://github.com/maxme-dev/maxme-keep",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/maxme-dev/maxme.git"
+    "url": "git+https://github.com/maxme-dev/maxme-keep.git"
   },
-  "bugs": "https://github.com/maxme-dev/maxme/issues",
+  "bugs": "https://github.com/maxme-dev/maxme-keep/issues",
   "keywords": [
     "mcp",
     "claude-code",

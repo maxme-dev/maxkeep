@@ -1,13 +1,13 @@
 {
   "name": "maxme",
   "version": "0.7.0-beta.1",
-  "description": "Project memory, decisions and safety rules for Claude Code. Based on AXME Code (MIT).",
+  "description": "MAXME Keep: rules for Claude Code that you approve, a safety gate for risky commands, and a memory of past sessions. Based on AXME Code (MIT).",
   "author": {
     "name": "MAXME",
     "url": "https://github.com/maxme-dev"
   },
-  "homepage": "https://github.com/maxme-dev/maxme",
-  "repository": "https://github.com/maxme-dev/maxme",
+  "homepage": "https://github.com/maxme-dev/maxme-keep",
+  "repository": "https://github.com/maxme-dev/maxme-keep",
   "license": "SEE LICENSE IN LICENSE",
   "keywords": [
     "memory",

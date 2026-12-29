@@ -8,6 +8,8 @@
 - The plugin is now called **MAXME Keep** where people see a name. The install name
   stays `maxme`, and so do the commands, files and settings. If you have it, you don't
   need to do anything.
+- The repo is now `maxme-dev/maxme-keep`. The old address, `maxme-dev/maxme`, forwards to
+  it, also in the install line, so you don't need to do anything.
 - The marketplace also offers [MAXME Watch](https://github.com/maxme-dev/maxme-watch), a
   separate plugin.
 

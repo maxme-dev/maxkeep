@@ -4,7 +4,7 @@
 and no usage tracking, and we never receive your code, sessions or rules.
 
 This page is about the MAXME plugin for Claude Code. The
-[guide](https://github.com/maxme-dev/maxme/blob/main/GUIDE.md) has the details.
+[guide](https://github.com/maxme-dev/maxme-keep/blob/main/GUIDE.md) has the details.
 
 ## What it reads
 
@@ -57,7 +57,7 @@ MAXME sells and shares nothing, and builds no profile of you.
 
 ## Delete it
 
-Follow [Turning it off or removing it](https://github.com/maxme-dev/maxme/blob/main/GUIDE.md#turning-it-off-or-removing-it).
+Follow [Turning it off or removing it](https://github.com/maxme-dev/maxme-keep/blob/main/GUIDE.md#turning-it-off-or-removing-it).
 Since we have none of your data, there is nothing for us to delete.
 
 ## Children
@@ -66,7 +66,7 @@ MAXME is a tool for software developers. It isn't meant for people under 18.
 
 ## Questions
 
-Open an [issue](https://github.com/maxme-dev/maxme/issues), without private
+Open an [issue](https://github.com/maxme-dev/maxme-keep/issues), without private
 details, or use the private form in
-[SECURITY.md](https://github.com/maxme-dev/maxme/blob/main/SECURITY.md). If this
+[SECURITY.md](https://github.com/maxme-dev/maxme-keep/blob/main/SECURITY.md). If this
 page changes, the changelog says so.
