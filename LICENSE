@@ -9,7 +9,7 @@ MAXME Keep is available under the Sustainable Use License below, except:
 - Third-party libraries keep their own licenses. `THIRD-PARTY.md` in the built
   plugin lists them.
 - Versions published under the MIT License stay under it: 0.7.0-beta.1, and the
-  source up to commit 9fa7a6c. The built plugin in `plugin/` has its own LICENSE.
+  source up to commit 5d2a54b. The built plugin in `plugin/` has its own LICENSE.
 
 ## Sustainable Use License
 
