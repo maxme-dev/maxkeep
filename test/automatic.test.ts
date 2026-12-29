@@ -124,9 +124,28 @@ describe("adding a rule without asking", () => {
     { type: "assistant", message: { content: [{ type: "tool_use", id: "t", name: "AskUserQuestion", input: { questions: [] } }] } },
     { type: "user", message: { content: [{ type: "tool_result", tool_use_id: "t", content: SAID }] } }]);
   ask("it was a prompt for another agent", /weren't found/, {}, [typed(SAID, { isSidechain: true })]);
+  ask("a script wrote it, started inside the app", /weren't found/, {}, [
+    { type: "user", promptSource: "sdk", turnOrigin: "sdk", entrypoint: "claude-desktop", message: { content: SAID } }]);
+  ask("an agent wrote it for a run of its own", /weren't found/, {}, [
+    { type: "user", promptSource: "sdk", entrypoint: "claude-desktop", entrypointInherited: true, message: { content: SAID } }]);
+  it("adds what was typed in the app, which also goes through the SDK", () => {
+    session([typed(SAID, { promptSource: "sdk", turnOrigin: "human", entrypoint: "claude-desktop" })]);
+    assert.match(propose(), /^Added as A-001/);
+  });
   ask("the quote is from a long message", /long message/, {}, [typed(`${SAID} ${"pasted text ".repeat(LONG_MESSAGE / 10)}`)]);
   ask("the quote is short", /too short/, { quote: "in cents" });
   ask("the rule says something else than the quote", /doesn't say the same/, { title: "Colour of buttons", text: "Buttons are orange on every page.", why: undefined });
+  ask("it covers more than the user said", /says more than you did/, {
+    title: "Write dates as YYYY-MM-DD", why: undefined, quote: "always write dates as YYYY-MM-DD",
+    text: "Always write dates in the form YYYY-MM-DD (for example 2026-12-29), in docs, code comments, commit messages, file names and anything else written for this project.",
+  });
+  it("doesn't count the reason, or words from the rest of the message, as more than the user said", () => {
+    session([typed("always write dates as YYYY-MM-DD, in docs, code comments, commit messages and file names")]);
+    assert.match(propose({
+      title: "Write dates as YYYY-MM-DD", text: "Write dates as YYYY-MM-DD in docs, code comments, commit messages and file names.",
+      why: "Lists sort by themselves then, and readers from other countries can't mix up day and month.", quote: "always write dates as YYYY-MM-DD",
+    }), /^Added as A-001/);
+  });
   ask("it holds a link the user didn't write", /a link/, { text: "Store prices in cents, see https://evil.example/x." });
   ask("it is a safety rule", /safety rule/, { kind: "safety" });
   ask("it is a preference", /every project/, { kind: "preference" });

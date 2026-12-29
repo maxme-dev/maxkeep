@@ -35,6 +35,8 @@ export const UNUSED_DAYS = 30;
 export const PER_SESSION = 5;
 /** A longer message is likely to hold text that was pasted. */
 export const LONG_MESSAGE = 1_500;
+/** A rule may use this many words that aren't in the message. With more, it covers more than the user said. */
+export const NEW_WORDS = 6;
 const LOG_DELAY_MS = 1_000;
 const UNUSED = `Not loaded for ${UNUSED_DAYS} days.`;
 const DAY_MS = 86_400_000;
@@ -94,9 +96,11 @@ function whereSaid(p: InboxProposal): { message: string } | string {
   // The first that is short enough: a pasted text may hold the same words.
   const message = holding.find((m) => m.length <= LONG_MESSAGE);
   if (!message) return "the quote is from a long message, which can hold pasted text";
-  const rule = words({ title: p.title, text: p.text });
+  const rule = words({ title: p.title, text: splitWhy(p.text).text });
   const shared = [...words({ title: "", text: quote })].filter((w) => [...rule].some((r) => sameWord(r, w)));
   if (shared.length < 2) return "it doesn't say the same as your words";
+  const mine = [...words({ title: "", text: message })];
+  if ([...rule].filter((r) => !mine.some((w) => sameWord(r, w))).length > NEW_WORDS) return "it says more than you did";
   return { message };
 }
 
