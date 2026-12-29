@@ -26,7 +26,7 @@ While you work, you say something worth keeping:
 > We store prices in cents, always.
 
 Claude can propose it as a rule. Nothing changes yet. When you're ready, you review
-it in your terminal (shortened here):
+it. In a terminal that looks like this (shortened):
 
 ```text
 [1 of 1] New rule
@@ -41,6 +41,8 @@ Store prices in cents
 [a]ccept  [e]dit  [r]eject  [s]kip  [q]uit: a
 Saved as R-001.
 ```
+
+From the next beta on, the Claude app asks you in a form instead.
 
 From the next session on, Claude Code loads that rule when it opens a file in
 `src/billing/`. You can always see where a rule came from, and take it out again.
@@ -94,6 +96,11 @@ newer, and git. You don't need an API key or an account.
 ```
 
 Its commands and files use the short name, `maxme`, and its messages still say MAXME.
+
+> **The forms below come with the next beta.** In today's version, 0.7.0-beta.1,
+> `/maxme:start`, `/maxme:review` and `/maxme:off` each give you one line to paste in
+> your own terminal, and the questions appear there. `/maxme:retire` and
+> `/maxme:personal` aren't there yet.
 
 **2. Turn it on in one project.** Open the project in Claude Code and type:
 

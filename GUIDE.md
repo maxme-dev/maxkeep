@@ -17,6 +17,10 @@ stored where, and how to remove everything. This page says MAXME for short.
 
 ## Commands
 
+> The forms, `/maxme:retire` and `/maxme:personal` come with the next beta. In today's
+> version, 0.7.0-beta.1, `/maxme:start`, `/maxme:review` and `/maxme:off` each give you
+> one line to paste in your own terminal.
+
 **In Claude Code**, with the plugin:
 
 | Type | What it does |
