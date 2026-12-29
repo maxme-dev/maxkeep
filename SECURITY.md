@@ -1,6 +1,6 @@
 # Security
 
-MAXME is a beta. Only the newest version gets fixes.
+MAXME Keep is a beta. Only the newest version gets fixes.
 
 ## Report a problem
 

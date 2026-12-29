@@ -5,11 +5,13 @@
   </picture>
 </h1>
 
+# MAXME Keep
+
 **You decide which rules Claude Code works with, and risky commands are stopped
 before they run.**
 
 You tell Claude the same things again and again: prices are stored in cents, never
-touch the old API, don't push to `main`. MAXME is a Claude Code plugin that turns
+touch the old API, don't push to `main`. MAXME Keep is a Claude Code plugin that turns
 those moments into rules. Claude suggests one, you read the exact text, and only
 what you approve is used in later sessions.
 
@@ -47,16 +49,16 @@ From the next session on, Claude Code loads that rule when it opens a file in
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="images/how-it-works-dark.svg">
-  <img src="images/how-it-works-light.svg" width="440" alt="How MAXME works. Rules: 1. You work with Claude Code. 2. Suggestions wait in an inbox. 3. You accept, edit or reject each one. 4. Each accepted rule becomes a small file that later sessions load, and the loop starts again. Safety gate, separate from the rules: when Claude wants to run a command or open a file, fixed rules allow it, ask you, or block it.">
+  <img src="images/how-it-works-light.svg" width="440" alt="How MAXME Keep works. Rules: 1. You work with Claude Code. 2. Suggestions wait in an inbox. 3. You accept, edit or reject each one. 4. Each accepted rule becomes a small file that later sessions load, and the loop starts again. Safety gate, separate from the rules: when Claude wants to run a command or open a file, fixed rules allow it, ask you, or block it.">
 </picture>
 
-MAXME does two separate jobs. The rules guide Claude, and only you decide which ones
+MAXME Keep does two separate jobs. The rules guide Claude, and only you decide which ones
 count. The gate stops commands it knows are risky, even if Claude forgets a rule.
 
 ## What you get
 
 **Only rules you approved.** Each one is a small text file in your
-project, with its source and date. MAXME never writes to your `CLAUDE.md`.
+project, with its source and date. MAXME Keep never writes to your `CLAUDE.md`.
 
 **Rules you forgot to write down.** Type `/maxme:dream`, and it reads a finished
 session and suggests what is worth keeping. You approve those the same way.
@@ -91,6 +93,8 @@ newer, and git. You don't need an API key or an account.
 /plugin install maxme@maxme
 ```
 
+Its commands and files use the short name, `maxme`, and its messages still say MAXME.
+
 **2. Turn it on in one project.** Open the project in Claude Code and type:
 
 ```text
@@ -103,18 +107,18 @@ next Claude Code session.
 **3. Make your first rule.** Tell Claude: "Propose a rule: use British spelling in
 `docs/`." Then type `/maxme:review` and paste the line it gives you.
 
-Why the pasting? Only a person may turn MAXME on or off, or approve a rule. Claude is
+Why the pasting? Only a person may turn MAXME Keep on or off, or approve a rule. Claude is
 blocked from doing it, so these steps happen in your own terminal.
 
 ## The five commands
 
 | In Claude Code | What it does |
 |---|---|
-| `/maxme:start` | Turns MAXME on in this project |
+| `/maxme:start` | Turns MAXME Keep on in this project |
 | `/maxme:review` | Shows the suggestions, for you to accept, edit or reject |
 | `/maxme:dream` | Reads a finished session and suggests rules |
 | `/maxme:tidy` | Finds outdated, double or unclear rules and suggests changes |
-| `/maxme:off` | Turns MAXME off in this project and keeps your rules |
+| `/maxme:off` | Turns MAXME Keep off in this project and keeps your rules |
 
 `start`, `review` and `off` give you a line for your terminal. The
 [guide](GUIDE.md#commands) has the rest, such as listing rules, reading the
@@ -125,9 +129,9 @@ log, and rules of your own for every project.
 - **The gate stops mistakes, not attacks.** A disguised command, or one inside a
   script, can get through. So can ordinary ones that no rule names, such as
   `rm -rf src`. Keep backups and branch protection.
-- **Claude can still ignore a rule.** MAXME makes sure a rule is there to load, not
+- **Claude can still ignore a rule.** MAXME Keep makes sure a rule is there to load, not
   that Claude follows it.
-- **A project you cloned starts unprotected.** If it brings its own MAXME rules, the
+- **A project you cloned starts unprotected.** If it brings its own MAXME Keep rules, the
   gate stays off until you say you trust them.
   [Read this first](GUIDE.md#projects-you-cloned).
 - **It works with Claude Code only.**
@@ -136,7 +140,7 @@ log, and rules of your own for every project.
 
 ## Your data
 
-MAXME has no server, no account and no tracking. Your rules and logs are plain files
+MAXME Keep has no server, no account and no tracking. Your rules and logs are plain files
 on your computer. Rules are saved in the project, so they go into git with it unless
 you [switch that off](GUIDE.md#what-it-writes-and-where).
 
@@ -151,12 +155,27 @@ catches everything. The guide lists
 
 1. Type `/maxme:off` in each project where it is on, and paste the line.
 2. In Claude Code, type `/plugin uninstall maxme@maxme`, then
-   `/plugin marketplace remove maxme`.
+   `/plugin marketplace remove maxme`. Skip the second one if you installed MAXME
+   Watch from here too, because it would remove that as well.
 3. Delete `~/.maxme/`, and `.maxme/` in each project if you don't want to keep your
    rules.
 
-If you turned on rules for every project, or built MAXME from source, follow the
+If you turned on rules for every project, or built MAXME Keep from source, follow the
 [full steps](GUIDE.md#turning-it-off-or-removing-it) instead. The order matters.
+
+## Also from MAXME
+
+[MAXME Watch](https://github.com/maxme-dev/maxme-watch) reports updates, retiring AI
+models and known vulnerabilities in your Claude setup and projects, and holds plugin
+updates until you approve them. It is a separate plugin in the same marketplace, and
+each works without the other:
+
+```text
+/plugin install maxme-watch@maxme
+```
+
+If you already installed Watch from its own marketplace, keep that one. You don't
+need both.
 
 ## More
 
@@ -164,7 +183,7 @@ If you turned on rules for every project, or built MAXME from source, follow the
 - [Contributing](CONTRIBUTING.md): build it, test it, change it
 - [Changelog](CHANGELOG.md)
 
-MAXME is inspired by and built from [AXME Code](https://github.com/AxmeAI/axme-code);
+MAXME Keep is inspired by and built from [AXME Code](https://github.com/AxmeAI/axme-code);
 I made my own because I wanted to see and control which rules Claude gets, with none
 changing without my approval. It is released under the [MIT licence](LICENSE), and the
 [notice](NOTICE.md) says what comes from AXME Code.
