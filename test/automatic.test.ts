@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
@@ -69,6 +69,14 @@ function add(topic: string, over: Partial<ProposeInput> = {}, id = SESSION): str
 }
 
 describe("adding a rule without asking", () => {
+  it("waits a moment for a message that isn't in the log yet", () => {
+    session([typed("Hello.")]);
+    const [file] = readdirSync(join(home, "cc", "projects")).map((d) => join(home, "cc", "projects", d, `${SESSION}.jsonl`));
+    const line = JSON.stringify({ cwd: dir, timestamp: "2026-12-29T12:00:01.000Z", ...typed(SAID) });
+    spawn(process.execPath, ["-e", "setTimeout(() => require('fs').appendFileSync(process.argv[1], process.argv[2]), 50)", file, `${line}\n`], { stdio: "ignore" });
+    assert.match(propose(), /^Added as A-001/);
+  });
+
   it("adds what the user said, and the next session loads it", () => {
     session([typed(SAID)]);
     const answer = propose();
