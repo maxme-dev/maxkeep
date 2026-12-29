@@ -197,7 +197,7 @@ function buildInstructions(): string {
   }
   parts.push("Use `recall` before you make a choice that may have been settled already, or when the user refers to an earlier decision.");
   parts.push("Use `propose` when the user states a lasting rule, decision or preference, or when a problem in the project's setup took real work to solve. A proposal isn't in force until the user accepts it, so never say that something was saved." + (automaticIsOn(defaultProjectPath)
-    ? " Here the user lets some be added without a review: the tool's answer says when one was, and only then you say so. Quote the user word for word, and propose only what they meant to last." : ""));
+    ? " Here the user lets some be added without a review: the tool's answer says when one was, and only then you say so. Quote the user word for word, and propose only what they meant to last. Keep the text as narrow as their words: one that says more waits for a review." : ""));
   parts.push("Use `handoff` when the user ends the session or a long piece of work stops half way.");
   if (existsSync(join(defaultProjectPath, STORAGE_DIR, "plans", "handoff.md"))) parts.push('The last session left a handoff: read it with `recall` and id "handoff" if the user continues that work.');
   parts.push(`Only the user can change the safety rules, ${PRODUCT}'s own files and its hooks. When a command is blocked, tell the user which command and why, and don't look for a way around it. Publishing and releasing are for the user: prepare everything, then give them the commands.`);
@@ -247,7 +247,7 @@ server.registerTool("propose", {
     kind: z.enum(["rule", "decision", "gotcha", "safety", "preference", "lesson"], { error: "kind is REQUIRED: one of rule, decision, gotcha, safety, preference, lesson." })
       .describe("rule: how to work here. decision: a choice and its reason. gotcha: a trap in the project's setup and how to avoid it. safety: a command or path to block. preference, lesson: about the user, for every project."),
     title: needed("title", "a short name").max(200).describe("Short, with words someone would search for"),
-    text: needed("text", "the entry itself").max(4000).describe("The entry, as facts that make sense on their own. For safety, put the exact command in backticks"),
+    text: needed("text", "the entry itself").max(4000).describe("The entry, as facts that make sense on their own. When it comes from the user's words, say only what they said: no places, cases, exceptions or examples that they didn't name. For safety, put the exact command in backticks"),
     why: z.string().max(2000).optional().describe("The reason, or for a gotcha what goes wrong"),
     paths: z.array(z.string()).max(20).optional().describe('Where it applies, such as ["docs/**"]. Leave it out for the whole project'),
     quote: needed("quote", "the user's own words, or the tool output that shows it").max(1000).describe("The user's words, exactly as they wrote them. For a gotcha, tool output is fine too. The user sees this when they decide"),

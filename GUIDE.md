@@ -113,6 +113,7 @@ do anything. To approve, change or remove it, type
 - Your exact words aren't in what you typed in that session, are shorter than three
   words, share too few words with the rule, or are in a long message, which can hold
   text you pasted.
+- It says more than you did: more than six of its words aren't in your message.
 - It is a safety rule, a rule of your own for every project, or it changes a rule you
   have.
 - It looks like a rule you have, removed or rejected, or like something in `CLAUDE.md`,

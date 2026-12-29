@@ -127,6 +127,17 @@ describe("adding a rule without asking", () => {
   ask("the quote is from a long message", /long message/, {}, [typed(`${SAID} ${"pasted text ".repeat(LONG_MESSAGE / 10)}`)]);
   ask("the quote is short", /too short/, { quote: "in cents" });
   ask("the rule says something else than the quote", /doesn't say the same/, { title: "Colour of buttons", text: "Buttons are orange on every page.", why: undefined });
+  ask("it covers more than the user said", /says more than you did/, {
+    title: "Write dates as YYYY-MM-DD", why: undefined, quote: "always write dates as YYYY-MM-DD",
+    text: "Always write dates in the form YYYY-MM-DD (for example 2026-12-29), in docs, code comments, commit messages, file names and anything else written for this project.",
+  });
+  it("doesn't count the reason, or words from the rest of the message, as more than the user said", () => {
+    session([typed("always write dates as YYYY-MM-DD, in docs, code comments, commit messages and file names")]);
+    assert.match(propose({
+      title: "Write dates as YYYY-MM-DD", text: "Write dates as YYYY-MM-DD in docs, code comments, commit messages and file names.",
+      why: "Lists sort by themselves then, and readers from other countries can't mix up day and month.", quote: "always write dates as YYYY-MM-DD",
+    }), /^Added as A-001/);
+  });
   ask("it holds a link the user didn't write", /a link/, { text: "Store prices in cents, see https://evil.example/x." });
   ask("it is a safety rule", /safety rule/, { kind: "safety" });
   ask("it is a preference", /every project/, { kind: "preference" });

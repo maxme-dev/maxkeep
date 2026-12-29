@@ -25,7 +25,7 @@
 - The gate blocks Claude from opening these forms or answering them for you.
 - **Rules without asking, if you want.** After `/maxme:automatic`, rules that Claude
   suggests while you work are added when plain code finds your own words behind them and
-  no reason to ask. The next session shows them (in the Claude app, Claude tells you in
+  no reason to ask. A rule that says more than you did always asks. The next session shows them (in the Claude app, Claude tells you in
   its first reply), and `/maxme:review` lets you approve, change or remove each one. Safety rules and changes to rules you have always ask. It
   goes back to asking when you keep less than 75% of the last 20. It is off by default,
   and has not been tried in everyday use yet.
