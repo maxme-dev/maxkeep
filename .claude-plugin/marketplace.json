@@ -1,6 +1,6 @@
 {
   "name": "maxme",
-  "description": "Rules for Claude Code that you approve, and a gate that blocks dangerous commands",
+  "description": "MAXME plugins for Claude Code: you see and approve what changes Claude and your projects",
   "owner": {
     "name": "MAXME",
     "url": "https://github.com/maxme-dev"
@@ -8,9 +8,22 @@
   "plugins": [
     {
       "name": "maxme",
+      "displayName": "MAXME Keep",
       "source": "./plugin",
       "description": "Finds rules worth keeping in your finished sessions, asks you, and gives Claude only what you approved. Blocks dangerous commands before they run. Beta.",
       "homepage": "https://github.com/maxme-dev/maxme",
+      "license": "MIT"
+    },
+    {
+      "name": "maxme-watch",
+      "displayName": "MAXME Watch",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/maxme-dev/maxme-watch.git",
+        "path": "plugin"
+      },
+      "description": "Reports updates, retiring AI models and known vulnerabilities in your Claude setup and projects, and holds plugin updates until you approve them. Early version.",
+      "homepage": "https://github.com/maxme-dev/maxme-watch",
       "license": "MIT"
     }
   ]

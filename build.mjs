@@ -145,6 +145,7 @@ mkdirSync(`${out}/plugin/hooks`, { recursive: true });
 
 // Plugin manifest
 cpSync(".claude-plugin/plugin.json", `${out}/plugin/.claude-plugin/plugin.json`);
+cpSync(".claude-plugin/icon.png", `${out}/plugin/.claude-plugin/icon.png`);
 
 // Plugin .mcp.json — uses ${CLAUDE_PLUGIN_ROOT} for self-contained execution
 writeFileSync(`${out}/plugin/.mcp.json`, JSON.stringify({

@@ -26,10 +26,17 @@ before(() => {
 after(() => rmSync(dir, { recursive: true, force: true }));
 
 describe("the marketplace", () => {
+  it("shows the product names, and offers Watch from its own repo", () => {
+    const [keep, watch, ...more] = json(market, ".claude-plugin", "marketplace.json").plugins;
+    assert.deepEqual([keep.displayName, watch.displayName, more.length], ["MAXME Keep", "MAXME Watch", 0]);
+    assert.equal(watch.name, "maxme-watch");
+    // A full https address: the short owner/repo form fails for people without an SSH key.
+    assert.deepEqual(watch.source, { source: "git-subdir", url: "https://github.com/maxme-dev/maxme-watch.git", path: "plugin" });
+  });
+
   it("offers the plugin under the name its own manifest has, and one version", () => {
-    const [entry, ...more] = json(market, ".claude-plugin", "marketplace.json").plugins;
+    const [entry] = json(market, ".claude-plugin", "marketplace.json").plugins;
     const manifest = json(plugin, ".claude-plugin", "plugin.json");
-    assert.equal(more.length, 0);
     assert.equal(entry.name, manifest.name);
     assert.equal(manifest.name, BIN);
     assert.equal(manifest.version, json(repo, "package.json").version);

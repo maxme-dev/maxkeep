@@ -1,6 +1,6 @@
 # Contributing
 
-MAXME is a beta, and it changes often. Open an issue before you start on
+MAXME Keep is a beta, and it changes often. Open an issue before you start on
 something large, so that you don't build what won't be merged. Report security
 problems as [SECURITY.md](SECURITY.md) says, not in an issue.
 

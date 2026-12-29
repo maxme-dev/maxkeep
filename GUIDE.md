@@ -1,7 +1,7 @@
-# MAXME guide
+# MAXME Keep guide
 
-The details behind the [README](README.md): every command, what is stored where,
-and how to remove everything.
+The details behind the [README](README.md) of MAXME Keep: every command, what is
+stored where, and how to remove everything. This page says MAXME for short.
 
 - [Commands](#commands)
 - [Finding rules in finished sessions](#finding-rules-in-finished-sessions)
@@ -202,6 +202,8 @@ order:
    projects you turned on or trusted.
 2. Remove the plugin and its marketplace, in Claude Code:
    `/plugin uninstall maxme@maxme`, then `/plugin marketplace remove maxme`.
+   Skip the second one if you installed MAXME Watch from here too, because it would
+   remove that as well.
    An unused copy of the plugin can stay behind in Claude Code's own cache.
 3. If you ever ran `maxme init` without the plugin, open
    `~/.claude/settings.json` and delete the four hooks whose command contains

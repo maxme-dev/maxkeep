@@ -1,6 +1,12 @@
 # Changelog
 
-## [0.7.0-dev]
+## Unreleased
+
+- The plugin is now called **MAXME Keep** where people see a name. The install name
+  stays `maxme`, and so do the commands, files and settings. If you have it, you don't
+  need to do anything.
+- The marketplace also offers [MAXME Watch](https://github.com/maxme-dev/maxme-watch), a
+  separate plugin.
 
 ### Fixed
 
