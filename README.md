@@ -194,5 +194,11 @@ need both.
 
 MAXME Keep is inspired by and built from [AXME Code](https://github.com/AxmeAI/axme-code);
 I made my own because I wanted to see and control which rules Claude gets, with none
-changing without my approval. It is released under the [MIT licence](LICENSE), and the
-[notice](NOTICE.md) says what comes from AXME Code.
+changing without my approval. The [notice](NOTICE.md) says what comes from AXME Code.
+
+## Licence
+
+MAXME Keep is free to use, also at work, and you can change it for your own use. You
+can share it free of charge for non-commercial purposes, but you can't sell it. The
+[licence](LICENSE) has the exact terms. The parts from AXME Code, and versions already
+published under the MIT licence, stay under MIT.

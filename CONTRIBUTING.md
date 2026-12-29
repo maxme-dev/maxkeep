@@ -4,8 +4,9 @@ MAXME Keep is a beta, and it changes often. Open an issue before you start on
 something large, so that you don't build what won't be merged. Report security
 problems as [SECURITY.md](SECURITY.md) says, not in an issue.
 
-By contributing, you agree that your work is released under the
-[MIT licence](LICENSE), like the rest of the project.
+MAXME Keep is under the [Sustainable Use License](LICENSE). By contributing, you agree
+that your own work is available under the MIT License, so that it can be part of
+MAXME Keep and of paid MAXME products.
 
 ## Set up
 

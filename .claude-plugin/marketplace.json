@@ -24,7 +24,7 @@
       },
       "description": "Reports updates, retiring AI models and known vulnerabilities in your Claude setup and projects, and holds plugin updates until you approve them. Early version.",
       "homepage": "https://github.com/maxme-dev/maxme-watch",
-      "license": "MIT"
+      "license": "SEE LICENSE IN LICENSE"
     }
   ]
 }

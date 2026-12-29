@@ -39,6 +39,7 @@ describe("licence", () => {
     assert.match(text, /^Copyright \(c\) 2026 AXME AI$/m);
     assert.match(text, /^Copyright \(c\) 2026 the MAXME authors/m);
     assert.match(text, /The above copyright notice and this permission notice shall be included/);
+    assert.ok(text.indexOf("Sustainable Use License") < text.indexOf("## MIT License, for the parts from AXME Code"));
   });
 
   it("credits AXME Code in a notice that ships with the package", () => {
