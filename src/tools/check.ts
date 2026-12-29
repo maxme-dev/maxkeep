@@ -32,7 +32,7 @@ export function checkRules(projectPath: string, today = localDate()): { ok: bool
   }
   const strange: string[] = [];
   for (const name of found) {
-    const id = /^([RDG]-\d{3,})\.md$/.exec(name)?.[1];
+    const id = /^([RDGA]-\d{3,})\.md$/.exec(name)?.[1];
     if (id && wanted.has(id)) continue;
     if (!id) { strange.push(`${show(join(dir, name))} was not made by ${BIN}, and Claude loads it like the others`); continue; }
     const why = leftOut.includes(id) ? "is over the limit" : entries.some((e) => e.id === id) ? "belongs to a rule that is not in use" : "belongs to no approved rule";

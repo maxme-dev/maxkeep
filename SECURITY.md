@@ -28,6 +28,8 @@ Report these privately:
 
 - Claude can approve a proposal, or change MAXME's rules, settings or hooks, in
   a way the gate is meant to stop
+- a rule is added without asking although you never turned that on, or an automatic
+  rule replaces another one or changes the gate
 - a cloned project's `.maxme/` counts before you trusted it
 - MAXME sends data somewhere the
   [guide](GUIDE.md#what-leaves-your-computer) doesn't list
@@ -71,6 +73,9 @@ The gate protects against mistakes. It is not a security boundary.
   `maxme trust`, and a trusted one after you move it.
 - **Rule files in a cloned project.** Claude Code loads `.claude/rules/` by
   itself. MAXME can't stop that, so read those files first.
+- **Automatic rules, if you turn them on.** MAXME checks that you typed the words a rule
+  is based on. It can't check that the rule means the same, and text you pasted can look
+  like yours. Read what the next session shows you.
 - **You.** The gate checks Claude, not what you type yourself.
 - **Your forms, in every case.** The gate stops Claude from opening the approval
   forms, from starting the plugin's server or a second Claude Code to answer them,

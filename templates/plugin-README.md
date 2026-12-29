@@ -2,7 +2,8 @@
 
 **Beta.** You decide which rules Claude Code works with, and risky commands are
 stopped before they run. MAXME finds rules worth keeping in your finished sessions,
-asks you, and gives Claude Code only what you approved.
+asks you, and gives Claude Code only what you approved, unless you let it add rules from
+your own words.
 
 ## Install
 
@@ -24,6 +25,7 @@ project until you turn it on there.
 | `/maxme:review` | Shows the proposals, to accept or reject |
 | `/maxme:tidy` | Looks for outdated, double or unclear rules and proposes changes. It changes nothing itself |
 | `/maxme:retire R-001` | Takes a rule out of use |
+| `/maxme:automatic` | Lets MAXME add rules from what you say without asking, or stops that. It shows you each one, and still asks about safety rules |
 | `/maxme:personal` | Turns your own rules, for every project, on or off |
 | `/maxme:off` | Turns MAXME off in this project |
 
@@ -51,14 +53,15 @@ they do nothing and keep nothing.
 
 | Hook | What it does in a project where MAXME is on |
 |---|---|
-| `SessionStart` | Tells Claude that MAXME is on. Keeps nothing |
+| `SessionStart` | Tells Claude that MAXME is on. Shows you the rules that were added automatically, if you turned that on, and notes that it did |
 | `UserPromptExpansion` | Opens a form when you type one of the commands above, also where MAXME is off, so that you can turn it on. Claude doesn't get the command or your answer |
 | `PreToolUse` | Checks each tool call against the safety rules and blocks or asks. Notes the session, and what it stopped. If the check itself fails, the call is blocked |
 | `PostToolUse` | Notes which file Claude changed |
 | `SessionEnd` | Puts the session on the list of those `/maxme:dream` can read. Looks in Claude Code's file of this session for rules that loaded and weren't noted |
 | `InstructionsLoaded` | Notes which of MAXME's rules loaded |
 
-Claude gets three tools: `propose` puts a suggestion in your inbox, `recall` looks up
+Claude gets three tools: `propose` puts a suggestion in your inbox, or adds it if you
+turned on automatic rules, `recall` looks up
 approved rules and earlier sessions, and `handoff` leaves a note for the next
 session. Two more, `read_session` and `submit_proposals`, are only for the agent
 behind `/maxme:dream`. That agent, `session-reader`, can't open files, run commands

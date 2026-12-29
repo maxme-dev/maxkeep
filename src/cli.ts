@@ -139,6 +139,8 @@ ${noModelRuns() ? "" : `  ${BIN} propose <session.jsonl> --out <file> [--model <
   ${BIN} personal [on|off|review]             Your own preferences and lessons, for every project:
                                                 show them, load them or stop loading them, or go
                                                 through the proposals that belong to no project
+  ${BIN} automatic [on|off] [path]           Add rules from what you say without asking, and
+                                                show them at the start of the next session
   ${BIN} trust [path]                        Let a project's own ${STORAGE_DIR}/ count, for one that you
                                                 cloned. Shows what is in it and asks first
   ${BIN} off [path]                          Turn ${PRODUCT} off for a project: removes the hooks
@@ -327,9 +329,18 @@ async function main() {
 
     case "check-init": {
       // The plugin's SessionStart hook. It runs in every folder that is
-      // opened, so it writes nothing, and says nothing where the app is off.
+      // opened, so it says nothing where the app is off. It writes only that it
+      // showed the rules that were added automatically.
       const folder = resolve(args[1] || ".");
-      if (isOn(folder)) console.log(`[${PRODUCT}] Turned on for this project.`);
+      if (!isOn(folder)) break;
+      const context = `[${PRODUCT}] Turned on for this project.`;
+      let notice: string | null = null;
+      // A script has nobody who reads it.
+      if (!(process.env.CLAUDE_CODE_ENTRYPOINT ?? "").startsWith("sdk") && existsSync(join(folder, STORAGE_DIR, "automatic"))) {
+        const { startNotice } = await import("./audit/automatic.js");
+        try { notice = startNotice(folder); } catch { /* the session starts all the same */ }
+      }
+      console.log(notice ? JSON.stringify({ systemMessage: notice, hookSpecificOutput: { hookEventName: "SessionStart", additionalContext: context } }) : context);
       break;
     }
 
@@ -418,6 +429,22 @@ async function main() {
       } else turnPersonal(sub === "on", print);
       break;
     }
+    case "automatic": {
+      const sub = args[1];
+      if (args.length > 3 || (sub !== undefined && !["on", "off"].includes(sub))) { console.error(`Usage: ${BIN} automatic [on|off] [path]`); process.exit(2); }
+      const project = resolve(args[2] ?? ".");
+      if (!existsSync(join(project, STORAGE_DIR))) { console.error(`${project} has no ${STORAGE_DIR}/ folder. Run \`${howTo("init")}\` there first.`); process.exit(1); }
+      { const why = whyNotOn(project); if (why) { console.error(why); process.exit(1); } }
+      const { automaticStatus } = await import("./audit/automatic.js");
+      if (sub !== undefined) {
+        // For a person only: from then on, rules count without their approval.
+        if (!process.stdin.isTTY || !process.stdout.isTTY) { console.error(needsPerson(`automatic ${sub}`)); process.exit(1); }
+        const { setAutomatic } = await import("./storage/automatic-switch.js");
+        setAutomatic(project, sub === "on");
+      }
+      console.log(automaticStatus(project));
+      break;
+    }
     case "trust": {
       // For a person only: it lets the project's own gate rules count.
       if (args.length > 2 || args[1]?.startsWith("-")) { console.error(`Usage: ${BIN} trust [path]`); process.exit(2); }
@@ -497,6 +524,10 @@ async function main() {
       const waiting = waitingProposals(project).length > 0;
       const own = waitingProposals(homedir()).length;
       if (own) console.log(`${own} ${own === 1 ? "proposal is" : "proposals are"} for every project and not in this review: ${howTo("personal review")}`);
+      const { lookInTerminal, toLookAt } = await import("./audit/automatic.js");
+      const added = toLookAt(project).length > 0;
+      if (added && (await lookInTerminal(project, io)).stopped) break;
+      if (added && !waiting && olderEntries(project).length === 0) break;
       if (!waiting && olderEntries(project).length === 0) { console.log("Nothing to review."); break; }
       if (waiting) {
         const r = await reviewInbox(project, io);

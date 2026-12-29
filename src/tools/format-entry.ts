@@ -14,6 +14,7 @@ export function formatStored(e: StoredEntry): string {
     ...field("enforce", e.enforce),
     ...field("applies to", [...e.paths, ...e.commands, ...e.errors].join(", ")),
     ...field("approved", e.approved),
+    ...field("added automatically, not reviewed", e.automatic),
     ...field("holds until", e.expires),
     ...field("replaces", e.supersedes.join(", ")),
     ...field("recorded in", e.points_to),

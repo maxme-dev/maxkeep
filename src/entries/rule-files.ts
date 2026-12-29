@@ -19,7 +19,7 @@ import { applyGitSetting } from "../storage/git-share.js";
 import { personalIsOn } from "../storage/personal-switch.js";
 import { isOff } from "../storage/turned-on.js";
 import { clean } from "../tools/save-input.js";
-import { localDate, scopeOf, summary, type Entry, type EntryScope } from "./entry.js";
+import { isAutomatic, localDate, scopeOf, summary, type Entry, type EntryScope } from "./entry.js";
 import { currentEntries, storeRoot, withLock, type StoredEntry } from "./store.js";
 import { howTo } from "../utils/how-to-run.js";
 
@@ -54,6 +54,8 @@ export const ALWAYS_LIMIT = 10_000;
  * a project's files are shared: which of them fit can't depend on who opens the project.
  */
 export const PERSONAL_LIMIT = 2_000;
+/** The part of a project's that the automatic ones may use, so that they never push out an approved one. */
+export const AUTOMATIC_LIMIT = 2_000;
 export const limitFor = (scope: EntryScope): number => (scope === "personal" ? PERSONAL_LIMIT : ALWAYS_LIMIT);
 
 export const sizeOf = (e: Entry): number => [...(ruleFile(e) ?? "")].length;
@@ -63,10 +65,20 @@ const total = (entries: Entry[]) => entries.reduce((n, e) => n + sizeOf(e), 0);
 const current = (scope: EntryScope, projectPath: string, today: string): StoredEntry[] =>
   currentEntries(storeRoot(scope, projectPath), today).filter((e) => scopeOf(e) === scope);
 
-/** The entries that load in every session, without `besides` and what that takes the place of. */
+/**
+ * The entries that load in every session, without `besides` and what that takes the place of.
+ * Automatic ones are left out: they make room for the others by themselves.
+ */
 export function alwaysLoaded(projectPath: string, besides?: Entry, scope: EntryScope = besides ? scopeOf(besides) : "project"): StoredEntry[] {
   const out = besides ? [besides.id, ...besides.supersedes] : [];
-  return current(scope, projectPath, localDate()).filter((e) => e.load === "always" && !out.includes(e.id));
+  return current(scope, projectPath, localDate()).filter((e) => e.load === "always" && !isAutomatic(e) && !out.includes(e.id));
+}
+
+/** Whether an automatic entry fits, next to the approved ones and the other automatic ones. */
+export function automaticFits(projectPath: string, entry: Entry): boolean {
+  if (entry.load !== "always") return true;
+  const others = total(current("project", projectPath, localDate()).filter((e) => isAutomatic(e) && e.load === "always" && e.id !== entry.id));
+  return others + sizeOf(entry) <= AUTOMATIC_LIMIT && total(alwaysLoaded(projectPath)) + others + sizeOf(entry) <= ALWAYS_LIMIT;
 }
 
 /** Set if saving this entry would pass the limit. Making what is there smaller is always allowed. */
@@ -110,8 +122,8 @@ function choose(entries: StoredEntry[], limit: number): Wanted {
   const wanted = new Map<string, string>();
   const leftOut: string[] = [];
   let used = 0;
-  // Required ones first, then the oldest, so that a new one doesn't push others out.
-  const order = (e: Entry) => `${e.enforce === "required" ? 0 : 1} ${e.created} ${e.id}`;
+  // Approved ones first, of those the required ones, then the oldest, so that a new one doesn't push others out.
+  const order = (e: Entry) => `${isAutomatic(e) ? 1 : 0} ${e.enforce === "required" ? 0 : 1} ${e.created} ${e.id}`;
   for (const e of entries.sort((a, b) => (order(a) < order(b) ? -1 : 1))) {
     const file = ruleFile(e);
     if (file === null || wanted.has(e.id)) continue;
@@ -176,7 +188,7 @@ function update(folder: string, limit: number, sync: () => { leftOut: string[] }
   }
 }
 
-const PROJECT_FILE = /^([RDG]-\d{3,})\.md$/;
+const PROJECT_FILE = /^([RDGA]-\d{3,})\.md$/;
 const PERSONAL_FILE = /^([PL]-\d{3,})\.md$/;
 
 function ownFiles(dir: string, own: RegExp): string[] {

@@ -8,7 +8,7 @@
  */
 
 import { spawnSync } from "node:child_process";
-import { existsSync } from "node:fs";
+import { existsSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { BIN, STORAGE_DIR } from "../brand.js";
 import { readConfig } from "./config.js";
@@ -22,6 +22,9 @@ const HEADER = `# Written by \`${BIN}\`. To change it: \`${BIN} config set git o
 const NOTHING = `${HEADER}\n*\n`;
 const ONLY_SHARED = `${HEADER}\n/*\n${SHARED.map((p) => `!/${p}`).join("\n")}\n.tmp-*\n`;
 
+/** For the folder with the rule files: the automatic ones stay local until a person approves them, and so does this file. */
+const NOT_AUTOMATIC = `${HEADER}\n/A-*.md\n/.gitignore\n`;
+
 const rulesFolder = (projectPath: string) => join(projectPath, ".claude", "rules", BIN);
 
 /** Writes the ignore files for the project's `git` setting. Throws if the settings can't be read. */
@@ -30,14 +33,19 @@ export function applyGitSetting(projectPath: string): void {
   put(join(projectPath, STORAGE_DIR, ".gitignore"), off ? NOTHING : ONLY_SHARED);
   const rules = join(rulesFolder(projectPath), ".gitignore");
   if (off && existsSync(rulesFolder(projectPath))) put(rules, NOTHING);
+  else if (!off && hasAutomatic(rulesFolder(projectPath))) put(rules, NOT_AUTOMATIC);
   else if (!off) dropRulesIgnore(projectPath);
 }
 
 /** Takes the ignore file out of the folder with the rule files, if it is ours. */
 export function dropRulesIgnore(projectPath: string): void {
   const file = join(rulesFolder(projectPath), ".gitignore");
-  if (readSafe(file) === NOTHING) removeFile(file);
+  if ([NOTHING, NOT_AUTOMATIC].includes(readSafe(file))) removeFile(file);
 }
+
+const hasAutomatic = (dir: string): boolean => {
+  try { return readdirSync(dir).some((f) => /^A-\d+\.md$/.test(f)); } catch { return false; }
+};
 
 function put(file: string, text: string): void {
   if (readSafe(file) !== text) atomicWrite(file, text);

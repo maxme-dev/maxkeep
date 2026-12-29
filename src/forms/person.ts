@@ -8,11 +8,13 @@ import { existsSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import { PRODUCT, STORAGE_DIR } from "../brand.js";
+import { automaticStatus, toLookAt } from "../audit/automatic.js";
 import { olderEntries } from "../audit/convert.js";
 import { moveOldList } from "../audit/personal.js";
 import { waitingProposals } from "../audit/review.js";
 import { approvedEntries, personalEntries } from "../entries/approved.js";
 import { updateRuleFiles } from "../entries/rule-files.js";
+import { automaticIsOn, setAutomatic } from "../storage/automatic-switch.js";
 import { gitMismatch } from "../storage/git-share.js";
 import { personalIsOn } from "../storage/personal-switch.js";
 import { trusts, whyNotOn } from "../storage/turned-on.js";
@@ -24,12 +26,12 @@ import { clean, oneLine } from "../tools/save-input.js";
 import { askToTrust } from "../tools/trust.js";
 import { howTo, terminalLine } from "../utils/how-to-run.js";
 import { asForms, choice, CutOffError, type AskForm } from "./form.js";
-import { reviewInForms, type FormReport } from "./review-form.js";
+import { lookAtAutomatic, reviewInForms, type FormReport } from "./review-form.js";
 
-export const ACTIONS = ["review", "start", "off", "personal", "retire"] as const;
+export const ACTIONS = ["review", "start", "off", "personal", "retire", "automatic"] as const;
 export type Action = (typeof ACTIONS)[number];
 
-const TERMINAL: Record<Action, string> = { review: "review", start: "init", off: "off", personal: "personal", retire: "retire" };
+const TERMINAL: Record<Action, string> = { review: "review", start: "init", off: "off", personal: "personal", retire: "retire", automatic: "automatic on" };
 
 /** Runs one of the commands and returns what to tell the person. */
 export async function runForPerson(action: Action, args: string, projectPath: string, ask: AskForm): Promise<string> {
@@ -62,6 +64,7 @@ async function run(action: Action, args: string, projectPath: string, ask: AskFo
     case "off": return off(projectPath, ask);
     case "personal": return personal(ask);
     case "retire": return retire(projectPath, args, ask);
+    case "automatic": return automatic(projectPath, ask);
   }
 }
 
@@ -76,7 +79,13 @@ async function review(projectPath: string, ask: AskForm): Promise<string> {
   updateRuleFiles(projectPath, (line) => said.push(line)); // entries may have been changed by hand, or have run out
   moveOldList();
   const waiting = [projectPath, homedir()].filter((p) => waitingProposals(p).length > 0);
-  if (!waiting.length) said.push("Nothing to review.");
+  const added = toLookAt(projectPath).length;
+  if (!waiting.length && !added) said.push("Nothing to review.");
+  if (added) {
+    const r = await lookAtAutomatic(projectPath, ask);
+    said.push(...r.notes, ...r.approved.map((a) => `${a}.`), ...(r.removed.length ? [`Removed ${r.removed.join(", ")}.`] : []), ...(r.left ? [`${r.left} left as ${r.left === 1 ? "it is" : "they are"}.`] : []));
+    if (r.stopped) return said.join("\n");
+  }
   for (const at of waiting) {
     const r = await reviewInForms(at, ask);
     said.push(...summary(r, at !== projectPath));
@@ -140,6 +149,17 @@ async function personal(ask: AskForm): Promise<string> {
   const said: string[] = [];
   turnPersonal(a.answer === on, (line) => said.push(line));
   return said.join("\n");
+}
+
+async function automatic(projectPath: string, ask: AskForm): Promise<string> {
+  const why = notOn(projectPath);
+  if (why) return why;
+  const now = automaticIsOn(projectPath);
+  const [on, no] = ["On: add rules from what I say, and show me", "Off: ask me about every rule"];
+  const a = await ask(`Should ${PRODUCT} add rules in this project without asking?\nIt still asks about safety rules, changes to rules you have, and when it isn't sure.`, { answer: choice("New rules", [on, no], now ? on : no) });
+  if (!a || (a.answer !== on && a.answer !== no)) return "Nothing was changed.";
+  if ((a.answer === on) !== now) setAutomatic(projectPath, !now);
+  return `${(a.answer === on) === now ? "Nothing was changed.\n" : ""}${automaticStatus(projectPath)}`;
 }
 
 async function retire(projectPath: string, args: string, ask: AskForm): Promise<string> {

@@ -2,6 +2,7 @@
  * The two stores of entries, and the rules for what may go into them.
  *
  *   <project>/<storage>/   rules, decisions, gotchas        shared through git
+ *   <project>/<storage>/automatic/   added without asking   this machine only
  *   ~/<storage>/           preferences, lessons, facts      this machine only
  *
  * The files are the only record; nothing is cached, so a hand edit counts at
@@ -16,11 +17,13 @@ import { atomicWrite, readSafe } from "../storage/engine.js";
 import { checkText, oneLine, requireText } from "../tools/save-input.js";
 import { slugify } from "../utils/slug.js";
 import {
-  entryProblems, formatEntry, hasTrigger, isCurrent, isDate, KINDS, localDate, NOT_AN_ENTRY, parseEntry, summary, SUMMARY_TARGET, takesLevel,
+  entryProblems, formatEntry, hasTrigger, isAutomatic, isCurrent, isDate, KINDS, localDate, NOT_AN_ENTRY, parseEntry, prefixOf, summary, SUMMARY_TARGET, takesLevel,
   type Entry, type EntryEvidence, type EntryKind, type EntryScope, type EntrySource,
 } from "./entry.js";
 
 const ARCHIVE = "archive";
+/** Git leaves this folder out. What is retired stays in it too, so that nothing of it is ever shared. */
+export const AUTOMATIC = "automatic";
 
 export const storeRoot = (scope: EntryScope, projectPath: string): string =>
   join(scope === "personal" ? homedir() : projectPath, STORAGE_DIR);
@@ -38,7 +41,8 @@ export function readStore(root: string): { entries: StoredEntry[]; problems: Sto
     try {
       const entry = parseEntry(text);
       const dir = basename(dirname(file));
-      if (dir !== ARCHIVE && dir !== KINDS[entry.kind].dir) throw new Error(`a ${entry.kind} belongs in ${KINDS[entry.kind].dir}/, not ${dir}/`);
+      if (isAutomatic(entry) !== (dir === AUTOMATIC)) throw new Error(`${entry.id} doesn't belong in ${dir}/`);
+      if (dir !== ARCHIVE && dir !== AUTOMATIC && dir !== KINDS[entry.kind].dir) throw new Error(`a ${entry.kind} belongs in ${KINDS[entry.kind].dir}/, not ${dir}/`);
       entries.push({ ...entry, file });
     } catch (err) {
       problems.push({ file, problem: (err as Error).message });
@@ -69,7 +73,7 @@ const listFiles = (dir: string, wanted: (name: string) => boolean): string[] => 
 };
 
 function entryFiles(root: string): string[] {
-  const dirs = [...new Set(Object.values(KINDS).map((k) => k.dir as string)), ARCHIVE];
+  const dirs = [...new Set(Object.values(KINDS).map((k) => k.dir as string)), ARCHIVE, AUTOMATIC];
   return dirs.flatMap((dir) =>
     listFiles(join(root, dir), (f) => f.endsWith(".md") && !/^(\.|(readme|index)\.md$)/i.test(f)).sort().map((f) => join(root, dir, f)));
 }
@@ -116,6 +120,8 @@ export type SaveResult =
 export interface SaveOptions {
   /** A person saw exactly this entry and accepted it. */
   approved?: boolean;
+  /** Nobody was asked. It gets an id and a folder of its own. */
+  automatic?: boolean;
   today?: string;
   /** The id it already has, when a decision in the older format is converted. */
   id?: string;
@@ -144,8 +150,10 @@ export function saveEntry(projectPath: string, input: SaveInput, opts: SaveOptio
     if (input.update && target!.kind !== input.kind) refuse(`${target!.id} is a ${target!.kind}; to make it a ${input.kind}, use replaces`);
 
     if (opts.id && entries.some((e) => e.id === opts.id)) refuse(`${opts.id} is already the id of another entry`);
-    const entry = build(input, target, input.update ? target!.id : opts.id ?? nextId(root, input.kind, entries), today);
-    if (opts.approved) entry.approved = today;
+    const entry = build(input, target, input.update ? target!.id : opts.id ?? nextId(root, prefixOf({ kind: input.kind, automatic: opts.automatic ? today : undefined }), entries), today);
+    if (opts.automatic) entry.automatic = today;
+    // An automatic one that a person only changes keeps its id, and stays automatic.
+    else if (opts.approved && !entry.automatic) entry.approved = today;
     checkText({
       title: entry.title, text: entry.text, details: entry.details, "evidence quote": entry.evidence.quote, points_to: entry.points_to,
       paths: entry.paths, commands: entry.commands, errors: entry.errors, source: Object.values(entry.source),
@@ -171,8 +179,10 @@ export function saveEntry(projectPath: string, input: SaveInput, opts: SaveOptio
       if (found) return { outcome: "needs-review", reason: `project memory is shared, and ${found}` };
     }
 
-    const file = input.update ? target!.file : join(root, kind.dir, `${entry.id}-${slugify(entry.title, 60)}.md`);
+    const file = input.update ? target!.file : join(root, opts.automatic ? AUTOMATIC : kind.dir, `${entry.id}-${slugify(entry.title, 60)}.md`);
     opts.check?.(entry);
+    // Others don't have the automatic one, and one of their own may have its id.
+    if (!opts.dryRun) entry.supersedes = entry.supersedes.filter((id) => !isAutomatic({ id }));
     // The new entry first: after a crash here, readStore still sees what it replaces.
     if (!opts.dryRun) write(file, entry, input.scope);
     if (input.replaces && !opts.dryRun) archive(root, target!, { status: "superseded", superseded_by: entry.id, true_until: today });
@@ -218,6 +228,7 @@ function build(input: SaveInput, target: StoredEntry | undefined, id: string, to
     evidence: { type: input.evidence.type, quote: oneLine(input.evidence.quote) },
     source: input.source ?? base?.source ?? {},
     created: base?.created ?? today,
+    automatic: base?.automatic,
     last_verified: today,
     true_since: date(input.true_since, base?.true_since),
     expires: date(input.expires, base?.expires),
@@ -239,8 +250,7 @@ function findActive(entries: StoredEntry[], id: string): StoredEntry {
 }
 
 /** One past the highest number in use. File names count too, so a damaged file keeps its id. */
-function nextId(root: string, kind: EntryKind, entries: StoredEntry[]): string {
-  const { prefix } = KINDS[kind];
+function nextId(root: string, prefix: string, entries: StoredEntry[]): string {
   const names = [...entryFiles(root).map((f) => basename(f)), ...entries.flatMap((e) => [e.id, ...e.supersedes])];
   const used = names.map((n) => Number(new RegExp(`^${prefix}-(\\d+)`).exec(n)?.[1] ?? 0));
   return `${prefix}-${String(Math.max(0, ...used) + 1).padStart(3, "0")}`;
@@ -253,6 +263,10 @@ function write(file: string, entry: Entry, scope: EntryScope): void {
 
 function archive(root: string, { file, ...entry }: StoredEntry, change: Partial<Entry>): StoredEntry {
   const done = { ...entry, ...change };
+  if (isAutomatic(entry)) {
+    write(file, done, "project");
+    return { ...done, file };
+  }
   const to = join(root, ARCHIVE, basename(file));
   mkdirSync(dirname(to), { recursive: true });
   // Marked in place, then moved: at no point are there two copies or none.

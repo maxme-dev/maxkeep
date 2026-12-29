@@ -13,7 +13,9 @@ before they run.**
 You tell Claude the same things again and again: prices are stored in cents, never
 touch the old API, don't push to `main`. MAXME Keep is a Claude Code plugin that turns
 those moments into rules. Claude suggests one, you read the exact text, and only
-what you approve is used in later sessions.
+what you approve is used in later sessions. If you'd rather not approve each one, you
+can [let it add rules from your own words](GUIDE.md#adding-rules-without-asking) and
+change them afterwards.
 
 > **This is a beta with little everyday use so far.** It has automated tests, but we
 > haven't measured whether it makes Claude's work better. Try it in a project you
@@ -59,8 +61,9 @@ count. The gate stops commands it knows are risky, even if Claude forgets a rule
 
 ## What you get
 
-**Only rules you approved.** Each one is a small text file in your
-project, with its source and date. MAXME Keep never writes to your `CLAUDE.md`.
+**Only rules you approved,** unless you turn on automatic rules. Each one is a small
+text file in your project, with its source and date. MAXME Keep never writes to your
+`CLAUDE.md`.
 
 **Rules you forgot to write down.** Type `/maxme:dream`, and it reads a finished
 session and suggests what is worth keeping. You approve those the same way.
@@ -99,8 +102,8 @@ Its commands and files use the short name, `maxme`, and its messages still say M
 
 > **The forms below come with the next beta.** In today's version, 0.7.0-beta.1,
 > `/maxme:start`, `/maxme:review` and `/maxme:off` each give you one line to paste in
-> your own terminal, and the questions appear there. `/maxme:retire` and
-> `/maxme:personal` aren't there yet.
+> your own terminal, and the questions appear there. `/maxme:retire`,
+> `/maxme:personal` and `/maxme:automatic` aren't there yet.
 
 **2. Turn it on in one project.** Open the project in Claude Code and type:
 
@@ -126,6 +129,7 @@ the plugin and your answer goes straight back to it, so Claude takes no part.
 | `/maxme:dream` | Reads a finished session and suggests rules |
 | `/maxme:tidy` | Finds outdated, double or unclear rules and suggests changes |
 | `/maxme:retire R-001` | Takes a rule out of use |
+| `/maxme:automatic` | Lets it add rules from what you say without asking, or stops that |
 | `/maxme:personal` | Turns your own rules, for every project, on or off |
 | `/maxme:off` | Turns MAXME Keep off in this project and keeps your rules |
 

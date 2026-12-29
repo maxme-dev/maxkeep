@@ -8,7 +8,7 @@ import { dirname, join, resolve } from "node:path";
 import { BIN } from "../brand.js";
 import { isPluginCopy } from "../setup/one-install.js";
 
-const IN_CLAUDE: Record<string, string> = { init: "start", trust: "start", review: "review", off: "off", retire: "retire", personal: "personal", "personal on": "personal", "personal off": "personal", "personal review": "review" };
+const IN_CLAUDE: Record<string, string> = { init: "start", trust: "start", review: "review", off: "off", retire: "retire", personal: "personal", "personal on": "personal", "personal off": "personal", "personal review": "review", automatic: "automatic", "automatic on": "automatic", "automatic off": "automatic" };
 
 /** The command in Claude Code for these arguments, without the project's path. */
 function inClaude(args: string): string | undefined {

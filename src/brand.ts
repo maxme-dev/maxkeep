@@ -17,6 +17,9 @@ export const BIN = "maxme";
 /** Directory that holds a project's knowledge base. */
 export const STORAGE_DIR = `.${BIN}`;
 
+/** Folders where other memory tools for Claude Code keep their notes in a project. Only read, to spot repeats. */
+export const OTHER_MEMORY = [".axme-code"];
+
 /** Name the MCP server is registered under. Tool names carry no prefix. */
 export const MCP_SERVER = BIN;
 

@@ -56,6 +56,8 @@ export interface Entry {
   last_verified: string;
   /** The day a person accepted it in the review. Missing if they wrote the file themselves. */
   approved?: string;
+  /** The day it was added without asking. Its id starts with A, and it stays on this machine. */
+  automatic?: string;
   true_since?: string;
   /** Set when it is replaced or retired. */
   true_until?: string;
@@ -75,6 +77,11 @@ export const SUMMARY_TARGET = 400;
 
 /** The first paragraph, which is what agents are shown. */
 export const summary = (e: Pick<Entry, "text">): string => e.text.split(/\n\s*\n/, 1)[0].trim();
+
+/** Added without asking, and nobody has approved it since: an approved one gets a new id. */
+export const isAutomatic = (e: { id: string }): boolean => e.id.startsWith(`${AUTOMATIC_PREFIX}-`);
+export const AUTOMATIC_PREFIX = "A";
+export const prefixOf = (e: Pick<Entry, "kind" | "automatic">): string => (e.automatic ? AUTOMATIC_PREFIX : KINDS[e.kind].prefix);
 
 export const takesLevel = (kind: EntryKind): boolean => kind === "rule" || kind === "decision";
 export const hasTrigger = (e: Pick<Entry, "paths" | "commands" | "errors">): boolean =>
@@ -100,7 +107,10 @@ export const isProjectPath = (p: string): boolean => !/^([/\\~]|[a-z]:)|(^|[/\\]
 /** What is wrong with an entry, in words that say how to fix it. Empty when nothing is. */
 export function entryProblems(e: Entry): string[] {
   const out: string[] = [];
-  if (!new RegExp(`^${KINDS[e.kind].prefix}-\\d{3,}$`).test(e.id)) out.push(`id "${e.id}" should look like ${KINDS[e.kind].prefix}-001 for a ${e.kind}`);
+  const prefix = prefixOf(e);
+  if (!new RegExp(`^${prefix}-\\d{3,}$`).test(e.id)) out.push(`id "${e.id}" should look like ${prefix}-001 for ${e.automatic ? "one that was added automatically" : `a ${e.kind}`}`);
+  if (e.automatic && scopeOf(e) === "personal") out.push(`a ${e.kind} can't be added automatically`);
+  if (e.automatic && e.approved) out.push("it is either automatic or approved, not both");
   if (!e.title) out.push("title is missing");
   if (!e.text && !e.points_to) out.push("the text is missing");
   if (e.enforce && !takesLevel(e.kind)) out.push(`a ${e.kind} has no enforce level; remove it`);
@@ -111,7 +121,7 @@ export function entryProblems(e: Entry): string[] {
   }
   if (!e.evidence.quote) out.push("evidence needs a quote");
   if (e.evidence.type === "tool-output" && e.kind !== "gotcha") out.push("only a gotcha can rest on tool output; the others need the user's words");
-  for (const field of ["created", "last_verified", "approved", "true_since", "true_until", "expires"] as const) {
+  for (const field of ["created", "last_verified", "approved", "automatic", "true_since", "true_until", "expires"] as const) {
     if (e[field] && !isDate(e[field])) out.push(`${field} should be a date such as 2026-12-24`);
   }
   for (const p of e.paths) {
@@ -123,7 +133,7 @@ export function entryProblems(e: Entry): string[] {
 // --- File format ---
 
 const HEADER = ["id", "kind", "title", "status", "load", "enforce", "paths", "commands", "errors", "points_to", "evidence", "source",
-  "created", "last_verified", "approved", "true_since", "true_until", "expires", "supersedes", "superseded_by", "retired_reason"] as const;
+  "created", "last_verified", "approved", "automatic", "true_since", "true_until", "expires", "supersedes", "superseded_by", "retired_reason"] as const;
 
 /** Fields without a value are left out. */
 export function formatEntry(e: Entry): string {
@@ -204,6 +214,7 @@ export function parseEntry(file: string): Entry {
     created: need("created", text("created")),
     last_verified: text("last_verified") ?? need("created", text("created")),
     approved: text("approved"),
+    automatic: text("automatic"),
     true_since: text("true_since"),
     true_until: text("true_until"),
     expires: text("expires"),

@@ -17,6 +17,7 @@ import { z } from "zod";
 import { handoffTool, proposeTool, recallTool } from "./tools/agent-tools.js";
 import { repairArguments } from "./tools/save-input.js";
 import { readConfig } from "./storage/config.js";
+import { automaticIsOn } from "./storage/automatic-switch.js";
 import { isOn, projectAt } from "./storage/turned-on.js";
 import { detectWorkspace } from "./utils/workspace-detector.js";
 import {
@@ -194,11 +195,12 @@ function buildInstructions(): string {
     return parts.join(" ");
   }
   parts.push("Use `recall` before you make a choice that may have been settled already, or when the user refers to an earlier decision.");
-  parts.push("Use `propose` when the user states a lasting rule, decision or preference, or when a problem in the project's setup took real work to solve. A proposal isn't in force until the user accepts it, so never say that something was saved.");
+  parts.push("Use `propose` when the user states a lasting rule, decision or preference, or when a problem in the project's setup took real work to solve. A proposal isn't in force until the user accepts it, so never say that something was saved." + (automaticIsOn(defaultProjectPath)
+    ? " Here the user lets some be added without a review: the tool's answer says when one was, and only then you say so. Quote the user word for word, and propose only what they meant to last." : ""));
   parts.push("Use `handoff` when the user ends the session or a long piece of work stops half way.");
   if (existsSync(join(defaultProjectPath, STORAGE_DIR, "plans", "handoff.md"))) parts.push('The last session left a handoff: read it with `recall` and id "handoff" if the user continues that work.');
   parts.push(`Only the user can change the safety rules, ${PRODUCT}'s own files and its hooks. When a command is blocked, tell the user which command and why, and don't look for a way around it. Publishing and releasing are for the user: prepare everything, then give them the commands.`);
-  if (isPluginCopy()) parts.push(`If the user has no \`${BIN}\` command in their terminal, they can type /${BIN}:review, /${BIN}:start, /${BIN}:off, /${BIN}:personal or /${BIN}:retire in Claude Code, which asks them in a form.`);
+  if (isPluginCopy()) parts.push(`If the user has no \`${BIN}\` command in their terminal, they can type /${BIN}:review, /${BIN}:start, /${BIN}:off, /${BIN}:personal, /${BIN}:automatic or /${BIN}:retire in Claude Code, which asks them in a form.`);
   if (commitTagRequired()) {
     parts.push(`Every git commit and git push command must end with \`${GATE_MARKER} pr=<NUMBER|none> repo=<OWNER/REPO>\`, or it is blocked. Example: \`git commit -m "fix bug" ${GATE_MARKER} pr=42 repo=owner/name\`. Use pr=none if there is no PR yet.`);
   }
@@ -234,7 +236,7 @@ const label = (title: string, does: "reads" | "adds" | "replaces") =>
 
 server.registerTool("propose", {
   description:
-    "Suggest a new entry for the project's approved rules and knowledge, or a change to one. It goes to the user's inbox and has no effect until they accept it. " +
+    "Suggest a new entry for the project's approved rules and knowledge, or a change to one. It goes to the user's inbox and has no effect until they accept it, unless the answer says that it was added. " +
     "Use it for what would help an agent a month from now: a rule or decision the user stated, or an exact command, setting or failure that took work to find. " +
     "Don't use it for what the code or git history shows, for results or progress (use `handoff`), or for anything secret. " +
     'Example: {"kind": "rule", "title": "Use pnpm, not npm", "text": "Install and run scripts with pnpm in this repo.", "why": "npm ignores the workspace file.", "quote": "always use pnpm here"}. ' +
