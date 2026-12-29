@@ -13,8 +13,9 @@
 
 ### Added
 
-- **Approving no longer needs a terminal** in the Claude app. `/maxme:review` shows up
-  to ten proposals in one form, with the choices written out, and
+- **Approving no longer needs a terminal** in the Claude app. `/maxme:review` opens
+  one short form with a list for each kind of proposal, so that you can accept new rules
+  together or go through them one by one. No choice is filled in for you.
   `/maxme:start` and `/maxme:off` ask in a form too. New are `/maxme:retire` and
   `/maxme:personal`. The answers go straight to the plugin and never through Claude.
   The terminal commands still work, and the terminal version of Claude Code, which cuts

@@ -27,7 +27,7 @@ stored where, and how to remove everything. This page says MAXME for short.
 |---|---|
 | `/maxme:start` | Turns MAXME on in this project |
 | `/maxme:dream` | Reads one finished session and proposes rules. `/maxme:dream 5` reads up to five |
-| `/maxme:review` | Goes through the proposals, several in one form |
+| `/maxme:review` | Goes through the proposals in one short form, or one by one |
 | `/maxme:tidy` | Looks for outdated, double or unclear entries and proposes changes. It changes nothing itself |
 | `/maxme:retire R-001` | Takes out one rule. Without an ID, you choose from a list |
 | `/maxme:automatic` | Lets MAXME add rules from what you say without asking, or stops that |
@@ -36,10 +36,12 @@ stored where, and how to remove everything. This page says MAXME for short.
 
 All but `dream` and `tidy` ask you in a form. It comes from the plugin, and your
 answer goes straight back to it, not through Claude. Nothing changes until you
-submit. In the review, an answer is filled in only where your own words back a new
-rule. Safety rules, your own rules and anything that looks like a rule you have
-stay on "Decide later" until you choose. Replacing a rule moves the old one to the
-archive.
+submit, and no choice is filled in for you, so you pick one in each list.
+
+The review starts with one short form that has a list for each kind of proposal. New
+rules can be accepted together. Safety rules, your own rules, long ones and anything
+that looks like a rule you have can't: "Choose one by one" shows everything about each.
+Replacing a rule moves the old one to the archive.
 
 The forms need Claude Code 2.1.295 or later. Its terminal version cuts off long
 forms, so there `/maxme:review` gives you a line to paste in a terminal instead.

@@ -12,6 +12,7 @@ import { join } from "node:path";
 import { existsSync } from "node:fs";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
+import { ElicitResultSchema } from "@modelcontextprotocol/sdk/types.js";
 import { z } from "zod";
 
 import { handoffTool, proposeTool, recallTool } from "./tools/agent-tools.js";
@@ -34,7 +35,7 @@ import { logEvent } from "./storage/worklog.js";
 import { KINDS } from "./audit/check-proposals.js";
 import { SessionReader } from "./audit/reader.js";
 import { isPluginCopy } from "./setup/one-install.js";
-import { CutOffError, inTerminalVersion, showsWhole, type AskForm } from "./forms/form.js";
+import { CutOffError, inTerminalVersion, required, showsWhole, type AskForm } from "./forms/form.js";
 import { ACTIONS, runForPerson } from "./forms/person.js";
 import { finishOutput } from "./utils/finish-output.js";
 import { howToIn, terminalLine } from "./utils/how-to-run.js";
@@ -323,7 +324,9 @@ if (isPluginCopy()) {
   const ask: AskForm = async (message, properties) => {
     if (!showsWhole(message, inTerminalVersion())) throw new CutOffError();
     // The person may take their time. The default would be a minute.
-    const r = await server.server.elicitInput({ mode: "form", message, requestedSchema: { type: "object", properties } }, { timeout: 3_600_000 });
+    if (!server.server.getClientCapabilities()?.elicitation) throw new Error("This app can't show a form.");
+    // Not elicitInput: it throws where a required answer is missing, and the person should hear which one.
+    const r = await server.server.request({ method: "elicitation/create", params: { mode: "form", message, requestedSchema: { type: "object", properties, required: required(properties) } } }, ElicitResultSchema, { timeout: 3_600_000 });
     return r.action === "accept" ? Object.fromEntries(Object.entries(r.content ?? {}).map(([k, v]) => [k, String(v)])) : null;
   };
   let open = false;
