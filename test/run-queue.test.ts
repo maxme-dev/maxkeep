@@ -115,10 +115,11 @@ describe("working through the queue", () => {
   it("skips what it cannot read, with the reason", async () => {
     queued("c1"); rmSync(join(dir, "c1.jsonl"));
     queued("c2", "x", "codex");
+    queued("c3", "x", "cursor");
     const lines: string[] = [];
     const report = await runQueue(dir, { audit: fails("must not run"), log: (l) => lines.push(l) });
-    assert.deepEqual([report.skipped, report.left], [2, 0]);
-    assert.match(lines.join("\n"), /file is gone[\s\S]*only Claude Code/);
+    assert.deepEqual([report.skipped, report.left], [3, 0]);
+    assert.match(lines.join("\n"), /file is gone[\s\S]*this version of Codex[\s\S]*only sessions of Claude Code and Codex/);
   });
 
   it("does not run twice at once, and takes over from a process that is gone", async () => {

@@ -13,7 +13,8 @@ Only in projects where you turned MAXME on:
 - **Tool calls.** Before Claude runs a command or opens a file, a hook checks it
   against the safety rules. This happens on your computer.
 - **Earlier sessions of the project**, which Claude Code keeps on your computer.
-  `/maxme:dream` reads finished ones when you type it. The `recall` tool searches
+  `/maxme:dream` reads finished ones when you type it, also those from Codex if you
+  used it there with MAXME. The `recall` tool searches
   them when Claude looks something up, also without you asking. It can search your
   other projects too: Claude is told to do that only when you ask, but nothing
   blocks it. The setting `history.skip` leaves folders out completely.
@@ -47,7 +48,7 @@ repository when you commit them, unless you set `git` to `off`.
 
 - **To Anthropic, through your own Claude Code and under your agreement with
   them:** the rules Claude loads, what `recall` finds, the finished session that
-  `/maxme:dream` reads, and the rules and files that `/maxme:tidy` reads.
+  `/maxme:dream` reads, also one from Codex, and the rules and files that `/maxme:tidy` reads.
 - **To OpenAI or Cursor (Grok Build), if you use the plugin in their app:** your
   approved rules, your own rules if they are on, and what `recall` finds.
 - **To GitHub, only if you turn on the setting `commit_tag`:** the number of a pull

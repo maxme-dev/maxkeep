@@ -3,7 +3,7 @@
  * and adds what it proposes to the inbox. Memory itself is never changed here.
  */
 
-import { closeSync, existsSync, mkdirSync, openSync, rmSync, statSync, writeSync } from "node:fs";
+import { closeSync, existsSync, mkdirSync, openSync, readFileSync, rmSync, statSync, writeSync } from "node:fs";
 import { randomUUID } from "node:crypto";
 import { dirname, join } from "node:path";
 import { STORAGE_DIR } from "../brand.js";
@@ -13,11 +13,23 @@ import { auditSession, type SessionAudit } from "./audit-session.js";
 import type { CheckedProposal } from "./check-proposals.js";
 import { addToInbox, readLines, type InboxProposal } from "./inbox.js";
 import { queueOrphanSessions, readQueue } from "./queue.js";
+import { isCodexSession } from "./transcript-copy.js";
+import type { ClaudeSessionRef } from "../types.js";
 
 export const MAX_ATTEMPTS = 2;
 export const DEFAULT_BUDGET_USD = 5;
 /** A lock this old is a leftover, even if its process id is in use again. */
 const LOCK_STALE_MS = 6 * 60 * 60_000;
+
+/** The session files that can be read, and why there are none. */
+export function readableFiles(refs: ClaudeSessionRef[]): { readable: ClaudeSessionRef[]; reason: string } {
+  const known = refs.filter((r) => ["claude-code", "codex"].includes(r.ide ?? "claude-code"));
+  const there = known.filter((r) => existsSync(r.transcriptPath));
+  const readable = there.filter((r) => r.ide !== "codex" || isCodexSession(readFileSync(r.transcriptPath, "utf-8")));
+  const reason = !refs.length ? "no session file is known" : !known.length ? "only sessions of Claude Code and Codex can be read"
+    : !there.length ? "the session file is gone" : "this version of Codex wrote it in a form that can't be read";
+  return { readable, reason };
+}
 
 /** One line per step, so a run that is killed still leaves its attempt behind. */
 interface Step {
@@ -84,10 +96,8 @@ async function run(projectPath: string, opts: RunOptions): Promise<QueueReport> 
     if (report.costUsd >= budget) { report.stopped = `the budget of $${budget}`; break; }
 
     const refs = loadSession(projectPath, id)?.claudeSessions ?? [];
-    const readable = refs.filter((r) => (r.ide ?? "claude-code") === "claude-code" && existsSync(r.transcriptPath));
+    const { readable, reason } = readableFiles(refs);
     if (readable.length === 0) {
-      const reason = refs.length === 0 ? "no session file is known"
-        : refs.some((r) => (r.ide ?? "claude-code") === "claude-code") ? "the session file is gone" : "only Claude Code sessions can be read";
       step(id, { status: "skipped", reason });
       report.skipped++;
       log(`${id.slice(0, 8)}  skipped: ${reason}`);

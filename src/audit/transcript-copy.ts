@@ -30,11 +30,12 @@ type Json = Record<string, any>;
 export function readSession(jsonl: string): CopyBlock[] {
   const blocks: CopyBlock[] = [];
   const questionIds = new Set<string>();
+  const codex = { typed: false };
   jsonl.split("\n").forEach((raw, i) => {
     if (!raw.trim()) return;
     let event: Json;
     try { event = JSON.parse(raw); } catch { return; } // a session cut off mid-write
-    for (const [speaker, text] of eventText(event, questionIds)) {
+    for (const [speaker, text] of event.payload ? codexText(event, codex) : eventText(event, questionIds)) {
       const clean = trim(speaker, cleanText(text));
       if (clean) blocks.push({ line: i + 1, speaker, text: clean });
     }
@@ -70,6 +71,35 @@ function* eventText(event: Json, questionIds: Set<string>): Generator<[Speaker, 
       else if (questionIds.has(b.tool_use_id)) yield ["user", text];
       else yield ["result", text];
     }
+  }
+}
+
+/** A file that Codex wrote in a form this can read. Older versions have no `item_completed`. */
+export const isCodexSession = (jsonl: string): boolean => /^\{[^\n]*"type":"session_meta"/.test(jsonl) && jsonl.includes('"type":"item_completed"');
+
+/**
+ * The same from a session file of Codex, seen in 0.180. The rest of the file repeats this for the
+ * model, together with texts that Codex itself puts in the user's place.
+ */
+function* codexText({ type, payload }: Json, session: { typed: boolean }): Generator<[Speaker, string]> {
+  // What a script or another agent asked isn't the word of a person.
+  if (type === "session_meta") session.typed = payload.thread_source === "user" && payload.source !== "exec" && typeof payload.source === "string";
+  if (type !== "event_msg" || payload.type !== "item_completed") return;
+  const item: Json = payload.item ?? {};
+  if (item.type === "UserMessage") {
+    const text = joinText(item.content);
+    yield [session.typed && !isAutomated(text) ? "user" : "notice", text];
+  } else if (item.type === "AgentMessage") yield ["assistant", joinText(item.content)];
+  else if (item.type === "CommandExecution") {
+    yield ["command", `Bash command: ${Array.isArray(item.command) ? item.command.at(-1) : item.command ?? ""}`];
+    yield [item.exit_code ? "error" : "result", String(item.aggregated_output ?? "")];
+  } else if (item.type === "FileChange") {
+    yield ["command", `apply_patch ${toolInput(Object.fromEntries(Object.entries<Json>(item.changes ?? {}).map(([file, c]) => [file, c?.unified_diff ?? c?.content ?? c?.type ?? ""])))}`];
+    if (item.stderr) yield ["error", String(item.stderr)];
+  } else if (item.type === "McpToolCall") {
+    yield ["command", `mcp__${item.server}__${item.tool} ${toolInput(item.arguments)}`];
+    const failed = item.status === "failed" || item.result?.isError;
+    yield [failed ? "error" : "result", joinText(item.result?.content) || (item.error?.message ?? "")];
   }
 }
 
