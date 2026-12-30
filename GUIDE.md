@@ -5,6 +5,7 @@ stored where, and how to remove everything.
 
 - [Commands](#commands)
 - [Finding rules in finished sessions](#finding-rules-in-finished-sessions)
+- [Adding rules without asking](#adding-rules-without-asking)
 - [Your own rules, for every project](#your-own-rules-for-every-project)
 - [A note for the next session](#a-note-for-the-next-session)
 - [The daily reminder](#the-daily-reminder)
@@ -13,6 +14,7 @@ stored where, and how to remove everything.
 - [Projects you cloned](#projects-you-cloned)
 - [What it writes, and where](#what-it-writes-and-where)
 - [What leaves your computer](#what-leaves-your-computer)
+- [Moving from MAXME Keep](#moving-from-maxme-keep)
 - [Turning it off or removing it](#turning-it-off-or-removing-it)
 - [Codex and Cursor](#codex-and-cursor)
 - [If something goes wrong](#if-something-goes-wrong)
@@ -28,14 +30,14 @@ stored where, and how to remove everything.
 | Type | What it does |
 |---|---|
 | `/maxkeep:start` | Turns MaxKeep on in this project |
-| `/maxkeep:handoff` | Writes a note about where you stopped, for the next session |
+| `/maxkeep:handoff` | Writes a note about where you stopped, for the next session. Comes with the next version |
 | `/maxkeep:dream` | Reads one finished session and proposes rules. `/maxkeep:dream 5` reads up to five |
 | `/maxkeep:review` | Goes through the proposals in one short form, or one by one |
 | `/maxkeep:tidy` | Looks for outdated, double or unclear entries and proposes changes. It changes nothing itself |
 | `/maxkeep:retire R-001` | Takes out one rule. Without an ID, you choose from a list |
 | `/maxkeep:automatic` | Lets MaxKeep add rules from what you say without asking, or stops that |
 | `/maxkeep:personal` | Turns your own rules, for every project, on or off |
-| `/maxkeep:reminders` | Turns the daily line about what waits for you on or off |
+| `/maxkeep:reminders` | Turns the daily line about what waits for you on or off. Comes with the next version |
 | `/maxkeep:off` | Turns MaxKeep off in this project |
 
 All but `dream`, `handoff` and `tidy` ask you in a form. It comes from the plugin, and your
@@ -158,6 +160,9 @@ Claude looks it up. Those for every session get 2,000 characters together.
 
 ## A note for the next session
 
+> The command, the day of the note and "continue" without a note come with the next version.
+> In 0.7.0-beta.2, ask Claude for a handoff.
+
 Type `/maxkeep:handoff` before you stop, or ask Claude for a handoff. Claude notes what
 is done, what is still open, what comes next and what is in the way. You can add what the
 note must mention: `/maxkeep:handoff the Windows test still fails`. In Codex and Cursor,
@@ -181,6 +186,8 @@ commands don't count.
 - A note holds no rules. It is refused if it contains something that looks like a key.
 
 ## The daily reminder
+
+> This comes with the next version, after 0.7.0-beta.2.
 
 At the start of a session in Claude Code, MaxKeep can say in one line what waits for you:
 suggestions to review, five or more finished sessions to read, and once a month, from 20
