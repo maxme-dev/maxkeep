@@ -2,9 +2,9 @@
 name: tidy
 description: Check the approved rules for outdated, double or unclear ones, and propose changes for your review
 context: fork
-agent: maxme:rule-checker
+agent: maxkeep:rule-checker
 background: false
-allowed-tools: Read, Grep, Glob, mcp__plugin_maxme_maxme__recall, mcp__plugin_maxme_maxme__propose
+allowed-tools: Read, Grep, Glob, mcp__plugin_maxkeep_maxkeep__recall, mcp__plugin_maxkeep_maxkeep__propose
 disable-model-invocation: true
 ---
 

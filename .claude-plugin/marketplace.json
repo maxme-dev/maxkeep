@@ -7,24 +7,28 @@
   },
   "plugins": [
     {
-      "name": "maxme",
-      "displayName": "MAXME Keep",
+      "name": "maxkeep",
+      "displayName": "MaxKeep",
       "source": "./plugin",
       "description": "Finds rules worth keeping in your finished sessions, asks you, and gives Claude only what you approved. Blocks dangerous commands before they run.",
-      "homepage": "https://github.com/maxme-dev/maxme-keep",
-      "license": "MIT"
+      "homepage": "https://github.com/maxme-dev/maxkeep",
+      "license": "SEE LICENSE IN LICENSE"
     },
     {
-      "name": "maxme-watch",
-      "displayName": "MAXME Watch",
+      "name": "maxwatch",
+      "displayName": "MaxWatch",
       "source": {
         "source": "git-subdir",
-        "url": "https://github.com/maxme-dev/maxme-watch.git",
+        "url": "https://github.com/maxme-dev/maxwatch.git",
         "path": "plugin"
       },
       "description": "Reports updates, retiring AI models and known vulnerabilities in your Claude setup and projects, and holds plugin updates until you approve them.",
-      "homepage": "https://github.com/maxme-dev/maxme-watch",
+      "homepage": "https://github.com/maxme-dev/maxwatch",
       "license": "SEE LICENSE IN LICENSE"
     }
-  ]
+  ],
+  "renames": {
+    "maxme": "maxkeep",
+    "maxme-watch": "maxwatch"
+  }
 }

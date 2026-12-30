@@ -18,6 +18,9 @@ import { fileURLToPath } from "node:url";
 
 const repo = join(dirname(fileURLToPath(import.meta.url)), "..");
 const BIN = Object.keys(JSON.parse(readFileSync(join(repo, "package.json"), "utf-8")).bin)[0];
+// The marketplace carries the platform's name, and so do the folders. The plugin has its own.
+const { name: MARKET, plugins: offered } = JSON.parse(readFileSync(join(repo, ".claude-plugin", "marketplace.json"), "utf-8"));
+const PRODUCT = offered.find((p) => p.name === BIN).displayName;
 const at = process.argv.indexOf("--claude");
 const claude = at > 0 ? process.argv[at + 1] : "claude";
 const windows = process.platform === "win32";
@@ -25,7 +28,7 @@ const windows = process.platform === "win32";
 const root = realpathSync.native(mkdtempSync(join(tmpdir(), "clean-machine-")));
 const [home, project, market] = ["home", "my project", "market"].map((d) => join(root, d));
 const config = join(home, ".claude");
-const store = `.${BIN}`;
+const store = `.${MARKET}`;
 
 // Nothing of the person's own setup may leak in, or be touched.
 const env = Object.fromEntries(Object.entries(process.env).filter(([k]) => !/^(CLAUDE|ANTHROPIC|npm_|MAXME)/i.test(k)));
@@ -149,7 +152,7 @@ try {
   console.log(`\n${process.platform} ${process.arch}, Node ${process.version}, Claude Code ${version.out.trim()}\n`);
 
   // Install
-  for (const a of [["marketplace", "add", market], ["install", `${BIN}@${BIN}`]]) {
+  for (const a of [["marketplace", "add", market], ["install", `${BIN}@${MARKET}`]]) {
     const r = await runClaude("plugin", ...a);
     check(r.status === 0, `claude plugin ${a.slice(0, -1).join(" ")}`, r.out);
   }
@@ -160,7 +163,7 @@ try {
   const on = await typed(await lineFrom("start"), "y\n");
   check(on.status === 0 && existsSync(join(project, store)), "The line turns it on", on.out);
 
-  const blocked = `[${BIN.toUpperCase()} Safety]`;
+  const blocked = `[${PRODUCT} Safety]`;
   // Block a command, and let another one through
   const gate = await session("clean up", [["Bash", { command: "git branch -D main", description: "x" }], ["Bash", { command: "echo fine > ran.txt", description: "x" }]]);
   check(gate.sent.includes(blocked) && gate.left === 0, "The gate blocks a command", gate.sent);
@@ -192,7 +195,7 @@ try {
   check(left.length === 0, `The project is as it was, apart from ${store}/`, left.join("\n"));
 
   // Uninstall
-  for (const a of [["uninstall", `${BIN}@${BIN}`], ["marketplace", "remove", BIN]]) {
+  for (const a of [["uninstall", `${BIN}@${MARKET}`], ["marketplace", "remove", MARKET]]) {
     const r = await runClaude("plugin", ...a);
     check(r.status === 0, `claude plugin ${a.slice(0, -1).join(" ")}`, r.out);
   }
@@ -203,7 +206,7 @@ try {
   const same = Object.keys(own).every((k) => JSON.stringify(settings[k]) === JSON.stringify(own[k]));
   check(same && !JSON.stringify(settings).includes(BIN), "The user's settings are as they were", JSON.stringify(settings));
 
-  const rest = Object.keys(files(home)).filter((f) => !f.endsWith("/") && !f.startsWith(".claude/projects/") && (f.includes(BIN) || readFileSync(join(home, f)).includes(BIN)));
+  const rest = Object.keys(files(home)).filter((f) => !f.endsWith("/") && !f.startsWith(".claude/projects/") && [BIN, MARKET].some((n) => f.includes(n) || readFileSync(join(home, f)).includes(n)));
   // Claude Code marks its copy of a removed plugin as unused but leaves it, and keeps its own logs.
   const its = [".claude/plugins/cache/", ".claude/.claude.json", "Library/Caches/claude-cli-nodejs/", ".cache/claude-cli-nodejs/", "AppData/Local/claude-cli-nodejs/"];
   const other = rest.filter((f) => !f.startsWith(`${store}/`) && !its.some((p) => f.startsWith(p)));

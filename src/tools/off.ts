@@ -7,7 +7,7 @@
 
 import { existsSync, readdirSync, readFileSync, rmdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { BIN, MCP_SERVER, PRODUCT, STORAGE_DIR } from "../brand.js";
+import { FILES, NAMES, PRODUCT, STORAGE_DIR } from "../brand.js";
 import { rulesDir, syncRuleFiles } from "../entries/rule-files.js";
 import { atomicWrite } from "../storage/engine.js";
 import { applyGitSetting, dropRulesIgnore } from "../storage/git-share.js";
@@ -36,7 +36,7 @@ export function turnOff(projectPath: string, print: (text: string) => void): boo
   print(`${PRODUCT} is ${again ? "already " : ""}turned off in ${projectPath}.`);
 
   step(`${STORAGE_DIR}/.gitignore`, () => { applyGitSetting(projectPath); return null; });
-  step(`.claude/rules/${BIN}/`, () => {
+  step(`.claude/rules/${FILES}/`, () => {
     const { removed } = syncRuleFiles(projectPath);
     dropRulesIgnore(projectPath);
     removeEmpty(rulesDir(projectPath));
@@ -76,8 +76,10 @@ function withoutHooks(settings: Json): void {
 }
 
 function withoutServer(config: Json): void {
-  if (!isMap(config.mcpServers) || config.mcpServers[MCP_SERVER]?.command !== BIN) return;
-  delete config.mcpServers[MCP_SERVER];
+  if (!isMap(config.mcpServers)) return;
+  const ours = NAMES.filter((n) => config.mcpServers[n]?.command === n);
+  if (!ours.length) return;
+  for (const n of ours) delete config.mcpServers[n];
   if (Object.keys(config.mcpServers).length === 0) delete config.mcpServers;
 }
 
@@ -106,6 +108,6 @@ function removeEmpty(dir: string): void {
 function mentionsUs(dir: string): boolean {
   try {
     return readdirSync(dir, { recursive: true, withFileTypes: true }).some((f) =>
-      f.isFile() && /^(mcp\.json|hooks\.json|config\.toml)$/.test(f.name) && readFileSync(join(f.parentPath, f.name), "utf-8").includes(`${BIN}`));
+      f.isFile() && /^(mcp\.json|hooks\.json|config\.toml)$/.test(f.name) && NAMES.some((n) => readFileSync(join(f.parentPath, f.name), "utf-8").includes(n)));
   } catch { return false; }
 }

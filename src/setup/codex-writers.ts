@@ -37,7 +37,7 @@
  */
 
 import { withoutOwnHooks } from "../utils/own-hooks.js";
-import { MCP_SERVER, PRODUCT, STORAGE_DIR } from "../brand.js";
+import { ANY_BIN, MCP_SERVER, PRODUCT, STORAGE_DIR } from "../brand.js";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 
@@ -161,7 +161,7 @@ function mcpServerTable(serve: ServeCommand): string {
   ].join("\n");
 }
 
-const MCP_TABLE_HEADER = new RegExp(String.raw`^\[mcp_servers\.${MCP_SERVER}\]\s*$`);
+const MCP_TABLE_HEADER = new RegExp(String.raw`^\[mcp_servers\.${ANY_BIN}\]\s*$`);
 const ANY_TABLE_HEADER = /^\s*\[/;
 
 /**

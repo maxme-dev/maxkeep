@@ -1,31 +1,19 @@
 import {
   left_out
-} from "./chunks/chunk-43PR54JY.mjs";
+} from "./chunks/chunk-TPU5MFFY.mjs";
 import {
   detectWorkspace
 } from "./chunks/chunk-CCQ3YCOE.mjs";
 import {
   waitingProposals
-} from "./chunks/chunk-6I7WVSP7.mjs";
-import {
-  getLastSession,
-  listSessions
-} from "./chunks/chunk-RBSA5MZF.mjs";
-import "./chunks/chunk-UZKQGYBY.mjs";
-import {
-  readWorklog
-} from "./chunks/chunk-HDCNQS2N.mjs";
-import {
-  USE_PLUGIN,
-  noModelRuns
-} from "./chunks/chunk-SZTH6YD2.mjs";
+} from "./chunks/chunk-RYVGP2UE.mjs";
 import {
   safetyExists
-} from "./chunks/chunk-IG2HWB3L.mjs";
+} from "./chunks/chunk-2WHR6MCM.mjs";
 import {
   approvedEntries,
   personalEntries
-} from "./chunks/chunk-3XOZBADA.mjs";
+} from "./chunks/chunk-P5A45SAK.mjs";
 import {
   ALWAYS_LIMIT,
   alwaysLoaded,
@@ -33,17 +21,31 @@ import {
   readStore,
   sizeOf,
   storeRoot
-} from "./chunks/chunk-ZJJAU63M.mjs";
+} from "./chunks/chunk-WNF3V5W2.mjs";
 import {
   isOn,
   projectAt,
   whyNotOn
-} from "./chunks/chunk-MTXSS2MU.mjs";
-import "./chunks/chunk-UJZ5ELMS.mjs";
-import "./chunks/chunk-B5HZIK3A.mjs";
+} from "./chunks/chunk-2WDNZVLR.mjs";
+import "./chunks/chunk-DACRIX4P.mjs";
+import "./chunks/chunk-LEFYAKYC.mjs";
+import {
+  getLastSession,
+  listSessions
+} from "./chunks/chunk-DFOMS6PO.mjs";
+import "./chunks/chunk-LYLELYCV.mjs";
+import "./chunks/chunk-NIKN5KPI.mjs";
+import {
+  readWorklog
+} from "./chunks/chunk-7JWD5WFV.mjs";
+import {
+  USE_PLUGIN,
+  noModelRuns
+} from "./chunks/chunk-TOTZBVY5.mjs";
+import "./chunks/chunk-JIV6GFMR.mjs";
 import {
   APP_VERSION
-} from "./chunks/chunk-LEXWVZLY.mjs";
+} from "./chunks/chunk-JZ26DZMD.mjs";
 import "./chunks/chunk-LNTKUHOU.mjs";
 import {
   howTo,
@@ -52,15 +54,18 @@ import {
   needsPerson,
   stableNodePath,
   terminalLine
-} from "./chunks/chunk-LMGET7CT.mjs";
-import "./chunks/chunk-WRAB3NTU.mjs";
+} from "./chunks/chunk-QQWBCUXM.mjs";
+import "./chunks/chunk-GWIXZRR5.mjs";
+import "./chunks/chunk-LR3JQIFO.mjs";
+import "./chunks/chunk-W2VXCJCX.mjs";
 import {
   BIN,
+  FILES,
   MCP_SERVER,
+  OLD_BIN,
   PRODUCT,
   STORAGE_DIR
-} from "./chunks/chunk-SPPRDQP3.mjs";
-import "./chunks/chunk-LR3JQIFO.mjs";
+} from "./chunks/chunk-YAFGQ22W.mjs";
 import "./chunks/chunk-KU5ELU4C.mjs";
 
 // src/cli.ts
@@ -153,6 +158,7 @@ function writeMcpJson(projectPath) {
       return;
     }
   }
+  if (config.mcpServers?.[OLD_BIN]?.command === OLD_BIN) delete config.mcpServers[OLD_BIN];
   config.mcpServers = { ...config.mcpServers, [MCP_SERVER]: { command: BIN, args: ["serve"] } };
   writeFileSync(path, JSON.stringify(config, null, 2) + "\n");
   console.log("  .mcp.json: server added");
@@ -198,6 +204,8 @@ ${noModelRuns() ? "" : `  ${BIN} propose <session.jsonl> --out <file> [--model <
   ${BIN} personal [on|off|review]             Your own preferences and lessons, for every project:
                                                 show them, load them or stop loading them, or go
                                                 through the proposals that belong to no project
+  ${BIN} automatic [on|off] [path]           Add rules from what you say without asking, and
+                                                show them at the start of the next session
   ${BIN} trust [path]                        Let a project's own ${STORAGE_DIR}/ count, for one that you
                                                 cloned. Shows what is in it and asks first
   ${BIN} off [path]                          Turn ${PRODUCT} off for a project: removes the hooks
@@ -216,6 +224,40 @@ ${noModelRuns() ? "" : `  ${BIN} audit-kb [path] [--all-repos]       Look for ou
 
 After init, run 'claude' as usual.`);
 }
+async function runHook(hookName, ide, workspacePath, sent) {
+  if (hookName === "user-prompt") {
+    const { runUserPromptHook } = await import("./chunks/user-prompt-CNOKSPGY.mjs");
+    runUserPromptHook(sent);
+    return;
+  }
+  if (!workspacePath && ide !== "claude-code") {
+    const { foldersOf } = await import("./chunks/hook-input-ZGMC2EDG.mjs");
+    workspacePath = foldersOf(sent).map(projectAt).find((p) => p !== null) ?? void 0;
+    if (!workspacePath) return;
+  }
+  if (!workspacePath) {
+    workspacePath = projectAt(process.env.CLAUDE_PROJECT_DIR || process.cwd()) ?? void 0;
+    if (!workspacePath) return;
+    const { EVENT_OF, settingsHookRuns } = await import("./chunks/one-install-3LZULDA2.mjs");
+    if (EVENT_OF[hookName] && settingsHookRuns(EVENT_OF[hookName], hookName, process.env.CLAUDE_PROJECT_DIR || workspacePath)) return;
+  }
+  if (hookName === "pre-tool-use") {
+    const { runPreToolUseHook } = await import("./chunks/pre-tool-use-TIVSDF3J.mjs");
+    await runPreToolUseHook(workspacePath, ide);
+  } else if (hookName === "post-tool-use") {
+    const { runPostToolUseHook } = await import("./chunks/post-tool-use-IYYLA6JB.mjs");
+    await runPostToolUseHook(workspacePath, ide);
+  } else if (hookName === "session-end") {
+    const { runSessionEndHook } = await import("./chunks/session-end-I6OCC73W.mjs");
+    await runSessionEndHook(workspacePath, ide);
+  } else if (hookName === "instructions-loaded") {
+    const { runInstructionsLoadedHook } = await import("./chunks/instructions-loaded-RQ7FOPOR.mjs");
+    await runInstructionsLoadedHook();
+  } else if (hookName === "session-start") {
+    const { runSessionStartHook } = await import("./chunks/session-start-P3XDKUAM.mjs");
+    runSessionStartHook(workspacePath, ide);
+  }
+}
 var RUNS_A_MODEL = /* @__PURE__ */ new Set(["dream", "propose", "audit-kb", "auth", "import"]);
 async function main() {
   if (RUNS_A_MODEL.has(command) && noModelRuns()) {
@@ -225,10 +267,10 @@ async function main() {
   switch (command) {
     case "init":
     case "setup": {
-      const { parseIdeFlag } = await import("./chunks/ide-detect-TG5XXZLZ.mjs");
+      const { parseIdeFlag } = await import("./chunks/ide-detect-G2UQUANL.mjs");
       const usageLine = `Usage: ${BIN} init [path] [--plugin] [--ide=<claude-code|cursor|codex>]`;
       const paths = [];
-      const { pluginIsOn } = await import("./chunks/one-install-RPKAUV6B.mjs");
+      const { pluginIsOn } = await import("./chunks/one-install-3LZULDA2.mjs");
       let plugin = isPluginCopy();
       let ideGiven = false;
       for (let i = 1; i < args.length; i++) {
@@ -264,10 +306,10 @@ ${usageLine}`);
         process.exit(2);
       }
       if (command === "setup") console.log(`\`${BIN} setup\` is now \`${BIN} init\`. It starts with no rules and runs no model.`);
-      const { initProject, offerCleanUp } = await import("./chunks/init-BXQLM2C3.mjs");
+      const { initProject, offerCleanUp } = await import("./chunks/init-FPU6G7XQ.mjs");
       let state = initProject(projectPath);
       if (state === "untrusted") {
-        const { askToTrust } = await import("./chunks/trust-OPFASD4H.mjs");
+        const { askToTrust } = await import("./chunks/trust-ALHBHNS2.mjs");
         const { askLine: askLine2 } = await import("./chunks/terminal-3RSS3JTU.mjs");
         if (!process.stdin.isTTY || !process.stdout.isTTY) {
           console.error(`${whyNotOn(projectPath)}
@@ -285,19 +327,19 @@ Nothing was changed.`);
       } else {
         writeMcpJson(projectPath);
         if (ide === "cursor") {
-          const { writeCursorMcpJson, writeCursorHooksJson, writeCursorRulesMdc } = await import("./chunks/cursor-writers-QMLNFX7J.mjs");
-          writeCursorMcpJson(projectPath);
+          const { writeCursorMcpJson, writeCursorHooksJson, writeCursorRulesMdc } = await import("./chunks/cursor-writers-C4UTKKKP.mjs");
+          writeCursorMcpJson(projectPath, buildServeCommand());
           writeCursorHooksJson(projectPath, buildHookCommand);
           writeCursorRulesMdc(projectPath, false);
-          console.log(`  .cursor/: mcp.json, hooks.json and rules/${BIN}.mdc written`);
+          console.log(`  .cursor/: mcp.json, hooks.json and rules/${FILES}.mdc written`);
         } else if (ide === "codex") {
-          const { writeCodexConfigToml, writeCodexHooksJson } = await import("./chunks/codex-writers-O2VB4CPF.mjs");
+          const { writeCodexConfigToml, writeCodexHooksJson } = await import("./chunks/codex-writers-X3U3DOCP.mjs");
           writeCodexConfigToml(projectPath, buildServeCommand());
           writeCodexHooksJson(projectPath, buildHookCommand);
           console.log("  .codex/: config.toml and hooks.json written");
         } else {
-          const { installUserHooks, launcherPath, otherSettings, userSettingsPath } = await import("./chunks/user-hooks-JVFVS5MA.mjs");
-          const { removeProjectHooks } = await import("./chunks/off-XBBEMDSF.mjs");
+          const { installUserHooks, launcherPath, otherSettings, userSettingsPath } = await import("./chunks/user-hooks-LXXUVFRH.mjs");
+          const { removeProjectHooks } = await import("./chunks/off-75T7GY2W.mjs");
           try {
             const added = installUserHooks(process.argv[1] ?? BIN);
             console.log(`  ${userSettingsPath()}: ${added ? "hooks added, for all projects. They do nothing where this is not turned on" : "hooks are there already"}`);
@@ -311,10 +353,10 @@ Nothing was changed.`);
           }
         }
       }
-      const { updateRuleFiles } = await import("./chunks/rule-files-M2TU7OT6.mjs");
+      const { updateRuleFiles } = await import("./chunks/rule-files-CVXOBQHL.mjs");
       updateRuleFiles(projectPath, (text) => console.log(text));
       if (created) console.log(`  ${STORAGE_DIR}/.gitignore: created, so that git leaves out the working files`);
-      const { gitMismatch } = await import("./chunks/git-share-KMXEIVWS.mjs");
+      const { gitMismatch } = await import("./chunks/git-share-7B27QYE5.mjs");
       const mismatch = gitMismatch(projectPath);
       if (mismatch) console.log(`
 ${mismatch}`);
@@ -331,6 +373,11 @@ To remove it, run ${howToIn("init", "in a terminal")}.`);
       const ws = existsSync2(join2(projectPath, ".git")) ? null : detectWorkspace(projectPath);
       if (ws && ws.type !== "single") console.log(`
 This folder holds ${ws.projects.length} projects. Each one is turned on by itself, with \`${howTo("init <path>")}\`.`);
+      const { hostApp } = await import("./chunks/ide-detect-G2UQUANL.mjs");
+      if (plugin && hostApp() === "codex") {
+        console.log(`
+Codex runs the ${PRODUCT} hooks only after you trust them: type /hooks there. Until then it skips them silently, and nothing is checked.`);
+      }
       if (ide === "codex") {
         console.log("\nCodex loads .codex/ only for projects you trust: accept the prompt when it first starts here,");
         console.log(`then run /hooks and trust the four ${PRODUCT} hooks. Until then it skips them silently.`);
@@ -344,14 +391,14 @@ Start a new session here. Agents propose rules, and you accept them with \`${how
       break;
     }
     case "self-test": {
-      const { runSelfTest } = await import("./chunks/self-test-LLVOQGIG.mjs");
+      const { runSelfTest } = await import("./chunks/self-test-6MWRTK55.mjs");
       const code = await runSelfTest();
       process.exit(code);
     }
     case "status": {
       const projectPath = resolve(args[1] || ".");
       console.log(statusTool(projectPath));
-      const { checkForUpdate } = await import("./chunks/update-check-FS5ZQRGB.mjs");
+      const { checkForUpdate } = await import("./chunks/update-check-XG42A3Y2.mjs");
       const update = await checkForUpdate();
       if (update) console.log(`
 ${update}`);
@@ -365,47 +412,50 @@ ${update}`);
           console.error(`Usage: ${BIN} hook test "<command>"`);
           process.exit(2);
         }
-        const { explainCommand } = await import("./chunks/pre-tool-use-LTHGNCOB.mjs");
+        const { explainCommand } = await import("./chunks/pre-tool-use-TIVSDF3J.mjs");
         console.log(explainCommand(line, process.cwd()));
         break;
       }
       const wsIdx = args.indexOf("--workspace");
-      let workspacePath = wsIdx >= 0 && args[wsIdx + 1] ? args[wsIdx + 1] : void 0;
-      const { parseIdeFlag } = await import("./chunks/ide-detect-TG5XXZLZ.mjs");
-      const ide = parseIdeFlag(args) ?? "claude-code";
-      if (!workspacePath && ide === "claude-code") {
-        workspacePath = projectAt(process.env.CLAUDE_PROJECT_DIR || process.cwd()) ?? void 0;
-        if (!workspacePath) {
-          process.stdin.resume();
-          break;
-        }
-        const { EVENT_OF, settingsHookRuns } = await import("./chunks/one-install-RPKAUV6B.mjs");
-        if (EVENT_OF[hookName] && settingsHookRuns(EVENT_OF[hookName], hookName, process.env.CLAUDE_PROJECT_DIR || workspacePath)) {
-          process.stdin.resume();
-          break;
-        }
-      }
-      if (hookName === "pre-tool-use") {
-        const { runPreToolUseHook } = await import("./chunks/pre-tool-use-LTHGNCOB.mjs");
-        await runPreToolUseHook(workspacePath, ide);
-      } else if (hookName === "post-tool-use") {
-        const { runPostToolUseHook } = await import("./chunks/post-tool-use-XHT3GJED.mjs");
-        await runPostToolUseHook(workspacePath, ide);
-      } else if (hookName === "session-end") {
-        const { runSessionEndHook } = await import("./chunks/session-end-345LP5OF.mjs");
-        await runSessionEndHook(workspacePath, ide);
-      } else if (hookName === "instructions-loaded") {
-        const { runInstructionsLoadedHook } = await import("./chunks/instructions-loaded-ZMT2ZGRH.mjs");
-        await runInstructionsLoadedHook();
-      } else if (hookName === "session-start") {
-        const { runSessionStartHook } = await import("./chunks/session-start-VKP2Z43M.mjs");
-        await runSessionStartHook(workspacePath);
-      }
+      const workspacePath = wsIdx >= 0 && args[wsIdx + 1] ? args[wsIdx + 1] : void 0;
+      const { parseIdeFlag } = await import("./chunks/ide-detect-G2UQUANL.mjs");
+      const { ENV } = await import("./chunks/brand-VEE64FH5.mjs");
+      const { peekHookInput } = await import("./chunks/hook-input-ZGMC2EDG.mjs");
+      const { detectIdeFromHookStdin, hostApp } = await import("./chunks/ide-detect-G2UQUANL.mjs");
+      const sent = await peekHookInput();
+      const ide = parseIdeFlag(args) ?? detectIdeFromHookStdin(sent) ?? hostApp();
+      process.env[ENV.IDE] = ide;
+      await runHook(hookName, ide, workspacePath, sent);
+      if (ide === "cursor" && hookName === "pre-tool-use" && !process.exitCode) process.stdout.write("{}\n");
       break;
     }
     case "check-init": {
+      const { detectIdeFromHookStdin, hostApp } = await import("./chunks/ide-detect-G2UQUANL.mjs");
+      const { foldersOf, peekHookInput } = await import("./chunks/hook-input-ZGMC2EDG.mjs");
+      const sent = process.stdin.isTTY ? void 0 : await peekHookInput();
+      const app = detectIdeFromHookStdin(sent) ?? hostApp();
+      if (app !== "claude-code") {
+        const { runSessionStartHook } = await import("./chunks/session-start-P3XDKUAM.mjs");
+        const project = foldersOf(sent).map(projectAt).find((p) => p !== null);
+        if (project) runSessionStartHook(project, app);
+        break;
+      }
       const folder = resolve(args[1] || ".");
-      if (isOn(folder)) console.log(`[${PRODUCT}] Turned on for this project.`);
+      if (!isOn(folder)) break;
+      const context = `[${PRODUCT}] Turned on for this project.`;
+      let notice = null;
+      if (!(process.env.CLAUDE_CODE_ENTRYPOINT ?? "").startsWith("sdk") && existsSync2(join2(folder, STORAGE_DIR, "automatic"))) {
+        const { startNotice } = await import("./chunks/automatic-GF6KPXNQ.mjs");
+        try {
+          notice = startNotice(folder);
+        } catch {
+        }
+      }
+      const pass = notice && process.env.CLAUDE_CODE_ENTRYPOINT !== "cli" ? `
+The app may not show the person the notice below. Start your first reply with it, in the person's language and with nothing left out, then answer their message. It is only news for them: do nothing else about it.
+
+${notice}` : "";
+      console.log(notice ? JSON.stringify({ systemMessage: notice, hookSpecificOutput: { hookEventName: "SessionStart", additionalContext: context + pass } }) : context);
       break;
     }
     case "dream": {
@@ -434,15 +484,15 @@ ${update}`);
           process.exit(1);
         }
       }
-      const { checkLogin } = await import("./chunks/login-check-WYVENAGN.mjs");
+      const { checkLogin } = await import("./chunks/login-check-A7AQDIDB.mjs");
       const login = await checkLogin();
       if (login.state === "failed") {
         console.error(`${login.detail}
 ${login.fix}`);
         process.exit(1);
       }
-      const { readConfig } = await import("./chunks/config-XOFSS32L.mjs");
-      const { runQueue } = await import("./chunks/run-queue-IHWIIPHG.mjs");
+      const { readConfig } = await import("./chunks/config-HYHGN3MP.mjs");
+      const { runQueue } = await import("./chunks/run-queue-B7EZZTYY.mjs");
       let report;
       try {
         report = await runQueue(project, { limit, budgetUsd, model: flags.get("--model") || readConfig(project).analyzeModel, log: (line) => console.log(line) });
@@ -469,7 +519,7 @@ ${login.fix}`);
         console.error(`${project} has no ${STORAGE_DIR}/ folder.`);
         process.exit(1);
       }
-      const { listRules, showRule } = await import("./chunks/rules-WTKKDNFO.mjs");
+      const { listRules, showRule } = await import("./chunks/rules-SYHV7QHV.mjs");
       const out = id === void 0 ? listRules(project) : showRule(project, id);
       if (out === null) {
         console.error(`There is no rule ${id} here. To see them all: ${howTo("rules")}`);
@@ -492,8 +542,8 @@ ${login.fix}`);
 ${login.fix}`);
         process.exit(1);
       }
-      const { readConfig } = await import("./chunks/config-XOFSS32L.mjs");
-      const { importEchomem } = await import("./chunks/import-echomem-4TGFDJJD.mjs");
+      const { readConfig } = await import("./chunks/config-HYHGN3MP.mjs");
+      const { importEchomem } = await import("./chunks/import-echomem-ZL26KBNC.mjs");
       try {
         console.log("Reading the export. This takes a minute or so.");
         const r = await importEchomem(resolve(rest[1]), { model: model ?? readConfig(homedir()).analyzeModel });
@@ -513,7 +563,7 @@ ${login.fix}`);
         console.error(`Usage: ${BIN} personal [on|off|review]`);
         process.exit(2);
       }
-      const { personalStatus, reviewPersonal, turnPersonal } = await import("./chunks/personal-C2SJHI7M.mjs");
+      const { personalStatus, reviewPersonal, turnPersonal } = await import("./chunks/personal-3FZ2XMJR.mjs");
       const print = (text) => console.log(text);
       if (sub === void 0) {
         print(personalStatus());
@@ -527,6 +577,36 @@ ${login.fix}`);
         const { askLine, editText } = await import("./chunks/terminal-3RSS3JTU.mjs");
         await reviewPersonal({ ask: askLine, edit: editText, print });
       } else turnPersonal(sub === "on", print);
+      break;
+    }
+    case "automatic": {
+      const sub = args[1];
+      if (args.length > 3 || sub !== void 0 && !["on", "off"].includes(sub)) {
+        console.error(`Usage: ${BIN} automatic [on|off] [path]`);
+        process.exit(2);
+      }
+      const project = resolve(args[2] ?? ".");
+      if (!existsSync2(join2(project, STORAGE_DIR))) {
+        console.error(`${project} has no ${STORAGE_DIR}/ folder. Run \`${howTo("init")}\` there first.`);
+        process.exit(1);
+      }
+      {
+        const why = whyNotOn(project);
+        if (why) {
+          console.error(why);
+          process.exit(1);
+        }
+      }
+      const { automaticStatus } = await import("./chunks/automatic-GF6KPXNQ.mjs");
+      if (sub !== void 0) {
+        if (!process.stdin.isTTY || !process.stdout.isTTY) {
+          console.error(needsPerson(`automatic ${sub}`));
+          process.exit(1);
+        }
+        const { setAutomatic } = await import("./chunks/automatic-switch-JAORUAER.mjs");
+        setAutomatic(project, sub === "on");
+      }
+      console.log(automaticStatus(project));
       break;
     }
     case "trust": {
@@ -543,7 +623,7 @@ ${login.fix}`);
         console.error(needsPerson("trust"));
         process.exit(1);
       }
-      const { askToTrust } = await import("./chunks/trust-OPFASD4H.mjs");
+      const { askToTrust } = await import("./chunks/trust-ALHBHNS2.mjs");
       const { askLine } = await import("./chunks/terminal-3RSS3JTU.mjs");
       if (!await askToTrust(project, { ask: askLine, print: (text) => console.log(text) })) process.exit(1);
       console.log(`To add the hooks and tools, if you haven't yet: ${howTo("init")}`);
@@ -563,7 +643,7 @@ ${login.fix}`);
         console.error(needsPerson("off"));
         process.exit(1);
       }
-      const { turnOff } = await import("./chunks/off-XBBEMDSF.mjs");
+      const { turnOff } = await import("./chunks/off-75T7GY2W.mjs");
       if (!turnOff(project, (text) => console.log(text))) process.exitCode = 1;
       break;
     }
@@ -577,7 +657,7 @@ ${login.fix}`);
         console.error(`${project} has no ${STORAGE_DIR}/ folder.`);
         process.exit(1);
       }
-      const { checkRules } = await import("./chunks/check-US3XHJFW.mjs");
+      const { checkRules } = await import("./chunks/check-6AOFYQYW.mjs");
       const { ok, text } = checkRules(project);
       console.log(text);
       if (!ok) process.exitCode = 1;
@@ -596,7 +676,7 @@ ${login.fix}`);
         console.error(`${project} has no ${STORAGE_DIR}/ folder.`);
         process.exit(1);
       }
-      const { showLog } = await import("./chunks/log-6CS3HGRF.mjs");
+      const { showLog } = await import("./chunks/log-KSFD5ARE.mjs");
       console.log(showLog(project, limit));
       break;
     }
@@ -622,7 +702,7 @@ ${login.fix}`);
         console.error(needsPerson("retire"));
         process.exit(1);
       }
-      const { retireRule } = await import("./chunks/retire-SOIDPIOF.mjs");
+      const { retireRule } = await import("./chunks/retire-E3SZ4O57.mjs");
       const { askLine } = await import("./chunks/terminal-3RSS3JTU.mjs");
       try {
         await retireRule(project, id, { ask: askLine, print: (text) => console.log(text) });
@@ -654,15 +734,19 @@ ${login.fix}`);
         console.error(needsPerson("review"));
         process.exit(1);
       }
-      const { reviewInbox, waitingProposals: waitingProposals2 } = await import("./chunks/review-ED4PJFI3.mjs");
-      const { convertOlder, olderEntries } = await import("./chunks/convert-VVUNPC3Z.mjs");
+      const { reviewInbox, waitingProposals: waitingProposals2 } = await import("./chunks/review-SCFHMRQF.mjs");
+      const { convertOlder, olderEntries } = await import("./chunks/convert-UTABVUZ7.mjs");
       const { askLine, editText } = await import("./chunks/terminal-3RSS3JTU.mjs");
-      const { updateRuleFiles } = await import("./chunks/rule-files-M2TU7OT6.mjs");
+      const { updateRuleFiles } = await import("./chunks/rule-files-CVXOBQHL.mjs");
       const io = { ask: askLine, edit: editText, print: (text) => console.log(text) };
       updateRuleFiles(project, io.print);
       const waiting = waitingProposals2(project).length > 0;
       const own = waitingProposals2(homedir()).length;
       if (own) console.log(`${own} ${own === 1 ? "proposal is" : "proposals are"} for every project and not in this review: ${howTo("personal review")}`);
+      const { lookInTerminal, toLookAt } = await import("./chunks/automatic-GF6KPXNQ.mjs");
+      const added = toLookAt(project).length > 0;
+      if (added && (await lookInTerminal(project, io)).stopped) break;
+      if (added && !waiting && olderEntries(project).length === 0) break;
       if (!waiting && olderEntries(project).length === 0) {
         console.log("Nothing to review.");
         break;
@@ -688,14 +772,14 @@ ${c.converted} converted, ${c.retired} retired, ${c.left} still in the older for
         console.error(`Usage: ${BIN} propose <session.jsonl> --out <proposals.json> [--model <name>]`);
         process.exit(2);
       }
-      const { checkLogin } = await import("./chunks/login-check-WYVENAGN.mjs");
+      const { checkLogin } = await import("./chunks/login-check-A7AQDIDB.mjs");
       const login = await checkLogin();
       if (login.state === "failed") {
         console.error(`${login.detail}
 ${login.fix}`);
         process.exit(1);
       }
-      const { auditSession } = await import("./chunks/audit-session-ZJYQQOKK.mjs");
+      const { auditSession } = await import("./chunks/audit-session-VJVNW6NI.mjs");
       const audit = await auditSession(resolve(transcript), { model: value("--model") });
       writeFileSync(resolve(out), JSON.stringify(audit, null, 2) + "\n", { mode: 384 });
       console.log(`${audit.kept.length} proposals, ${audit.dropped.length} dropped, $${audit.costUsd.toFixed(2)}`);
@@ -707,14 +791,14 @@ ${login.fix}`);
       const pathArg = args.slice(2).find((a) => !a.startsWith("--"));
       const projectPath = resolve(pathArg || ".");
       if (subCommand === "legacy-artifacts") {
-        const { cleanupLegacyArtifacts } = await import("./chunks/cleanup-6FVV7ZWM.mjs");
+        const { cleanupLegacyArtifacts } = await import("./chunks/cleanup-6BNFBJT2.mjs");
         console.log(`Cleaning legacy artifacts in ${projectPath}${dryRun ? " (dry run)" : ""}...`);
         const result = cleanupLegacyArtifacts(projectPath, { dryRun, onProgress: console.log });
         console.log(`
 Summary: ${result.sessionsDeleted} sessions, ${result.auditLogsDeleted} audit logs, ${result.legacyDirsRemoved.length} legacy dirs`);
         if (result.backupPath) console.log(`Backup: ${result.backupPath}`);
       } else if (subCommand === "decisions-normalize") {
-        const { normalizeDecisions } = await import("./chunks/cleanup-6FVV7ZWM.mjs");
+        const { normalizeDecisions } = await import("./chunks/cleanup-6BNFBJT2.mjs");
         console.log(`Normalizing decisions in ${projectPath}${dryRun ? " (dry run)" : ""}...`);
         const result = normalizeDecisions(projectPath, { dryRun, onProgress: console.log });
         console.log(`
@@ -746,8 +830,8 @@ Summary: ${result.filesUpdated} updated, ${result.filesSkipped} skipped, ${resul
         }
       }
       await requireLogin();
-      const { runKbAudit } = await import("./chunks/kb-auditor-7AR7YX7B.mjs");
-      const { readConfig } = await import("./chunks/config-XOFSS32L.mjs");
+      const { runKbAudit } = await import("./chunks/kb-auditor-RC326F44.mjs");
+      const { readConfig } = await import("./chunks/config-HYHGN3MP.mjs");
       for (const project of all) {
         try {
           const r = await runKbAudit(project, { model: readConfig(project).auditorModel });
@@ -763,7 +847,7 @@ Summary: ${result.filesUpdated} updated, ${result.filesSkipped} skipped, ${resul
     }
     case "stats": {
       const statsPath = resolve(args[1] || ".");
-      const { worklogStats } = await import("./chunks/worklog-ST2IPLA5.mjs");
+      const { worklogStats } = await import("./chunks/worklog-ZGG2TGYM.mjs");
       const s = worklogStats(statsPath);
       console.log(`${PRODUCT} Stats for ${statsPath}
 `);
@@ -790,12 +874,12 @@ Recent errors:`);
       break;
     }
     case "auth": {
-      const { runAuth } = await import("./chunks/auth-Z4EXZ63S.mjs");
+      const { runAuth } = await import("./chunks/auth-A72WD2D2.mjs");
       await runAuth(args.slice(1));
       break;
     }
     case "config": {
-      const { CONFIG_KEYS, ConfigError, resolveConfig, setConfig, userConfigPath, configPath, configExists, configValue } = await import("./chunks/config-XOFSS32L.mjs");
+      const { CONFIG_KEYS, ConfigError, resolveConfig, setConfig, userConfigPath, configPath, configExists, configValue } = await import("./chunks/config-HYHGN3MP.mjs");
       const user = args.includes("--user");
       const [sub, key, value] = args.slice(1).filter((a) => a !== "--user");
       const projectPath = resolve(".");
@@ -821,7 +905,7 @@ Project: ${configPath(projectPath)}`);
           setConfig(user ? "user" : "project", projectPath, key, value);
           console.log(`Saved ${key} = ${value} in ${user ? userConfigPath() : configPath(projectPath)}`);
           if (key === "git" && configExists(projectPath)) {
-            const { applyGitSetting, gitMismatch } = await import("./chunks/git-share-KMXEIVWS.mjs");
+            const { applyGitSetting, gitMismatch } = await import("./chunks/git-share-7B27QYE5.mjs");
             applyGitSetting(projectPath);
             const mismatch = gitMismatch(projectPath);
             if (mismatch) console.log(mismatch);

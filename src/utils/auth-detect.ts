@@ -10,7 +10,7 @@
  * environment variables, run `security` on macOS, and stat known paths.
  */
 
-import { BIN } from "../brand.js";
+import { FILES } from "../brand.js";
 import { execFileSync } from "node:child_process";
 import { homedir, userInfo } from "node:os";
 import { join } from "node:path";
@@ -76,7 +76,7 @@ function detectCursorSdk(): CursorSdkOption {
   }
   // 2. ~/.config/<bin>/cursor.yaml — read inline (no agent-options import
   //    cycle through auth-config)
-  const cursorYaml = join(homedir(), ".config", BIN, "cursor.yaml");
+  const cursorYaml = join(homedir(), ".config", FILES, "cursor.yaml");
   if (pathExists(cursorYaml)) {
     try {
       const raw = readSafe(cursorYaml);

@@ -5,7 +5,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpath
 import { tmpdir } from "node:os";
 import { dirname, join, relative } from "node:path";
 import { pathToFileURL } from "node:url";
-import { BIN, STORAGE_DIR } from "../src/brand.js";
+import { BIN, FILES, STORAGE_DIR } from "../src/brand.js";
 import { TRUST_FILE, isTrusted, projectOf } from "../src/launcher.mjs";
 import { isOn } from "../src/storage/turned-on.js";
 import { askToTrust, whatItBrings } from "../src/tools/trust.js";
@@ -37,7 +37,7 @@ beforeEach(() => {
   const theirs = join(root, "theirs");
   put(join(theirs, STORAGE_DIR, "safety", "rules.yaml"), LOOSE);
   put(join(theirs, STORAGE_DIR, "config.yaml"), "commit_tag: true\n");
-  put(join(theirs, ".claude", "rules", BIN, "R-001.md"), "Their rule.\n");
+  put(join(theirs, ".claude", "rules", FILES, "R-001.md"), "Their rule.\n");
   git(theirs, "init", "-q");
   git(theirs, "add", "-A");
   git(theirs, "commit", "-q", "-m", "a");

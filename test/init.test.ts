@@ -5,7 +5,7 @@ import { existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSyn
 import { tmpdir } from "node:os";
 import { join, relative } from "node:path";
 import { pathToFileURL } from "node:url";
-import { BIN, MCP_SERVER, PRODUCT, STORAGE_DIR } from "../src/brand.js";
+import { BIN, FILES, MCP_SERVER, PRODUCT, STORAGE_DIR } from "../src/brand.js";
 import { defaultRules, loadSafetyRules } from "../src/storage/safety.js";
 import { SECTION_END, SECTION_START, findBlock, removeBlock } from "../src/setup/instructions-section.js";
 import { offerCleanUp } from "../src/tools/init.js";
@@ -51,7 +51,7 @@ describe("init", () => {
     assert.match(r.stdout, /no rules/i);
     for (const path of Object.keys(files())) assert.ok(r.stdout.includes(path), `says that it wrote ${path}`);
     assert.deepEqual(loadSafetyRules(dir), defaultRules(), "the gate's standard rules still count");
-    assert.deepEqual(Object.keys(files(home)).sort(), [".claude/settings.json", `${STORAGE_DIR}/${BIN}.mjs`, `${STORAGE_DIR}/trusted`].sort());
+    assert.deepEqual(Object.keys(files(home)).sort(), [".claude/settings.json", `${STORAGE_DIR}/${FILES}.mjs`, `${STORAGE_DIR}/trusted`].sort());
   });
 
   it("leaves a CLAUDE.md and other files as they are, also when run again", () => {

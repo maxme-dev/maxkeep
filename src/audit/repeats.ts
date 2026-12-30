@@ -6,7 +6,7 @@
 import { readdirSync, statSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
-import { BIN, OTHER_MEMORY } from "../brand.js";
+import { FILES, OTHER_MEMORY } from "../brand.js";
 import { words } from "../entries/store.js";
 import { memoryFolders } from "../history/past-sessions.js";
 import { readSafe } from "../storage/engine.js";
@@ -46,7 +46,7 @@ function markdownIn(dir: string, depth = 0): string[] {
   try {
     return readdirSync(dir, { withFileTypes: true }).flatMap((f) => {
       const path = join(dir, f.name);
-      if (f.isDirectory()) return depth < 4 && f.name !== BIN ? markdownIn(path, depth + 1) : [];
+      if (f.isDirectory()) return depth < 4 && f.name !== FILES ? markdownIn(path, depth + 1) : [];
       return f.isFile() && f.name.endsWith(".md") ? [path] : [];
     }).slice(0, MOST_FILES);
   } catch { return []; }

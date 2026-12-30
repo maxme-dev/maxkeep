@@ -3,7 +3,7 @@
 import { existsSync } from "node:fs";
 import { homedir } from "node:os";
 import { join, relative } from "node:path";
-import { BIN, PRODUCT } from "../brand.js";
+import { FILES, PRODUCT } from "../brand.js";
 import { approvedEntries, findApproved } from "../entries/approved.js";
 import { isAutomatic, isCurrent, localDate, scopeOf, type Entry } from "../entries/entry.js";
 import { personalRulesDir, ruleFile, rulesDir, showRuleFile } from "../entries/rule-files.js";
@@ -76,7 +76,7 @@ export function listRules(projectPath: string, today = localDate()): string {
   if (byItself.length) {
     blocks.push(loads.length ? `The log of loads on this machine starts ${localTime(loads[0].at)}.` : `No loads are logged on this machine yet. If you turned this project on before the log existed, run \`${howTo("init")}\` once.`);
   }
-  if (!trusts(projectPath)) blocks.unshift(`${whyNotOn(projectPath)}\nClaude Code loads the rule files in .claude/rules/${BIN}/ all the same.`);
+  if (!trusts(projectPath)) blocks.unshift(`${whyNotOn(projectPath)}\nClaude Code loads the rule files in .claude/rules/${FILES}/ all the same.`);
   else if (isOff(projectPath)) blocks.unshift(`${PRODUCT} is turned off here. To turn it on again: ${howTo("init")}`);
   if (current.length + own.length) blocks.push(`More about one: ${howTo("rules <ID>")}. To take one out: ${howTo("retire <ID>")}`);
   return clean(blocks.join("\n\n"));

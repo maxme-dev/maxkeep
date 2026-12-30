@@ -6,11 +6,11 @@
 
 import { hookInput } from "./hook-input.js";
 import { basename, dirname, isAbsolute, relative, resolve } from "node:path";
-import { BIN, ENV } from "../brand.js";
+import { ENV, FILES } from "../brand.js";
 import { personalRulesDir } from "../entries/rule-files.js";
 import { logLoad, logPersonalLoad } from "../storage/load-log.js";
 
-const RULE_FILE = new RegExp(String.raw`^(.+)[/\\]\.claude[/\\]rules[/\\]${BIN}[/\\]([RDGA]-\d{3,})\.md$`);
+const RULE_FILE = new RegExp(String.raw`^(.+)[/\\]\.claude[/\\]rules[/\\]${FILES}[/\\]([RDGA]-\d{3,})\.md$`);
 
 /**
  * Which of the app's rules a file holds, and in which project. No project: one of

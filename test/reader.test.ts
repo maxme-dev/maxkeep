@@ -129,14 +129,14 @@ describe("who may read finished sessions", () => {
 
   it("is only the plugin's subagent, and Claude can't start that one", () => {
     for (const t of ["read_session", "submit_proposals"]) {
-      const name = `mcp__plugin_maxme_maxme__${t}`;
-      assert.equal(allowed(name, {}, "maxme:session-reader"), true);
+      const name = `mcp__plugin_maxkeep_maxkeep__${t}`;
+      assert.equal(allowed(name, {}, "maxkeep:session-reader"), true);
       for (const other of [undefined, "Explore", "session-reader"]) assert.equal(allowed(name, {}, other), false, `${name} ${other}`);
     }
-    assert.equal(allowed("Agent", { subagent_type: "maxme:session-reader" }), false);
+    assert.equal(allowed("Agent", { subagent_type: "maxkeep:session-reader" }), false);
     assert.equal(allowed("Agent", { subagent_type: "session-reader" }), false);
     assert.equal(allowed("Agent", { subagent_type: "Explore" }), true);
-    assert.equal(allowed("mcp__plugin_maxme_maxme__propose", {}), true);
+    assert.equal(allowed("mcp__plugin_maxkeep_maxkeep__propose", {}), true);
   });
 });
 

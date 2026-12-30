@@ -1,12 +1,12 @@
 # Contributing
 
-MAXME Keep changes often. Open an issue before you start on
+MaxKeep changes often. Open an issue before you start on
 something large, so that you don't build what won't be merged. Report security
 problems as [SECURITY.md](SECURITY.md) says, not in an issue.
 
-MAXME Keep is under the [Sustainable Use License](LICENSE). By contributing, you agree
+MaxKeep is under the [Sustainable Use License](LICENSE). By contributing, you agree
 that your own work is available under the MIT License, so that it can be part of
-MAXME Keep and of paid MAXME products.
+MaxKeep and of paid MAXME products.
 
 ## Set up
 
@@ -26,11 +26,11 @@ macOS and Windows for each pull request.
 started directly can change your real `~/.maxme/` and Claude Code settings.
 
 `npm run build` makes your own build in `dist/`, and `npm link` puts it on your
-PATH as `maxme`. `npm run build:plugin` makes the plugin in `plugin/`, the way it
+PATH as `maxkeep`. `npm run build:plugin` makes the plugin in `plugin/`, the way it
 is published. Don't commit that folder; a release does.
 
 To try a change by hand, use a throwaway project, and point `HOME` and
-`CLAUDE_CONFIG_DIR` at a temporary folder. `maxme init` adds hooks to whichever
+`CLAUDE_CONFIG_DIR` at a temporary folder. `maxkeep init` adds hooks to whichever
 Claude Code settings it finds.
 
 ## Make a change
@@ -47,7 +47,7 @@ Claude Code settings it finds.
 
 - **Only a person approves.** No tool for the agent may change a rule, a setting
   or a safety rule. It can only propose. The one exception is a person's own choice:
-  where they turned on `/maxme:automatic`, `propose` may add a new rule. It stays marked
+  where they turned on `/maxkeep:automatic`, `propose` may add a new rule. It stays marked
   as automatic, and never replaces one or touches the gate.
 - **The gate has no model in it,** and it blocks when it can't check.
 - **No usage tracking.** `test/no-telemetry.test.ts` fails on a new network call

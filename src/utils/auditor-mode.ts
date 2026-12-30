@@ -23,7 +23,7 @@
  * decision, no need for ceremony.
  */
 
-import { BIN } from "../brand.js";
+import { FILES } from "../brand.js";
 import { existsSync, readFileSync, writeFileSync, mkdirSync, chmodSync } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, join } from "node:path";
@@ -32,7 +32,7 @@ export type AuditorMode = "cooperative" | "background";
 const VALID: ReadonlyArray<AuditorMode> = ["cooperative", "background"];
 
 export function auditorModePath(): string {
-  return join(homedir(), ".config", BIN, "auditor-mode");
+  return join(homedir(), ".config", FILES, "auditor-mode");
 }
 
 export function loadAuditorMode(): AuditorMode {

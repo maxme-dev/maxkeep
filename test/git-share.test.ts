@@ -4,7 +4,7 @@ import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { BIN, STORAGE_DIR } from "../src/brand.js";
+import { FILES, STORAGE_DIR } from "../src/brand.js";
 import { saveApproved } from "../src/entries/approved.js";
 import { syncRuleFiles } from "../src/entries/rule-files.js";
 import { setConfig } from "../src/storage/config.js";
@@ -38,7 +38,7 @@ function use() {
   for (const f of ["safety/rules.yaml", "archive/R-000-old.md", "gotchas/G-001-x.md"]) put(`${STORAGE_DIR}/${f}`);
   syncRuleFiles(dir);
 }
-const SHARED = [`.claude/rules/${BIN}/R-001.md`, ...[".gitignore", "archive/R-000-old.md", "config.yaml", "gotchas/G-001-x.md", "rules/R-001-tabs.md", "safety/rules.yaml"].map((f) => `${STORAGE_DIR}/${f}`)];
+const SHARED = [`.claude/rules/${FILES}/R-001.md`, ...[".gitignore", "archive/R-000-old.md", "config.yaml", "gotchas/G-001-x.md", "rules/R-001-tabs.md", "safety/rules.yaml"].map((f) => `${STORAGE_DIR}/${f}`)];
 
 describe("what git sees", () => {
   it("shares what was approved, and keeps working files local", () => {
@@ -63,7 +63,7 @@ describe("what git sees", () => {
     setConfig("project", dir, "git", "on");
     applyGitSetting(dir);
     assert.deepEqual(seen(), SHARED);
-    assert.equal(existsSync(join(dir, ".claude", "rules", BIN, ".gitignore")), false);
+    assert.equal(existsSync(join(dir, ".claude", "rules", FILES, ".gitignore")), false);
   });
 
   it("follows your own setting, which a project can't loosen", () => {

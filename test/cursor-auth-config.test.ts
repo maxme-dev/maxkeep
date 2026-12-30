@@ -1,4 +1,4 @@
-import { BIN } from "../src/brand.js";
+import { FILES } from "../src/brand.js";
 import { describe, it, beforeEach, afterEach } from "node:test";
 import assert from "node:assert/strict";
 import { mkdirSync, rmSync, writeFileSync, statSync, existsSync } from "node:fs";
@@ -38,7 +38,7 @@ describe("auth.yaml round-trip with cursor_sdk mode", () => {
 
   it("rejects unknown modes from yaml", async () => {
     const { authConfigPath, loadAuthConfig } = await import("../src/utils/auth-config.js");
-    mkdirSync(join(SANDBOX_HOME, ".config", BIN), { recursive: true });
+    mkdirSync(join(SANDBOX_HOME, ".config", FILES), { recursive: true });
     writeFileSync(authConfigPath(), "mode: bogus\nchosenAt: '2026-01-01'\n");
     assert.equal(loadAuthConfig(), null);
   });
@@ -53,7 +53,7 @@ describe("auth.yaml round-trip with cursor_sdk mode", () => {
 });
 
 describe("cursor.yaml — paste-once API key", () => {
-  it(`saveCursorApiKey writes to ~/.config/${BIN}/cursor.yaml with mode 0600 (POSIX)`, async () => {
+  it(`saveCursorApiKey writes to ~/.config/${FILES}/cursor.yaml with mode 0600 (POSIX)`, async () => {
     const { saveCursorApiKey, cursorApiKeyPath, loadCursorApiKey } =
       await import("../src/utils/auth-config.js");
     saveCursorApiKey("ck-test-1234567890abcdefghijklmnopqrstuv");
@@ -73,7 +73,7 @@ describe("cursor.yaml — paste-once API key", () => {
 
   it("loadCursorApiKey returns undefined when file present but apiKey field empty", async () => {
     const { cursorApiKeyPath, loadCursorApiKey } = await import("../src/utils/auth-config.js");
-    mkdirSync(join(SANDBOX_HOME, ".config", BIN), { recursive: true });
+    mkdirSync(join(SANDBOX_HOME, ".config", FILES), { recursive: true });
     writeFileSync(cursorApiKeyPath(), "apiKey: ''\nchosenAt: '2026-01-01'\n");
     assert.equal(loadCursorApiKey(), undefined);
   });

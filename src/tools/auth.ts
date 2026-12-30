@@ -3,7 +3,7 @@
  * The published plugin starts none and is built without this file.
  */
 
-import { BIN } from "../brand.js";
+import { BIN, FILES } from "../brand.js";
 import type { AuthMode } from "../types.js";
 import { authConfigPath, loadAuthConfig, loadCursorApiKey, saveAuthConfig, saveCursorApiKey } from "../utils/auth-config.js";
 import { detectAuthOptions } from "../utils/auth-detect.js";
@@ -51,7 +51,7 @@ export async function runAuth(args: string[]): Promise<void> {
       }
       if (process.env.CURSOR_API_KEY && !loadCursorApiKey()) {
         saveCursorApiKey(process.env.CURSOR_API_KEY);
-        console.log(`  Saved Cursor API key from env to ~/.config/${BIN}/cursor.yaml (chmod 600)`);
+        console.log(`  Saved Cursor API key from env to ~/.config/${FILES}/cursor.yaml (chmod 600)`);
       }
     }
     saveAuthConfig(mode as AuthMode);
@@ -85,7 +85,7 @@ export async function runAuth(args: string[]): Promise<void> {
         return;
       }
       saveCursorApiKey(key);
-      console.log(`  Saved Cursor API key: ~/.config/${BIN}/cursor.yaml (chmod 600)`);
+      console.log(`  Saved Cursor API key: ~/.config/${FILES}/cursor.yaml (chmod 600)`);
     }
     saveAuthConfig(choice);
     console.log(`Saved auth mode: ${choice} (${authConfigPath()})`);

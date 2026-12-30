@@ -6,7 +6,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { addToInbox, answersPath, inboxPath, readAnswers, type InboxProposal } from "../src/audit/inbox.js";
 import { EXPIRE_DAYS, reviewInbox, waitingProposals } from "../src/audit/review.js";
-import { BIN, STORAGE_DIR } from "../src/brand.js";
+import { BIN, FILES, STORAGE_DIR } from "../src/brand.js";
 import { approvedEntries, personalEntries } from "../src/entries/approved.js";
 import { readStore, saveEntry } from "../src/entries/store.js";
 import { listDecisions } from "../src/storage/decisions.js";
@@ -171,7 +171,7 @@ describe("reviewing proposals", () => {
 
   /** What the review showed of rule files, byte for byte, in order. */
   const filesShown = (shown: string) => shown.split(/^  What Claude gets.*\n/m).slice(1).map((t) => `${/^(?: {2}\| .*\n?)+/.exec(t)![0].trimEnd().replace(/^ {2}\| /gm, "")}\n`);
-  const fileOf = (id: string) => readFileSync(join(dir, ".claude", "rules", BIN, `${id}.md`), "utf-8");
+  const fileOf = (id: string) => readFileSync(join(dir, ".claude", "rules", FILES, `${id}.md`), "utf-8");
 
   it("shows exactly what Claude will get, before it is accepted", async () => {
     propose({ text: "Use tabs, see @README.md.\nIn all files.\nWhy: the linter", paths: ["src/**/*.{ts,tsx}", "app/[id]/x.ts"] });

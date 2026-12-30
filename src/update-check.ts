@@ -9,7 +9,7 @@
  * last check, or when ENV.NO_UPDATE_CHECK is set.
  */
 
-import { BIN, ENV } from "./brand.js";
+import { ENV, FILES } from "./brand.js";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import { readJson, writeJson } from "./storage/engine.js";
@@ -61,7 +61,7 @@ export async function checkForUpdate(opts: UpdateCheckOptions = {}): Promise<str
     const current = opts.currentVersion ?? APP_VERSION;
     if (!repo || current.startsWith("0.0.0") || process.env[ENV.NO_UPDATE_CHECK]) return null;
 
-    const cacheFile = opts.cacheFile ?? join(homedir(), ".config", BIN, "update_check.json");
+    const cacheFile = opts.cacheFile ?? join(homedir(), ".config", FILES, "update_check.json");
     const now = opts.now ?? Date.now();
     const cache = readJson<UpdateCache>(cacheFile);
     let latest = cache?.latestVersion ?? null;

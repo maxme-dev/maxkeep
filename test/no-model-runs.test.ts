@@ -32,10 +32,10 @@ describe("the published build starts no model", () => {
     for (const args of [["dream", project], ["propose", join(dir, "s.jsonl"), "--out", join(dir, "out.json")], ["audit-kb", project], ["auth"]]) {
       const r = cli(...args);
       assert.equal(r.status, 1, `${args[0]}: ${r.stdout}${r.stderr}`);
-      assert.match(r.stderr, /type \/maxme:dream/, args[0]);
+      assert.match(r.stderr, /type \/maxkeep:dream/, args[0]);
     }
     assert.equal(existsSync(started), false, "Claude Code was started");
-    assert.doesNotMatch(cli("help").stdout, /subscription|audit-kb|maxme (?:dream|propose|auth)/);
+    assert.doesNotMatch(cli("help").stdout, /subscription|audit-kb|maxkeep (?:dream|propose|auth)/);
   });
 
   it("is what gets packed", () => {

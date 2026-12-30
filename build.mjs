@@ -55,18 +55,20 @@ cpSync("src/launcher.mjs", `${out}/launcher.mjs`);
 // both lets an install place them side by side; the one that matches the shell
 // wins.
 import { writeFileSync, chmodSync, mkdirSync } from "fs";
-writeFileSync(`${out}/${BIN}.js`, `#!/usr/bin/env node
+for (const name of Object.keys(pkg.bin)) {
+writeFileSync(`${out}/${name}.js`, `#!/usr/bin/env node
 import("./cli.mjs").catch((err) => {
   console.error(err);
   // For a PreToolUse hook only exit code 2 blocks.
   process.exit(process.argv[3] === "pre-tool-use" ? 2 : 1);
 });
 `);
-chmodSync(`${out}/${BIN}.js`, 0o755);
+chmodSync(`${out}/${name}.js`, 0o755);
 // Windows CMD wrapper — forwards all args to node + the .js entry. %~dp0
 // resolves to the directory of the .cmd at runtime so this works regardless
 // of cwd or PATH entry style.
-writeFileSync(`${out}/${BIN}.cmd`, `@echo off\r\nnode "%~dp0${BIN}.js" %*\r\n`);
+writeFileSync(`${out}/${name}.cmd`, `@echo off\r\nnode "%~dp0${name}.js" %*\r\n`);
+}
 
 // --- Plugin bundled builds (self-contained, zero external deps) ---
 
@@ -131,12 +133,15 @@ rmSync(`${out}/plugin/unused`, { recursive: true, force: true });
 // Plugin bin wrappers — POSIX bash script + Windows .cmd. Both forward to
 // node + the plugin's bundled cli.mjs, located one directory up from bin/.
 mkdirSync(`${out}/plugin/bin`, { recursive: true });
-writeFileSync(`${out}/plugin/bin/${BIN}`, `#!/bin/bash
+// The second name is the one from before 0.7.0-beta.2. It keeps working.
+for (const name of Object.keys(pkg.bin)) {
+writeFileSync(`${out}/plugin/bin/${name}`, `#!/bin/bash
 PLUGIN_DIR="\$(cd "\$(dirname "\$0")/.." && pwd)"
 exec node "\$PLUGIN_DIR/cli.mjs" "\$@"
 `);
-chmodSync(`${out}/plugin/bin/${BIN}`, 0o755);
-writeFileSync(`${out}/plugin/bin/${BIN}.cmd`, "@echo off\r\nnode \"%~dp0..\\cli.mjs\" %*\r\n");
+chmodSync(`${out}/plugin/bin/${name}`, 0o755);
+writeFileSync(`${out}/plugin/bin/${name}.cmd`, "@echo off\r\nnode \"%~dp0..\\cli.mjs\" %*\r\n");
+}
 
 // --- Assemble plugin directory ---
 
