@@ -130,18 +130,8 @@ const plugin = await build({
 });
 rmSync(`${out}/plugin/unused`, { recursive: true, force: true });
 
-// Plugin bin wrappers — POSIX bash script + Windows .cmd. Both forward to
-// node + the plugin's bundled cli.mjs, located one directory up from bin/.
-mkdirSync(`${out}/plugin/bin`, { recursive: true });
-// The second name is the one from before 0.7.0-beta.2. It keeps working.
-for (const name of Object.keys(pkg.bin)) {
-writeFileSync(`${out}/plugin/bin/${name}`, `#!/bin/bash
-PLUGIN_DIR="\$(cd "\$(dirname "\$0")/.." && pwd)"
-exec node "\$PLUGIN_DIR/cli.mjs" "\$@"
-`);
-chmodSync(`${out}/plugin/bin/${name}`, 0o755);
-writeFileSync(`${out}/plugin/bin/${name}.cmd`, "@echo off\r\nnode \"%~dp0..\\cli.mjs\" %*\r\n");
-}
+// No bin/ folder in the plugin: claude.ai and Cowork refuse a plugin that has one
+// at its top. Nothing needs it: hooks, skills and messages use node with cli.mjs.
 
 // --- Assemble plugin directory ---
 
