@@ -1,6 +1,6 @@
 # Changelog
 
-## [0.7.0-beta.2] - DATE
+## [0.7.0-beta.2] - 2026-12-30
 
 - **MAXME Keep is now MaxKeep.** To move over, type `/plugin marketplace update maxme` in
   Claude Code, then `/reload-plugins`. Without the second line, the first session after an
