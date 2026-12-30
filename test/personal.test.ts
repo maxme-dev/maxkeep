@@ -167,9 +167,9 @@ describe("personal rules and agents", () => {
   });
 
   it("can only be switched or reviewed by a person", () => {
-    for (const c of ["on", "off", "review"]) assert.ok(runsOwnCommand(`maxme personal ${c}`), c);
-    assert.ok(runsOwnCommand(`osascript -e 'do script "maxme personal on"'`));
-    assert.equal(runsOwnCommand("maxme personal"), null);
+    for (const c of ["on", "off", "review"]) assert.ok(runsOwnCommand(`maxkeep personal ${c}`), c);
+    assert.ok(runsOwnCommand(`osascript -e 'do script "maxkeep personal on"'`));
+    assert.equal(runsOwnCommand("maxkeep personal"), null);
     const r = spawnSync("npx", ["tsx", resolve("src/cli.ts"), "personal", "on"], { encoding: "utf-8", env: process.env, input: "", shell: process.platform === "win32" });
     assert.equal(r.status, 1);
     assert.match(r.stderr, /needs a person/);

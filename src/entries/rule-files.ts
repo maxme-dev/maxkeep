@@ -13,7 +13,7 @@
 import { chmodSync, readdirSync } from "node:fs";
 import { homedir } from "node:os";
 import { join, resolve } from "node:path";
-import { BIN, PRODUCT } from "../brand.js";
+import { FILES, RULE_TAG } from "../brand.js";
 import { atomicWrite, readSafe, removeFile } from "../storage/engine.js";
 import { applyGitSetting } from "../storage/git-share.js";
 import { personalIsOn } from "../storage/personal-switch.js";
@@ -23,9 +23,9 @@ import { isAutomatic, localDate, scopeOf, summary, type Entry, type EntryScope }
 import { currentEntries, storeRoot, withLock, type StoredEntry } from "./store.js";
 import { howTo } from "../utils/how-to-run.js";
 
-export const rulesDir = (projectPath: string): string => join(projectPath, ".claude", "rules", BIN);
+export const rulesDir = (projectPath: string): string => join(projectPath, ".claude", "rules", FILES);
 /** Claude Code reads the user's rules from CLAUDE_CONFIG_DIR alone when that is set. */
-export const personalRulesDir = (): string => join(process.env.CLAUDE_CONFIG_DIR || join(homedir(), ".claude"), "rules", BIN);
+export const personalRulesDir = (): string => join(process.env.CLAUDE_CONFIG_DIR || join(homedir(), ".claude"), "rules", FILES);
 
 /** The exact file for an entry, or null if it is only found through recall. */
 export function ruleFile(e: Entry): string | null {
@@ -37,7 +37,7 @@ export function ruleFile(e: Entry): string | null {
   const level = e.enforce === "required" ? "[required] " : "";
   const until = e.expires ? ` (Until ${e.expires}.)` : "";
   // Cleaned, so that what a person is shown on screen is all there is.
-  return clean(`${header}[${PRODUCT} ${e.id}] ${level}${plain(text)}${until}\n`);
+  return clean(`${header}[${RULE_TAG} ${e.id}] ${level}${plain(text)}${until}\n`);
 }
 
 /** How the review shows it: each line of the file after a bar. */
@@ -175,7 +175,7 @@ function writeFiles(dir: string, wanted: Map<string, string>, own: RegExp): { wr
 /** The same, for after a save. That has already happened, so a failure here is only reported. */
 export function updateRuleFiles(projectPath: string, print: (text: string) => void): void {
   // The home folder's own storage is the personal one, and no project.
-  if (resolve(projectPath) !== resolve(homedir())) update(`.claude/rules/${BIN}/`, ALWAYS_LIMIT, () => syncRuleFiles(projectPath), print);
+  if (resolve(projectPath) !== resolve(homedir())) update(`.claude/rules/${FILES}/`, ALWAYS_LIMIT, () => syncRuleFiles(projectPath), print);
   update(personalRulesDir(), PERSONAL_LIMIT, syncPersonalFiles, print);
 }
 

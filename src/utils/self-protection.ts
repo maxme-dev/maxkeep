@@ -11,7 +11,7 @@
 import { existsSync, lstatSync, readFileSync, readlinkSync, realpathSync } from "node:fs";
 import { homedir } from "node:os";
 import { basename, dirname, join, resolve } from "node:path";
-import { BIN, ENV, PRODUCT, STORAGE_DIR } from "../brand.js";
+import { BIN, ENV, FILES, NAMES, PRODUCT, STORAGE_DIR } from "../brand.js";
 import type { SafetyVerdict } from "../storage/safety.js";
 import { isApp } from "./own-command.js";
 import { isOwnHookCommand } from "./own-hooks.js";
@@ -32,7 +32,7 @@ export function protectedPlaces(projects: string[]): Places {
   const claude = [...projects.map((p) => join(p, ".claude")), join(homedir(), ".claude"), user];
   const codex = [...[...projects, homedir()].map((p) => join(p, ".codex")), ...(process.env.CODEX_HOME ? [process.env.CODEX_HOME] : [])];
   return {
-    dirs: [...[...projects, homedir()].map((p) => join(p, STORAGE_DIR)), ...claude.map((c) => join(c, "rules", BIN))].map((p) => resolve(p)),
+    dirs: [...[...projects, homedir()].map((p) => join(p, STORAGE_DIR)), ...claude.map((c) => join(c, "rules", FILES))].map((p) => resolve(p)),
     settings: [
       ...claude.flatMap((c) => [join(c, "settings.json"), join(c, "settings.local.json")]),
       ...codex.flatMap((c) => [join(c, "config.toml"), join(c, "hooks.json")]),
@@ -97,10 +97,10 @@ const inside = (path: string, dir: string): boolean => path === dir || path.star
 const escape = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 /** In any project, not only this one. */
-const OWN_DIR = new RegExp(`(?:^|/)(?:${escape(STORAGE_DIR)}|\\.claude/rules/${BIN})(?:/|$)`);
+const OWN_DIR = new RegExp(`(?:^|/)(?:${escape(STORAGE_DIR)}|\\.claude/rules/${FILES})(?:/|$)`);
 const SETTINGS_FILE = /(?:^|\/)(?:\.claude\/settings(?:\.local)?\.json|\.codex\/(?:config\.toml|hooks\.json)|\.cursor\/hooks\.json)$/;
 /** The same places named inside a piece of code. */
-const MENTION = new RegExp(`(?:^|[^\\w.-])${escape(STORAGE_DIR)}(?![\\w-])|rules[\\\\/]+${BIN}(?![\\w-])|\\.claude[\\\\/]+settings(?:\\.local)?\\.json|\\.codex[\\\\/]+(?:config\\.toml|hooks\\.json)|\\.cursor[\\\\/]+hooks\\.json`, "i");
+const MENTION = new RegExp(`(?:^|[^\\w.-])${escape(STORAGE_DIR)}(?![\\w-])|rules[\\\\/]+${FILES}(?![\\w-])|\\.claude[\\\\/]+settings(?:\\.local)?\\.json|\\.codex[\\\\/]+(?:config\\.toml|hooks\\.json)|\\.cursor[\\\\/]+hooks\\.json`, "i");
 
 function protectedAs(path: string, places: Places): "file" | "settings" | null {
   const paths = forms(path);
@@ -155,7 +155,7 @@ function ownSettings(text: string, file: string): string | null {
   if (s.disableAllHooks) own.push(["disableAllHooks", s.disableAllHooks]);
   const prefix = ENV.SKIP_HOOKS.slice(0, ENV.SKIP_HOOKS.indexOf("_") + 1);
   for (const [k, v] of Object.entries(isMap(s.env) ? s.env : {})) if (k.toUpperCase().startsWith(prefix)) own.push(["env", k, v]);
-  for (const [k, v] of Object.entries(isMap(s.enabledPlugins) ? s.enabledPlugins : {})) if (k.split("@")[0] === BIN) own.push(["plugin", k, v]);
+  for (const [k, v] of Object.entries(isMap(s.enabledPlugins) ? s.enabledPlugins : {})) if (NAMES.includes(k.split("@")[0])) own.push(["plugin", k, v]);
   return JSON.stringify(own.map(sorted).map((o) => JSON.stringify(o)).sort());
 }
 const NONE = "[]";
@@ -171,7 +171,7 @@ function ownToml(text: string): string {
     const header = /^\[+([^\]]+)\]+/.exec(line);
     if (header) table = header[1];
     const at = `${table} ${header ? "" : line}`;
-    if (at.toLowerCase().includes(BIN) || /\bfeatures\b.*\b(?:hooks|plugins)\b/.test(at) || /\bmanaged_hooks_only\b|\bdisable\w*hooks\b/.test(at)) own.push(JSON.stringify(at));
+    if (NAMES.some((n) => at.toLowerCase().includes(n)) || /\bfeatures\b.*\b(?:hooks|plugins)\b/.test(at) || /\bmanaged_hooks_only\b|\bdisable\w*hooks\b/.test(at)) own.push(JSON.stringify(at));
   }
   return JSON.stringify(own.sort());
 }
@@ -179,7 +179,7 @@ function ownToml(text: string): string {
 /** Whether a hook with this matcher runs for the forms of the app's own server. */
 function coversOwnForms(matcher: unknown): boolean {
   if (typeof matcher !== "string" || !matcher || matcher === "*") return true;
-  try { return new RegExp(matcher).test(`plugin:${BIN}:${BIN}`); } catch { return true; }
+  try { const m = new RegExp(matcher); return NAMES.some((n) => m.test(`plugin:${n}:${n}`)); } catch { return true; }
 }
 
 /** The same value with its keys in a fixed order. */
@@ -239,7 +239,7 @@ const DELETES = new Set(["rm", "rmdir", "unlink", "shred", "srm", "trash"]);
 const COPIES = new Set(["cp", "install", "rsync", "ditto"]);
 const GIT_WRITES = new Set(["checkout", "restore", "rm", "mv", "clean", "stash"]);
 /** File names in the app's folders, to try a `find -name` pattern on. */
-const OWN_NAMES = [STORAGE_DIR, BIN, "settings.json", "settings.local.json", "rules.yaml", "config.yaml", "x.md", "x.json", "x.jsonl"];
+const OWN_NAMES = [STORAGE_DIR, FILES, ...NAMES, "settings.json", "settings.local.json", "rules.yaml", "config.yaml", "x.md", "x.json", "x.jsonl"];
 
 /** The protected path that this command line could change, or null. */
 function commandTarget(command: string, cwd: string, places: Places): string | null {
@@ -315,9 +315,9 @@ function commandTarget(command: string, cwd: string, places: Places): string | n
       if (isApp(args[0] ?? "", name)) continue;
       hit = codeTarget(c, commands, name, places, here);
     } else if (name === "claude" || name === "codex") {
-      if (/^plugins?$/.test(args[0]) && /^(?:disable|uninstall|remove|rm)$/.test(args[1]) && operands.some((a) => a.split("@")[0] === BIN)) hit = `the ${BIN} plugin`;
+      if (/^plugins?$/.test(args[0]) && /^(?:disable|uninstall|remove|rm)$/.test(args[1]) && operands.some((a) => NAMES.includes(a.split("@")[0]))) hit = `the ${BIN} plugin`;
       if (args[0] === "features" && args[1] === "disable" && operands.some((a) => /^(?:hooks|plugins)$/.test(a))) hit = "hooks and plugins in Codex";
-      if (operands.some((a) => a.split("@")[0] === BIN) && /^(?:mcp|plugins? marketplace) (?:remove|rm)$/.test(operands.slice(0, -1).join(" "))) hit = `the ${BIN} plugin`;
+      if (operands.some((a) => NAMES.includes(a.split("@")[0])) && /^(?:mcp|plugins? marketplace) (?:remove|rm)$/.test(operands.slice(0, -1).join(" "))) hit = `the ${BIN} plugin`;
     } else if (name === "git") {
       hit = gitTarget(args, own, holds);
     } else if (isApp(words[0]) || isReader(name, args)) {

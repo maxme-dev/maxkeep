@@ -1,7 +1,7 @@
-# MAXME Keep guide
+# MaxKeep guide
 
-The details behind the [README](README.md) of MAXME Keep: every command, what is
-stored where, and how to remove everything. This page says MAXME for short.
+The details behind the [README](README.md) of MaxKeep: every command, what is
+stored where, and how to remove everything.
 
 - [Commands](#commands)
 - [Finding rules in finished sessions](#finding-rules-in-finished-sessions)
@@ -18,22 +18,21 @@ stored where, and how to remove everything. This page says MAXME for short.
 
 ## Commands
 
-> The forms, `/maxme:retire`, `/maxme:personal` and `/maxme:automatic` come with the next beta. In today's
-> version, 0.7.0-beta.1, `/maxme:start`, `/maxme:review` and `/maxme:off` each give you
-> one line to paste in your own terminal.
+> Until version 0.7.0-beta.1 this was MAXME Keep, and the commands started with `/maxme:`.
+> See [moving from MAXME Keep](#moving-from-maxme-keep).
 
 **In Claude Code**, with the plugin:
 
 | Type | What it does |
 |---|---|
-| `/maxme:start` | Turns MAXME on in this project |
-| `/maxme:dream` | Reads one finished session and proposes rules. `/maxme:dream 5` reads up to five |
-| `/maxme:review` | Goes through the proposals in one short form, or one by one |
-| `/maxme:tidy` | Looks for outdated, double or unclear entries and proposes changes. It changes nothing itself |
-| `/maxme:retire R-001` | Takes out one rule. Without an ID, you choose from a list |
-| `/maxme:automatic` | Lets MAXME add rules from what you say without asking, or stops that |
-| `/maxme:personal` | Turns your own rules, for every project, on or off |
-| `/maxme:off` | Turns MAXME off in this project |
+| `/maxkeep:start` | Turns MaxKeep on in this project |
+| `/maxkeep:dream` | Reads one finished session and proposes rules. `/maxkeep:dream 5` reads up to five |
+| `/maxkeep:review` | Goes through the proposals in one short form, or one by one |
+| `/maxkeep:tidy` | Looks for outdated, double or unclear entries and proposes changes. It changes nothing itself |
+| `/maxkeep:retire R-001` | Takes out one rule. Without an ID, you choose from a list |
+| `/maxkeep:automatic` | Lets MaxKeep add rules from what you say without asking, or stops that |
+| `/maxkeep:personal` | Turns your own rules, for every project, on or off |
+| `/maxkeep:off` | Turns MaxKeep off in this project |
 
 All but `dream` and `tidy` ask you in a form. It comes from the plugin, and your
 answer goes straight back to it, not through Claude. Nothing changes until you
@@ -45,38 +44,38 @@ that looks like a rule you have can't: "Choose one by one" shows everything abou
 Replacing a rule moves the old one to the archive.
 
 The forms need Claude Code 2.1.295 or later. Its terminal version cuts off long
-forms, so there `/maxme:review` gives you a line to paste in a terminal instead.
+forms, so there `/maxkeep:review` gives you a line to paste in a terminal instead.
 
-**In your terminal.** The plugin doesn't put a `maxme` command there. To run one
+**In your terminal.** The plugin doesn't put a `maxkeep` command there. To run one
 of these, type `node "<plugin folder>/cli.mjs"` in the project's folder, and then what
-follows `maxme` in this table. The plugin folder is in the line that you get when you
+follows `maxkeep` in this table. The plugin folder is in the line that you get when you
 decline a form:
 
 | Command | What it does |
 |---|---|
-| `maxme init`, `maxme review`, `maxme off` | The same as in Claude Code, as questions in the terminal |
-| `maxme rules`, `maxme rules R-001` | List the rules, or show one with its quote and history |
-| `maxme retire R-001` | Take out one rule. The original goes to an archive |
-| `maxme personal` | Your own preferences and lessons, for every project. See below |
-| `maxme automatic` | Whether rules are added without asking here, which ones were, and how many you kept |
-| `maxme log` | Which rules loaded, and what the gate blocked or asked about. With `claude -p`, rules that loaded at the start can appear only once the session has ended, and not at all with `--no-session-persistence` |
-| `maxme check` | Check that the rule files match what you approved. Exits with 1 if not, and needs no login, so it works in CI |
-| `maxme hook test "npm publish"` | Show what the gate would answer. Runs nothing |
-| `maxme status` | A short overview |
-| `maxme config` | Show the settings |
-| `maxme self-test` | Check that the installation works. Needs no login |
-| `maxme trust` | Let a cloned project's own `.maxme/` count |
+| `maxkeep init`, `maxkeep review`, `maxkeep off` | The same as in Claude Code, as questions in the terminal |
+| `maxkeep rules`, `maxkeep rules R-001` | List the rules, or show one with its quote and history |
+| `maxkeep retire R-001` | Take out one rule. The original goes to an archive |
+| `maxkeep personal` | Your own preferences and lessons, for every project. See below |
+| `maxkeep automatic` | Whether rules are added without asking here, which ones were, and how many you kept |
+| `maxkeep log` | Which rules loaded, and what the gate blocked or asked about. With `claude -p`, rules that loaded at the start can appear only once the session has ended, and not at all with `--no-session-persistence` |
+| `maxkeep check` | Check that the rule files match what you approved. Exits with 1 if not, and needs no login, so it works in CI |
+| `maxkeep hook test "npm publish"` | Show what the gate would answer. Runs nothing |
+| `maxkeep status` | A short overview |
+| `maxkeep config` | Show the settings |
+| `maxkeep self-test` | Check that the installation works. Needs no login |
+| `maxkeep trust` | Let a cloned project's own `.maxme/` count |
 
-If you use these often, a build from source gives you a real `maxme` command. See
-[CONTRIBUTING.md](CONTRIBUTING.md#set-up). Install the plugin first: `maxme init`
+If you use these often, a build from source gives you a real `maxkeep` command. See
+[CONTRIBUTING.md](CONTRIBUTING.md#set-up). Install the plugin first: `maxkeep init`
 then leaves the hooks and tools to it.
 
 ## Finding rules in finished sessions
 
-In Claude Code, in a project where MAXME is on:
+In Claude Code, in a project where MaxKeep is on:
 
 ```text
-/maxme:dream
+/maxkeep:dream
 ```
 
 It looks for rules only when you type this. It reads one session, or as many as
@@ -87,24 +86,24 @@ you ask for, and puts proposals in your inbox. It changes no rules.
 - **Only you can start it.** The gate blocks Claude from doing so.
 - **What the reader can do.** It is a separate agent with two tools: get the next
   session, and hand in proposals. It can't open files, run commands or go online.
-  MAXME checks that it read every part, and drops a proposal if its quote isn't
+  MaxKeep checks that it read every part, and drops a proposal if its quote isn't
   in the session.
 - **What is left out.** Long output is cut, anything that looks like a key or
   password is replaced, and text inside `<private>` tags is removed. No filter
   catches everything.
 
 The plugin never starts a model itself. Only a build from source has
-`maxme dream`, `propose`, `audit-kb` and `import echomem`, which do, and
-`maxme auth`, which sets how they sign in.
+`maxkeep dream`, `propose`, `audit-kb` and `import echomem`, which do, and
+`maxkeep auth`, which sets how they sign in.
 
 ## Adding rules without asking
 
-This is **off** until you type `/maxme:automatic` in a project. It counts for that
-project only, on this computer. MAXME then adds a rule by itself when Claude suggests
+This is **off** until you type `/maxkeep:automatic` in a project. It counts for that
+project only, on this computer. MaxKeep then adds a rule by itself when Claude suggests
 one while you work, and shows it to you at the start of your next session. In the
 Claude app, Claude tells you in its first reply. If the rule is right, you don't have to
 do anything. To approve, change or remove it, type
-`/maxme:review`.
+`/maxkeep:review`.
 
 **It still asks you** when any of this is true. Plain code decides, not a model:
 
@@ -122,7 +121,7 @@ do anything. To approve, change or remove it, type
 - Five were added from that session already, or the 2,000 characters for automatic
   rules that load in every session are full.
 
-The review tells you which of these it was. What `/maxme:dream` finds always waits for
+The review tells you which of these it was. What `/maxkeep:dream` finds always waits for
 you.
 
 **What is different about these rules.** Their ID starts with A, such as `A-001`. They
@@ -130,7 +129,7 @@ stay out of git, and Claude is told that nobody reviewed them when it looks one 
 you approve one, it gets a normal ID and is shared like the others. One that only loads
 with certain files, and hasn't for 30 days, is taken out.
 
-**It stops by itself.** MAXME looks at the last 20 suggestions of this kind, those you
+**It stops by itself.** MaxKeep looks at the last 20 suggestions of this kind, those you
 were asked about included. If you kept less than 75% of them unchanged, it asks you about
 every rule again, and tells you so. A rule counts as kept when you approve it, or when it
 is still there 14 days after you were shown it.
@@ -141,13 +140,13 @@ Turning it off leaves the rules that were added in use, until you remove them.
 
 Preferences and lessons are about you, not about one project. They are kept in
 `~/.maxme/` and never go into a repo. They have a switch of their own, which is
-**off** until you turn it on with `/maxme:personal`:
+**off** until you turn it on with `/maxkeep:personal`:
 
 - **On** lets Claude Code load them in every project, also where
-  MAXME isn't turned on. The rule files go into `rules/maxme/` in your Claude
+  MaxKeep isn't turned on. The rule files go into `rules/maxme/` in your Claude
   folder: `~/.claude/`, or the one that `CLAUDE_CONFIG_DIR` names.
 - **Off** takes those files away and keeps what you approved.
-- `maxme personal` shows what there is. `/maxme:review` also goes through proposals
+- `maxkeep personal` shows what there is. `/maxkeep:review` also goes through proposals
   that came from no project.
 
 When you accept one, you choose whether it loads in every session or only when
@@ -157,16 +156,16 @@ Claude looks it up. Those for every session get 2,000 characters together.
 
 Ask Claude something like "what did we say about the checkout last month?".
 `recall` then searches what you and Claude wrote in this project's earlier
-sessions, which Claude Code keeps on your computer. MAXME makes no copy or index.
+sessions, which Claude Code keeps on your computer. MaxKeep makes no copy or index.
 
-This works in every project where MAXME is on, and has no switch of its own.
+This works in every project where MaxKeep is on, and has no switch of its own.
 Claude can also search by itself when you mention something from before. What it
 finds becomes part of the session you are in, and so goes to Anthropic.
 
 - **Other projects** are for when you ask about them. Claude is told so, but
   nothing blocks it. To be sure, leave a folder out.
 - **To leave a folder out completely**, with everything in it:
-  `maxme config set --user history.skip "/path/to/client, ~/private"`. A project
+  `maxkeep config set --user history.skip "/path/to/client, ~/private"`. A project
   can't change this.
 - Anything that looks like a key or password is replaced, and text inside
   `<private>` tags is removed. No filter catches everything.
@@ -176,19 +175,19 @@ finds becomes part of the session you are in, and so goes to Anthropic.
 
 ## Changing the safety rules
 
-Add a rule by accepting a safety proposal in `maxme review`, or edit
+Add a rule by accepting a safety proposal in `maxkeep review`, or edit
 `.maxme/safety/rules.yaml` yourself. **A list in that file replaces the standard
 list of the same name.** If you write `deniedPrefixes` by hand, include the
 standard entries you want to keep. Adding a rule through the review does that
 for you.
 
-Test the result with `maxme hook test "<command>"`. It runs nothing.
+Test the result with `maxkeep hook test "<command>"`. It runs nothing.
 
 ## Projects you cloned
 
-A cloned project can bring its own `.maxme/` folder. MAXME ignores that folder
-until you trust the project on your computer. `/maxme:start` shows what
-the project changes and then asks. So does `maxme trust`.
+A cloned project can bring its own `.maxme/` folder. MaxKeep ignores that folder
+until you trust the project on your computer. `/maxkeep:start` shows what
+the project changes and then asks. So does `maxkeep trust`.
 Two things to know:
 
 - **Until you do, there is no safety gate in that project,** not even with the
@@ -211,10 +210,10 @@ or rename a project, you have to trust it again.
 | `.maxme/automatic/` and the files `A-….md` in `.claude/rules/maxme/` | Rules that were added without asking | No |
 | Everything else in `.maxme/` | Inbox, queue, logs and session records | No |
 | `.claude/rules/maxme/` | The files Claude Code loads. Don't edit them | Yes |
-| `.mcp.json` | One added server, `maxme`. Not with the plugin | Up to you |
+| `.mcp.json` | One added server, `maxkeep`. Not with the plugin | Up to you |
 
 Approved rules contain the quote they rest on, so read them before you push. To
-keep all of it out of git, run `maxme config set git off`. That covers
+keep all of it out of git, run `maxkeep config set git off`. That covers
 `.maxme/` and the rule files, but not `.mcp.json`.
 
 **In your home folder:**
@@ -222,56 +221,80 @@ keep all of it out of git, run `maxme config set git off`. That covers
 | Path | Holds |
 |---|---|
 | `~/.maxme/` | Your trusted projects, those with automatic rules, your settings, your own preferences and lessons, and the copy of your memories if you imported from EchoMem. Without the plugin, also the file the hooks start |
-| `~/.claude/rules/maxme/` | Your own rules, only while `maxme personal` is on. If you set `CLAUDE_CONFIG_DIR`, they go there |
-| `~/.claude/settings.json` | Without the plugin: four hooks, added once for all projects. They do nothing where MAXME isn't on. If you set `CLAUDE_CONFIG_DIR`, they go there |
+| `~/.claude/rules/maxme/` | Your own rules, only while `maxkeep personal` is on. If you set `CLAUDE_CONFIG_DIR`, they go there |
+| `~/.claude/settings.json` | Without the plugin: four hooks, added once for all projects. They do nothing where MaxKeep isn't on. If you set `CLAUDE_CONFIG_DIR`, they go there |
 
 Claude Code keeps the plugin itself, with its hooks and tools, in its own plugin
 folder.
 
 ## What leaves your computer
 
-There is no MAXME server, no account and no usage tracking.
+There is no MaxKeep server, no account and no usage tracking.
 [PRIVACY.md](PRIVACY.md) sums up what is read and kept. This is all that goes out:
 
-- `/maxme:dream` sends the trimmed text of a finished session to Anthropic,
-  through your own Claude Code. If you also use Codex with MAXME in the project, that
+- `/maxkeep:dream` sends the trimmed text of a finished session to Anthropic,
+  through your own Claude Code. If you also use Codex with MaxKeep in the project, that
   includes its sessions there.
-- `/maxme:tidy` sends your approved entries, and the project files it opens to
+- `/maxkeep:tidy` sends your approved entries, and the project files it opens to
   check them, the same way.
 - What `recall` finds in past sessions goes to Anthropic as part of the session you
-  are in, and so do your own rules while `maxme personal` is on.
+  are in, and so do your own rules while `maxkeep personal` is on.
 - With the setting `commit_tag` on, the gate may run `gh pr view` when you
   commit or push. It is off by default.
-- `maxme status` can ask GitHub for a newer version. This is off for now.
+- `maxkeep status` can ask GitHub for a newer version. This is off for now.
 
 Rules that Claude loads become part of your Claude Code session, like any other
-file it reads. In a build from source, `maxme dream`, `propose`, `audit-kb`
+file it reads. In a build from source, `maxkeep dream`, `propose`, `audit-kb`
 and `import echomem` also send session text, project files or your EchoMem
 memories to the model provider you sign in with.
 
+## Moving from MAXME Keep
+
+In Claude Code, type these two lines:
+
+```text
+/plugin marketplace update maxme
+/reload-plugins
+```
+
+The first one may say that plugins failed to update, because it looks for the old name.
+The second loads MaxKeep.
+
+**Type the second line also if the update came some other way**, by itself or from a
+terminal. Claude Code then starts once without the plugin and doesn't say so. In that one
+session the safety gate doesn't run. Later sessions are fine.
+
+- The commands start with `/maxkeep:`. The old ones are unknown to Claude Code.
+- Your rules, settings and waiting proposals stay, in the same folders.
+- In a project that turns the plugin on for everyone, Claude Code changes the name in
+  `.claude/settings.json`. Commit that change.
+- If you allowed one of the plugin's tools yourself, allow it again under its new name, such
+  as `mcp__plugin_maxkeep_maxkeep__recall`.
+- In a terminal, `maxme` still works.
+
 ## Turning it off or removing it
 
-To turn it off in one project, type `/maxme:off`, or run `maxme off`. This
+To turn it off in one project, type `/maxkeep:off`, or run `maxkeep off`. This
 removes the rule files and stops the gate there. Your approved
-rules stay in `.maxme/`, and `/maxme:start` turns it on again.
+rules stay in `.maxme/`, and `/maxkeep:start` turns it on again.
 
-**There is no uninstall command yet.** To remove MAXME completely, keep to this
+**There is no uninstall command yet.** To remove MaxKeep completely, keep to this
 order:
 
 1. Turn it off in each project where it is on, and turn your own rules off with
-   `/maxme:personal`.
+   `/maxkeep:personal`.
    Otherwise Claude Code keeps loading the rule files. `~/.maxme/trusted` lists the
    projects you turned on or trusted.
 2. Remove the plugin and its marketplace, in Claude Code:
-   `/plugin uninstall maxme@maxme`, then `/plugin marketplace remove maxme`.
-   Skip the second one if you installed MAXME Watch from here too, because it would
+   `/plugin uninstall maxkeep@maxme`, then `/plugin marketplace remove maxme`.
+   Skip the second one if you installed MaxWatch from here too, because it would
    remove that as well.
    An unused copy of the plugin can stay behind in Claude Code's own cache.
-3. If you ever ran `maxme init` without the plugin, open
+3. If you ever ran `maxkeep init` without the plugin, open
    `~/.claude/settings.json` and delete the four hooks whose command contains
    `maxme.mjs`. They are under `PreToolUse`, `PostToolUse`, `SessionEnd` and
    `InstructionsLoaded`. Leave your other hooks.
-4. If you built it from source and ran `npm link`: `npm uninstall -g maxme`.
+4. If you built it from source and ran `npm link`: `npm uninstall -g maxkeep`.
 5. Delete `~/.maxme/`. It holds your accepted preferences and lessons, so copy
    those first if you want them. A build from source may also have made
    `~/.config/maxme/`.
@@ -282,7 +305,7 @@ that file is missing, Claude Code blocks every tool call, in every project.
 
 ## Codex and Cursor
 
-> **This is new and comes with the next beta.** The Codex part was tried in Codex 0.180,
+> **This is new.** The Codex part was tried in Codex 0.180,
 > with a stand-in for the model. The Cursor part follows its documentation and hasn't been
 > tried in the app yet. Cursor's product is now called Grok Build.
 
@@ -295,21 +318,21 @@ The same plugin works in these apps, with less than in Claude Code:
 | Approved rules | each loads when it is needed | all at the start of a session, up to about 9,000 characters. The rest is named, for `recall` | the same as Codex |
 | `recall`, `propose`, `handoff` | yes | yes | not tried |
 | Turning on, reviewing | in a form | in a form, or in a terminal | in a terminal |
-| `/maxme:dream` | yes | not in Codex itself, but in Claude Code it reads the project's Codex sessions too | no |
-| `/maxme:tidy`, `/maxme:automatic`, the log of loaded rules | yes | no | no |
+| `/maxkeep:dream` | yes | not in Codex itself, but in Claude Code it reads the project's Codex sessions too | no |
+| `/maxkeep:tidy`, `/maxkeep:automatic`, the log of loaded rules | yes | no | no |
 
 To install it in Codex:
 
 ```bash
-codex plugin marketplace add maxme-dev/maxme-keep
-codex plugin add maxme@maxme
+codex plugin marketplace add maxme-dev/maxkeep
+codex plugin add maxkeep@maxme
 ```
 
-Start Codex, type `/hooks` and trust the MAXME hooks. **Until you do, Codex skips them
+Start Codex, type `/hooks` and trust the MaxKeep hooks. **Until you do, Codex skips them
 silently and nothing is checked.** After an update you may have to trust them again.
-Then type `maxme start` as a message, and a form asks if you want to turn MAXME on. In the
-same way, `maxme review` shows the rules that wait for you, and `maxme retire R-001`,
-`maxme personal` and `maxme off` do what they do in Claude Code. A form opens only when
+Then type `maxkeep start` as a message, and a form asks if you want to turn MaxKeep on. In the
+same way, `maxkeep review` shows the rules that wait for you, and `maxkeep retire R-001`,
+`maxkeep personal` and `maxkeep off` do what they do in Claude Code. A form opens only when
 you typed one of these as the whole message, so Codex can't open one by itself.
 
 Codex hides the end of a long text in a small window without saying so. That is why a long
@@ -318,7 +341,7 @@ review comes in short pages there. Each one says at the top which last line you 
 The gate also stops Codex from turning the plugin or its hooks off in `config.toml`.
 Other changes to that file go through if they are made as a file edit, not by a command.
 
-`/maxme:dream` only takes your own words from a Codex session. The prompt of `codex exec` or
+`/maxkeep:dream` only takes your own words from a Codex session. The prompt of `codex exec` or
 of another agent doesn't count as yours. `recall` doesn't search Codex sessions yet.
 
 In these apps, the approved rules and what `recall` finds go to the company behind the
@@ -327,29 +350,29 @@ app, and that includes your own rules for every project if you turned them on.
 ## If something goes wrong
 
 - **Every command is blocked.** The message says why. Often `rules.yaml` has a
-  mistake: fix the file. If you use MAXME without the plugin, its folder may have
-  moved: install it again and run `maxme init`.
-- **A rule wasn't added automatically.** `/maxme:review` says why, next to the rule.
+  mistake: fix the file. If you use MaxKeep without the plugin, its folder may have
+  moved: install it again and run `maxkeep init`.
+- **A rule wasn't added automatically.** `/maxkeep:review` says why, next to the rule.
 - **Claude doesn't have the `propose` tool.** Check that the plugin is on in
   `/plugin`, then start a new session. Without the plugin, check that
-  `maxme --version` works in a new terminal.
-- **You aren't sure what is wrong.** `maxme self-test` checks the installation. It
+  `maxkeep --version` works in a new terminal.
+- **You aren't sure what is wrong.** `maxkeep self-test` checks the installation. It
   needs no login.
 - **The tools are listed twice.** The project was set up before you installed the
-  plugin. Delete the `maxme` entry from its `.mcp.json`.
+  plugin. Delete the `maxkeep` entry, or an older `maxme` one, from its `.mcp.json`.
 
 ## Moving from EchoMem
 
 **This needs a build from source** ([CONTRIBUTING.md](CONTRIBUTING.md#set-up)). It
 runs a model, and the plugin never starts one, so the plugin can't import.
 
-`maxme import echomem <export.json>` goes once through an EchoMem export: a JSON
+`maxkeep import echomem <export.json>` goes once through an EchoMem export: a JSON
 list in which each memory has a `title`, a `text`, and if known an `id` and a `time`.
 
 - Haiku picks the preferences and lessons that hold in every project, in your own
   Claude Code. Each pick has to quote its memory. What one of your projects already
   has, and what you rejected before, is left out.
-- They wait for you in `maxme personal review`. Nothing is in force before that. Two
+- They wait for you in `maxkeep personal review`. Nothing is in force before that. Two
   runs don't pick exactly the same, so look at the list yourself.
 - The history of your projects isn't proposed. A copy of all memories, without secrets,
   goes to `~/.maxme/history/`, and `recall` searches it when you ask about all your

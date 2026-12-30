@@ -4,7 +4,7 @@ import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { BIN, ENV, STORAGE_DIR } from "../src/brand.js";
+import { ENV, FILES, STORAGE_DIR } from "../src/brand.js";
 import { handleInstructionsLoaded } from "../src/hooks/instructions-loaded.js";
 import { LOG_LIMIT, loadLogPath } from "../src/storage/load-log.js";
 import { makeStorage } from "./storage-helper.js";
@@ -16,7 +16,7 @@ afterEach(() => rmSync(dir, { recursive: true, force: true, maxRetries: 10, retr
 
 const event = (over: object = {}) => ({
   session_id: "s-1", cwd: dir, hook_event_name: "InstructionsLoaded", memory_type: "Project",
-  file_path: join(dir, ".claude", "rules", BIN, "G-001.md"), load_reason: "session_start", ...over,
+  file_path: join(dir, ".claude", "rules", FILES, "G-001.md"), load_reason: "session_start", ...over,
 });
 const lines = () => (existsSync(loadLogPath(dir)) ? readFileSync(loadLogPath(dir), "utf-8").trim().split("\n").map((l) => JSON.parse(l)) : []);
 
@@ -31,7 +31,7 @@ describe("the log of loaded rules", () => {
   });
 
   it("leaves out every other instruction file", () => {
-    for (const f of ["CLAUDE.md", ".claude/rules/mine.md", `.claude/rules/${BIN}/notes.md`, `.claude/rules/${BIN}/sub/R-001.md`, `rules/${BIN}/R-001.md`]) {
+    for (const f of ["CLAUDE.md", ".claude/rules/mine.md", `.claude/rules/${FILES}/notes.md`, `.claude/rules/${FILES}/sub/R-001.md`, `rules/${FILES}/R-001.md`]) {
       handleInstructionsLoaded(event({ file_path: join(dir, f) }));
     }
     assert.deepEqual(lines(), []);
@@ -39,7 +39,7 @@ describe("the log of loaded rules", () => {
 
   it("writes in the project the rule belongs to, and only if the app is on there", () => {
     const other = join(dir, "packages", "web");
-    const file_path = join(other, ".claude", "rules", BIN, "R-002.md");
+    const file_path = join(other, ".claude", "rules", FILES, "R-002.md");
     handleInstructionsLoaded(event({ file_path }));
     assert.equal(existsSync(join(other, STORAGE_DIR)), false);
     makeStorage(other);
@@ -77,7 +77,7 @@ describe("the log of loaded rules", () => {
 });
 
 describe("rules that loaded before Claude Code listened to the plugin", () => {
-  const rule = (id: string) => join(dir, ".claude", "rules", BIN, `${id}.md`);
+  const rule = (id: string) => join(dir, ".claude", "rules", FILES, `${id}.md`);
   const record = (at: string, files: string[], over: object = {}) =>
     JSON.stringify({ type: "attachment", timestamp: at, sessionId: "s-1", isSidechain: false, attachment: { type: "instructions", files: files.map((path) => ({ path, type: "Project", content: "x" })) }, ...over });
   /** Ends a session whose file has these lines. */

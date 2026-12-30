@@ -1,41 +1,52 @@
 # Changelog
 
-## Unreleased
+## [0.7.0-beta.2] - DATE
 
-- New licence: the Sustainable Use License instead of MIT. MAXME Keep stays free to use,
+- **MAXME Keep is now MaxKeep.** To move over, type `/plugin marketplace update maxme` in
+  Claude Code, then `/reload-plugins`. Without the second line, the first session after an
+  update can run without the plugin, and so without the safety gate. Three things change:
+  - The commands start with `/maxkeep:`, so `/maxme:review` is now `/maxkeep:review`. The old
+    ones stop working.
+  - The install name is `maxkeep@maxme`. In a terminal the command is `maxkeep`, and `maxme`
+    still works there.
+  - If you allowed one of the plugin's tools yourself, such as
+    `mcp__plugin_maxme_maxme__recall`, allow it again under
+    `mcp__plugin_maxkeep_maxkeep__recall`.
+
+  Your rules, settings and the folders they are in, `.maxme/` and `.claude/rules/maxme/`,
+  stay as they are.
+
+- New licence: the Sustainable Use License instead of MIT. MaxKeep stays free to use,
   also at work, but nobody may sell it. The parts from AXME Code and everything published
   before this change stay under MIT.
-- The plugin is now called **MAXME Keep** where people see a name. The install name
-  stays `maxme`, and so do the commands, files and settings. If you have it, you don't
-  need to do anything.
-- The repo is now `maxme-dev/maxme-keep`. The old address, `maxme-dev/maxme`, forwards to
-  it, also in the install line, so you don't need to do anything.
-- The marketplace also offers [MAXME Watch](https://github.com/maxme-dev/maxme-watch), a
+- The repo is now `maxme-dev/maxkeep`. The old addresses forward to it, also in the install
+  line, so you don't need to do anything.
+- The marketplace also offers [MaxWatch](https://github.com/maxme-dev/maxwatch), a
   separate plugin.
 
 ### Added
 
-- **Approving no longer needs a terminal** in the Claude app. `/maxme:review` opens
+- **Approving no longer needs a terminal** in the Claude app. `/maxkeep:review` opens
   one short form with a list for each kind of proposal, so that you can accept new rules
   together or go through them one by one. No choice is filled in for you.
-  `/maxme:start` and `/maxme:off` ask in a form too. New are `/maxme:retire` and
-  `/maxme:personal`. The answers go straight to the plugin and never through Claude.
+  `/maxkeep:start` and `/maxkeep:off` ask in a form too. New are `/maxkeep:retire` and
+  `/maxkeep:personal`. The answers go straight to the plugin and never through Claude.
   The terminal commands still work, and the terminal version of Claude Code, which cuts
   off long forms, still gives you the line for the review.
 - The gate blocks Claude from opening these forms or answering them for you.
-- **Rules without asking, if you want.** After `/maxme:automatic`, rules that Claude
+- **Rules without asking, if you want.** After `/maxkeep:automatic`, rules that Claude
   suggests while you work are added when plain code finds your own words behind them and
   no reason to ask. A rule that says more than you did always asks, and so does one from
   a script. The next session shows them (in the Claude app, Claude tells you in its first
-  reply), and `/maxme:review` lets you approve, change or remove each one. Safety rules
+  reply), and `/maxkeep:review` lets you approve, change or remove each one. Safety rules
   and changes to rules you have always ask. It goes back to asking when you keep less
   than 75% of the last 20. It is off by default.
 - **First steps towards Codex and Cursor** (Cursor's product is now called Grok Build).
   The same plugin sees which app it runs in. In Codex, the gate checks commands and
   file changes, your approved rules are given at the start of a session, and `recall`,
-  `propose` and `handoff` work. Type `maxme start` or `maxme review` there, and a form opens.
+  `propose` and `handoff` work. Type `maxkeep start` or `maxkeep review` there, and a form opens.
   Codex can't open one by itself, or turn the plugin off in its own settings file.
-  `/maxme:dream` in Claude Code also reads the project's Codex sessions, and sends them to
+  `/maxkeep:dream` in Claude Code also reads the project's Codex sessions, and sends them to
   Anthropic like its own. It was tried in Codex 0.180 with a stand-in for the model. The
   part for Cursor follows its documentation and has not been tried in the app. See the
   [guide](GUIDE.md#codex-and-cursor).
@@ -53,7 +64,7 @@
   one could be cut off if the connection closed at that moment.
 - In the terminal, `r` rejects a proposal and nothing else. Replacing a rule is now `p`.
 
-- `maxme log` also shows the rules that loaded at the start of a session in script
+- `maxkeep log` also shows the rules that loaded at the start of a session in script
   mode (`claude -p`). There, Claude Code can load them before it runs the plugin's
   hooks. They are added when the session ends, from the file that Claude Code keeps
   about it, so not with `--no-session-persistence`.

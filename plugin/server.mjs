@@ -1,14 +1,39 @@
 import {
+  ACTIONS,
+  CutOffError,
+  inPages,
+  inTerminalVersion,
+  required,
+  runForPerson,
+  showsWhole,
+  takeAsked
+} from "./chunks/chunk-RJJ5R3C5.mjs";
+import "./chunks/chunk-NZNDTXKW.mjs";
+import "./chunks/chunk-7XO472EW.mjs";
+import "./chunks/chunk-DPEVNF5M.mjs";
+import "./chunks/chunk-NID7WYF2.mjs";
+import "./chunks/chunk-LKZA26L3.mjs";
+import "./chunks/chunk-2BMF3R5U.mjs";
+import "./chunks/chunk-3HFKX7S2.mjs";
+import {
+  addAutomatically
+} from "./chunks/chunk-3F6ZAFR3.mjs";
+import "./chunks/chunk-JQ3R7ONK.mjs";
+import {
+  automaticIsOn
+} from "./chunks/chunk-6YF6HCBZ.mjs";
+import {
   addStep,
   finishSession,
   lockQueue,
   queueEndedSession,
   queueOrphanSessions,
   readTo,
+  readableFiles,
   toInbox,
   waitingSessions
-} from "./chunks/chunk-U42LHE7B.mjs";
-import "./chunks/chunk-WEFFVYSG.mjs";
+} from "./chunks/chunk-5DOZMGTU.mjs";
+import "./chunks/chunk-5WYI5UFI.mjs";
 import {
   CallToolRequestSchema,
   CallToolResultSchema,
@@ -58,8 +83,40 @@ import {
   detectWorkspace
 } from "./chunks/chunk-CCQ3YCOE.mjs";
 import {
+  matchCount,
+  needed,
+  readPastSession,
+  searchSessions,
+  snippet,
   waitingProposals
-} from "./chunks/chunk-6I7WVSP7.mjs";
+} from "./chunks/chunk-RYVGP2UE.mjs";
+import "./chunks/chunk-2WHR6MCM.mjs";
+import {
+  approvedEntries,
+  findApproved,
+  isPersonalKind,
+  listScopedDecisions,
+  listScopedMemories,
+  personalEntries,
+  sameFamily
+} from "./chunks/chunk-P5A45SAK.mjs";
+import {
+  checkText,
+  clean,
+  isAutomatic,
+  isProjectPath,
+  localDate,
+  oneLine,
+  personalIsOn,
+  repairArguments,
+  requireText
+} from "./chunks/chunk-WNF3V5W2.mjs";
+import {
+  isOn,
+  projectAt
+} from "./chunks/chunk-2WDNZVLR.mjs";
+import "./chunks/chunk-DACRIX4P.mjs";
+import "./chunks/chunk-LEFYAKYC.mjs";
 import {
   clearClaudeSessionMapping,
   clearLegacyActiveSession,
@@ -69,68 +126,52 @@ import {
   isPidAlive,
   listClaudeSessionMappings,
   loadSession
-} from "./chunks/chunk-RBSA5MZF.mjs";
+} from "./chunks/chunk-DFOMS6PO.mjs";
 import {
   addToInbox,
+  blockId,
   isRejected,
-  readAnswers
-} from "./chunks/chunk-UZKQGYBY.mjs";
+  readAnswers,
+  readSession,
+  renderParts
+} from "./chunks/chunk-LYLELYCV.mjs";
+import {
+  findSecret
+} from "./chunks/chunk-NIKN5KPI.mjs";
 import {
   logEvent
-} from "./chunks/chunk-HDCNQS2N.mjs";
-import "./chunks/chunk-SZTH6YD2.mjs";
-import "./chunks/chunk-IG2HWB3L.mjs";
-import {
-  approvedEntries,
-  findApproved,
-  isPersonalKind,
-  listScopedDecisions,
-  listScopedMemories,
-  personalEntries,
-  sameFamily
-} from "./chunks/chunk-3XOZBADA.mjs";
-import {
-  checkText,
-  clean,
-  findSecret,
-  isProjectPath,
-  localDate,
-  oneLine,
-  personalIsOn,
-  redactSecrets,
-  repairArguments,
-  requireText
-} from "./chunks/chunk-ZJJAU63M.mjs";
-import {
-  isOn,
-  projectAt
-} from "./chunks/chunk-MTXSS2MU.mjs";
-import "./chunks/chunk-UJZ5ELMS.mjs";
+} from "./chunks/chunk-7JWD5WFV.mjs";
+import "./chunks/chunk-TOTZBVY5.mjs";
 import {
   readConfig
-} from "./chunks/chunk-B5HZIK3A.mjs";
+} from "./chunks/chunk-JIV6GFMR.mjs";
 import {
   APP_VERSION
-} from "./chunks/chunk-LEXWVZLY.mjs";
+} from "./chunks/chunk-JZ26DZMD.mjs";
 import "./chunks/chunk-LNTKUHOU.mjs";
 import {
+  howTo,
   howToIn,
-  isPluginCopy
-} from "./chunks/chunk-LMGET7CT.mjs";
-import "./chunks/chunk-WRAB3NTU.mjs";
-import {
-  BIN,
-  ENV,
-  GATE_MARKER,
-  PRODUCT,
-  STORAGE_DIR
-} from "./chunks/chunk-SPPRDQP3.mjs";
+  isPluginCopy,
+  terminalLine
+} from "./chunks/chunk-QQWBCUXM.mjs";
+import "./chunks/chunk-GWIXZRR5.mjs";
 import {
   atomicWrite,
   ensureDir,
   readJson,
   readSafe
 } from "./chunks/chunk-LR3JQIFO.mjs";
+import {
+  hostApp
+} from "./chunks/chunk-W2VXCJCX.mjs";
+import {
+  BIN,
+  ENV,
+  GATE_MARKER,
+  PRODUCT,
+  STORAGE_DIR
+} from "./chunks/chunk-YAFGQ22W.mjs";
 import {
   ZodFirstPartyTypeKind,
   objectType
@@ -456,8 +497,8 @@ var require_dist = __commonJS({
         return ajv;
       }
       const [formats, exportName] = opts.mode === "fast" ? [formats_1.fastFormats, fastName] : [formats_1.fullFormats, fullName];
-      const list2 = opts.formats || formats_1.formatNames;
-      addFormats(ajv, list2, formats, exportName);
+      const list = opts.formats || formats_1.formatNames;
+      addFormats(ajv, list, formats, exportName);
       if (opts.keywords)
         (0, limit_1.default)(ajv);
       return ajv;
@@ -469,11 +510,11 @@ var require_dist = __commonJS({
         throw new Error(`Unknown format "${name}"`);
       return f;
     };
-    function addFormats(ajv, list2, fs, exportName) {
+    function addFormats(ajv, list, fs, exportName) {
       var _a;
       var _b;
       (_a = (_b = ajv.opts.code).formats) !== null && _a !== void 0 ? _a : _b.formats = (0, codegen_1._)`require("ajv-formats/dist/formats").${exportName}`;
-      for (const f of list2)
+      for (const f of list)
         ajv.addFormat(f, fs[f]);
     }
     module.exports = exports = formatsPlugin;
@@ -483,8 +524,8 @@ var require_dist = __commonJS({
 });
 
 // src/server.ts
-import { join as join5 } from "node:path";
-import { existsSync as existsSync2 } from "node:fs";
+import { join as join4 } from "node:path";
+import { existsSync } from "node:fs";
 
 // node_modules/zod/v4/mini/schemas.js
 var ZodMiniType = /* @__PURE__ */ $constructor("ZodMiniType", (inst, def) => {
@@ -1635,7 +1676,7 @@ function parseObjectDef(def, refs) {
     type: "object",
     properties: {}
   };
-  const required2 = [];
+  const required3 = [];
   const shape = def.shape();
   for (const propName in shape) {
     let propDef = shape[propName];
@@ -1662,11 +1703,11 @@ function parseObjectDef(def, refs) {
     }
     result.properties[propName] = parsedDef;
     if (!propOptional) {
-      required2.push(propName);
+      required3.push(propName);
     }
   }
-  if (required2.length) {
-    result.required = required2;
+  if (required3.length) {
+    result.required = required3;
   }
   const additionalProperties = decideAdditionalProperties(def, refs);
   if (additionalProperties !== void 0) {
@@ -2565,7 +2606,7 @@ var Protocol = class {
           return;
         }
         const pollInterval = task2.pollInterval ?? this._options?.defaultTaskPollInterval ?? 1e3;
-        await new Promise((resolve3) => setTimeout(resolve3, pollInterval));
+        await new Promise((resolve2) => setTimeout(resolve2, pollInterval));
         options?.signal?.throwIfAborted();
       }
     } catch (error) {
@@ -2582,7 +2623,7 @@ var Protocol = class {
    */
   request(request, resultSchema, options) {
     const { relatedRequestId, resumptionToken, onresumptiontoken, task, relatedTask } = options ?? {};
-    return new Promise((resolve3, reject) => {
+    return new Promise((resolve2, reject) => {
       const earlyReject = (error) => {
         reject(error);
       };
@@ -2660,7 +2701,7 @@ var Protocol = class {
           if (!parseResult.success) {
             reject(parseResult.error);
           } else {
-            resolve3(parseResult.data);
+            resolve2(parseResult.data);
           }
         } catch (error) {
           reject(error);
@@ -2922,12 +2963,12 @@ var Protocol = class {
       }
     } catch {
     }
-    return new Promise((resolve3, reject) => {
+    return new Promise((resolve2, reject) => {
       if (signal.aborted) {
         reject(new McpError(ErrorCode.InvalidRequest, "Request cancelled"));
         return;
       }
-      const timeoutId = setTimeout(resolve3, interval);
+      const timeoutId = setTimeout(resolve2, interval);
       signal.addEventListener("abort", () => {
         clearTimeout(timeoutId);
         reject(new McpError(ErrorCode.InvalidRequest, "Request cancelled"));
@@ -4067,7 +4108,7 @@ var McpServer = class {
     let task = createTaskResult.task;
     const pollInterval = task.pollInterval ?? 5e3;
     while (task.status !== "completed" && task.status !== "failed" && task.status !== "cancelled") {
-      await new Promise((resolve3) => setTimeout(resolve3, pollInterval));
+      await new Promise((resolve2) => setTimeout(resolve2, pollInterval));
       const updatedTask = await extra.taskStore.getTask(taskId);
       if (!updatedTask) {
         throw new McpError(ErrorCode.InternalError, `Task ${taskId} not found during polling`);
@@ -4731,12 +4772,12 @@ var StdioServerTransport = class {
     this.onclose?.();
   }
   send(message) {
-    return new Promise((resolve3) => {
+    return new Promise((resolve2) => {
       const json = serializeMessage(message);
       if (this._stdout.write(json)) {
-        resolve3();
+        resolve2();
       } else {
-        this._stdout.once("drain", resolve3);
+        this._stdout.once("drain", resolve2);
       }
     });
   }
@@ -4744,8 +4785,8 @@ var StdioServerTransport = class {
 
 // src/tools/agent-tools.ts
 import { randomUUID } from "node:crypto";
-import { homedir as homedir3 } from "node:os";
-import { isAbsolute as isAbsolute2, join as join4, resolve as resolve2 } from "node:path";
+import { homedir as homedir2 } from "node:os";
+import { isAbsolute, join as join3, resolve } from "node:path";
 
 // src/history/old-memories.ts
 import { homedir } from "node:os";
@@ -4760,265 +4801,21 @@ var oldMemories = () => {
   }
 };
 
-// src/history/past-sessions.ts
-import { readdirSync, readFileSync, realpathSync, statSync } from "node:fs";
-import { homedir as homedir2 } from "node:os";
-import { basename, isAbsolute, join as join2, relative, resolve } from "node:path";
-
-// src/audit/transcript-copy.ts
-var RESULT_HEAD = 1e3;
-var RESULT_TAIL = 500;
-var ERROR_MAX = 8e3;
-var COMMAND_MAX = 2e3;
-var LINE_MAX = 1500;
-var PART_MAX = 4e4;
-function readSession(jsonl) {
-  const blocks = [];
-  const questionIds = /* @__PURE__ */ new Set();
-  jsonl.split("\n").forEach((raw, i) => {
-    if (!raw.trim()) return;
-    let event;
-    try {
-      event = JSON.parse(raw);
-    } catch {
-      return;
-    }
-    for (const [speaker, text] of eventText(event, questionIds)) {
-      const clean2 = trim(speaker, cleanText(text));
-      if (clean2) blocks.push({ line: i + 1, speaker, text: clean2 });
-    }
-  });
-  return blocks;
-}
-function* eventText(event, questionIds) {
-  if (event.type === "attachment" && event.attachment?.type === "queued_command") {
-    const { prompt, commandMode } = event.attachment;
-    const text = typeof prompt === "string" ? prompt : joinText(prompt);
-    yield [commandMode === "prompt" && !isAutomated(text) ? "user" : "notice", text];
-    return;
-  }
-  if (event.type !== "user" && event.type !== "assistant") return;
-  const content = event.message?.content;
-  const blocks = typeof content === "string" ? [{ type: "text", text: content }] : Array.isArray(content) ? content : [];
-  for (const b of blocks) {
-    if (b.type === "text") {
-      if (event.type === "assistant") {
-        yield ["assistant", String(b.text ?? "")];
-        continue;
-      }
-      const text = String(b.text ?? "").replace(/<system-reminder>[\s\S]*?<\/system-reminder>/g, "");
-      const origin = event.origin?.kind;
-      const typed2 = !event.isMeta && !event.isCompactSummary && (origin === "human" ? !/^\s*<(?:local-)?command-/.test(text) : !origin && !isAutomated(text));
-      yield [typed2 ? "user" : "notice", text];
-    } else if (b.type === "tool_use") {
-      if (b.name === "AskUserQuestion") questionIds.add(b.id);
-      yield ["command", `${b.name} ${toolInput(b.input)}`];
-    } else if (b.type === "tool_result") {
-      const text = typeof b.content === "string" ? b.content : joinText(b.content);
-      if (b.is_error) yield ["error", text];
-      else if (questionIds.has(b.tool_use_id)) yield ["user", text];
-      else yield ["result", text];
-    }
-  }
-}
-var joinText = (content) => Array.isArray(content) ? content.map((c) => typeof c?.text === "string" ? c.text : "").filter(Boolean).join("\n") : "";
-function isAutomated(text) {
-  return /^\s*(?:<[a-z][\w-]*>|\[(?:SYSTEM NOTIFICATION|Request interrupted|Cross-session)|Caveat:|This session is being continued from|Another Claude session sent)/i.test(text);
-}
-function toolInput(input) {
-  if (!input || typeof input !== "object") return "";
-  return Object.entries(input).map(([k, v]) => `${k}: ${typeof v === "string" ? v : JSON.stringify(v)}`).join("\n");
-}
-var cleanText = (text) => redactSecrets(removePrivate(text)).trim();
-function removePrivate(text) {
-  return text.replace(/<private>[\s\S]*?(?:<\/private>|$)/gi, "[PRIVATE]");
-}
-function trim(speaker, text) {
-  if (speaker === "command") return text.length > COMMAND_MAX ? `${text.slice(0, COMMAND_MAX)} [cut]` : text;
-  if (speaker === "error") return middleCut(text, ERROR_MAX - RESULT_TAIL, RESULT_TAIL);
-  if (speaker === "result" || speaker === "notice") return middleCut(text, RESULT_HEAD, RESULT_TAIL);
-  return text;
-}
-function middleCut(text, head, tail) {
-  if (text.length <= head + tail) return text;
-  return `${text.slice(0, head)}
-[... ${text.length - head - tail} characters cut ...]
-${text.slice(-tail)}`;
-}
-var blockId = (line) => `B${line}`;
-function renderParts(blocks) {
-  const parts = [];
-  let part = "";
-  for (const b of blocks) {
-    const text = `[${blockId(b.line)}] ${b.speaker.toUpperCase()}: ${b.text}
-
-`.replace(new RegExp(`[^\\n]{${LINE_MAX}}`, "g"), "$&\n");
-    for (let at = 0; at < text.length; at += PART_MAX) {
-      const piece = text.slice(at, at + PART_MAX);
-      if (part && part.length + piece.length > PART_MAX) {
-        parts.push(part);
-        part = "";
-      }
-      part += piece;
-    }
-  }
-  if (part) parts.push(part);
-  return parts;
-}
-
-// src/history/past-sessions.ts
-var TIME_LIMIT_MS = 2e4;
-var MOST_SESSIONS = 40;
-var SNIPPET = 320;
-function sessionFolders() {
-  const all = [process.env.CLAUDE_CONFIG_DIR, join2(homedir2(), ".claude")].filter((d) => !!d).map((d) => join2(d, "projects"));
-  return [...new Set(all.flatMap((d) => {
-    try {
-      return [realpathSync(d)];
-    } catch {
-      return [];
-    }
-  }))];
-}
-var folderName = (path) => path.replace(/[^A-Za-z0-9]/g, "-").slice(0, 200);
-function sessionFiles(project) {
-  const names = project ? [...new Set([project, real(project)].map(folderName))] : [];
-  return sessionFolders().flatMap((root) => list(root).filter((d) => !project || names.some((n) => d.startsWith(n))).flatMap((d) => list(join2(root, d)).filter((f) => f.endsWith(".jsonl")).flatMap((f) => {
-    const path = join2(root, d, f);
-    const s = statSync(path, { throwIfNoEntry: false });
-    return s?.isFile() ? [{ path, id: basename(f, ".jsonl"), mtime: s.mtimeMs }] : [];
-  }))).sort((a, b) => b.mtime - a.mtime);
-}
-var list = (dir) => {
-  try {
-    return readdirSync(dir);
-  } catch {
-    return [];
-  }
-};
-var real = (path) => {
-  try {
-    return realpathSync(path);
-  } catch {
-    return resolve(path);
-  }
-};
-var within = (path, dir) => {
-  const r = relative(dir, path);
-  return r === "" || !r.startsWith("..") && !isAbsolute(r);
-};
-function foldersOf(file) {
-  const out = /* @__PURE__ */ new Set();
-  const key = '"cwd":"';
-  for (let at = file.indexOf(key); at >= 0; at = file.indexOf(key, at + 1)) {
-    const end = file.indexOf('"', at + key.length);
-    if (end < 0) break;
-    try {
-      out.add(JSON.parse(file.toString("utf-8", at + key.length - 1, end + 1)));
-    } catch {
-    }
-  }
-  return [...out];
-}
-var leftOut = () => readConfig(homedir2()).historySkip.flatMap((d) => [.../* @__PURE__ */ new Set([resolve(d), real(d)])]);
-var typesOf = (line) => /"type":"(?:user|assistant|attachment)"/.test(line);
-function messagesOf(file, wanted = () => true) {
-  const lines = file.toString("utf-8").split("\n");
-  const kept = lines.map((l) => typesOf(l) && (l.includes('"AskUserQuestion"') || wanted(l)) ? l : "");
-  return readSession(kept.join("\n")).flatMap((b) => {
-    const text = b.speaker === "assistant" ? b.text : b.speaker === "user" || b.speaker === "notice" ? typed(b) : "";
-    if (!text.trim()) return [];
-    const at = /"timestamp":"([^"]+)"/.exec(lines[b.line - 1])?.[1] ?? "";
-    return [{ line: b.line, who: b.speaker === "assistant" ? "claude" : "user", text: clean(text), at }];
-  });
-}
-function typed({ speaker, text }) {
-  if (text.startsWith("<wake")) return [...text.matchAll(/<message\b[^>]*\btrust="principal"[^>]*>([\s\S]*?)<\/message>/g)].map((m) => m[1]).join("\n");
-  return speaker === "user" ? text : "";
-}
-var matcher = (word) => new RegExp(`(?<![\\p{L}\\p{N}])${word}${word.length >= 4 ? "" : "(?![\\p{L}\\p{N}])"}`, "iu");
-var needed = (words) => Math.max(1, Math.ceil(words.length * 0.6));
-var matchCount = (text, words) => words.filter((w) => matcher(w).test(text)).length;
-function searchSessions(project, words, opts = {}) {
-  const skip = leftOut();
-  const here = [.../* @__PURE__ */ new Set([resolve(project), real(project)])];
-  if (!opts.everywhere && here.some((h) => skip.some((d) => within(h, d)))) return { hits: [], searched: 0, notReached: 0, skippedProject: true };
-  const tests = words.map(matcher);
-  const need = needed(words);
-  const spellings = words.map((w) => [.../* @__PURE__ */ new Set([w, w[0].toUpperCase() + w.slice(1), w.toUpperCase()])]);
-  const mayMatch = (file) => spellings.filter((s) => s.some((v) => file.includes(v))).length >= need;
-  const count = (text) => tests.filter((t) => t.test(text)).length;
-  const files = sessionFiles(opts.everywhere ? void 0 : project).filter((f) => f.id !== opts.except);
-  const end = performance.now() + (opts.timeLimitMs ?? TIME_LIMIT_MS);
-  const hits = [];
-  const said = /* @__PURE__ */ new Set();
-  let searched = 0;
-  for (const f of files) {
-    if (performance.now() > end) break;
-    searched++;
-    let file;
-    try {
-      file = readFileSync(f.path);
-    } catch {
-      continue;
-    }
-    if (!mayMatch(file)) continue;
-    const folders = foldersOf(file);
-    if (folders.some((c) => skip.some((d) => within(c, d)))) continue;
-    if (!opts.everywhere && !folders.some((c) => here.some((h) => within(c, h)))) continue;
-    let best;
-    let n = 0;
-    for (const m of messagesOf(file, (line) => count(line) >= need)) {
-      const found = count(m.text);
-      const key = oneLine(m.text);
-      if (found < need || said.has(key)) continue;
-      said.add(key);
-      n++;
-      const score2 = found * 2 + (m.who === "user" ? 1 : 0);
-      if (!best || score2 > best.score) best = { m, score: score2 };
-    }
-    if (best) hits.push({ id: f.id, project: folders[0] ?? "", best: best.m, score: best.score, count: n });
-  }
-  const last = files[searched - 1];
-  return {
-    hits: hits.sort((a, b) => b.score - a.score || b.best.at.localeCompare(a.best.at)).slice(0, MOST_SESSIONS),
-    searched,
-    notReached: files.length - searched,
-    ...last ? { oldestSearched: localDate(new Date(last.mtime)) } : {}
-  };
-}
-function snippet(text, words) {
-  const flat = oneLine(text);
-  if (flat.length <= SNIPPET) return flat;
-  const first = Math.min(...words.map((w) => flat.search(matcher(w))).filter((i) => i >= 0), flat.length);
-  const from = Math.max(0, Math.min(first - 80, flat.length - SNIPPET));
-  return `${from ? "\u2026" : ""}${flat.slice(from, from + SNIPPET).trim()}${from + SNIPPET < flat.length ? "\u2026" : ""}`;
-}
-function readPastSession(id, fromLine = 1) {
-  const f = /^[\w-]{8,}$/.test(id) ? sessionFiles().find((x) => x.id.startsWith(id)) : void 0;
-  if (!f) return null;
-  const file = readFileSync(f.path);
-  const folders = foldersOf(file);
-  const skip = leftOut();
-  if (folders.some((c) => skip.some((d) => within(c, d)))) return null;
-  return { project: folders[0] ?? "", messages: messagesOf(file).filter((m) => m.line >= fromLine) };
-}
-
 // src/storage/plans.ts
-import { readdirSync as readdirSync2, unlinkSync } from "node:fs";
-import { join as join3 } from "node:path";
+import { readdirSync, unlinkSync } from "node:fs";
+import { join as join2 } from "node:path";
 var PLANS_DIR = "plans";
 function plansRoot(projectPath2) {
-  return join3(projectPath2, STORAGE_DIR, PLANS_DIR);
+  return join2(projectPath2, STORAGE_DIR, PLANS_DIR);
 }
 var HANDOFF_RETENTION = 5;
 function writeHandoff(projectPath2, handoff) {
   ensureDir(plansRoot(projectPath2));
   const content = formatHandoff(handoff);
-  atomicWrite(join3(plansRoot(projectPath2), "handoff.md"), content);
+  atomicWrite(join2(plansRoot(projectPath2), "handoff.md"), content);
   if (handoff.sessionId) {
     const shortId = handoff.sessionId.slice(0, 8);
-    atomicWrite(join3(plansRoot(projectPath2), `handoff-${shortId}.md`), content);
+    atomicWrite(join2(plansRoot(projectPath2), `handoff-${shortId}.md`), content);
     cleanupOldHandoffs(projectPath2);
   }
 }
@@ -5052,10 +4849,10 @@ function formatHandoff(h) {
 function cleanupOldHandoffs(projectPath2) {
   try {
     const dir = plansRoot(projectPath2);
-    const files = readdirSync2(dir).filter((f) => f.startsWith("handoff-") && f.endsWith(".md")).sort().reverse();
+    const files = readdirSync(dir).filter((f) => f.startsWith("handoff-") && f.endsWith(".md")).sort().reverse();
     for (const f of files.slice(HANDOFF_RETENTION)) {
       try {
-        unlinkSync(join3(dir, f));
+        unlinkSync(join2(dir, f));
       } catch {
       }
     }
@@ -5063,7 +4860,7 @@ function cleanupOldHandoffs(projectPath2) {
   }
 }
 function readHandoff(projectPath2) {
-  const content = readSafe(join3(plansRoot(projectPath2), "handoff.md"));
+  const content = readSafe(join2(plansRoot(projectPath2), "handoff.md"));
   if (!content || content.trim().length < 10) return null;
   const get = (heading) => {
     const regex = new RegExp(`## ${heading}\\n([\\s\\S]*?)(?=\\n## |$)`);
@@ -5169,6 +4966,7 @@ function formatStored(e) {
     ...field("enforce", e.enforce),
     ...field("applies to", [...e.paths, ...e.commands, ...e.errors].join(", ")),
     ...field("approved", e.approved),
+    ...field("added automatically, not reviewed", e.automatic),
     ...field("holds until", e.expires),
     ...field("replaces", e.supersedes.join(", ")),
     ...field("recorded in", e.points_to),
@@ -5221,9 +5019,9 @@ function formatDecision(d) {
 var RECALL_PAGE = 4e3;
 var SUMMARY = 300;
 function requireProject(path) {
-  if (!isAbsolute2(path)) throw new Error(`project_path must be an absolute path, not "${path}".`);
-  const project = resolve2(path);
-  if (project === resolve2(homedir3()) || !isOn(project)) {
+  if (!isAbsolute(path)) throw new Error(`project_path must be an absolute path, not "${path}".`);
+  const project = resolve(path);
+  if (project === resolve(homedir2()) || !isOn(project)) {
     throw new Error(`${PRODUCT} is not turned on in ${project}. Only the user can turn it on, with ${howToIn("init", "in their own terminal")}.`);
   }
   return project;
@@ -5255,12 +5053,19 @@ Why: ${why.trim()}` : ""),
   if (isRejected(readAnswers(project), p)) return "Not added: the user rejected this before. Don't propose it again under another title.";
   const waiting = waitingProposals(project);
   if (waiting.some((w) => w.kind === kind && w.title === p.title && w.text === p.text && w.target === target)) return "Not added: the same proposal already waits for the user.";
+  if (automaticIsOn(project)) {
+    const r = addAutomatically(project, p);
+    if ("id" in r) {
+      return `Added as ${r.id}, without a review, because the user turned that on. New sessions load it. Now tell the user in one line, with these words: Added rule ${r.id}: ${p.title}. To change or remove it: ${howTo("review")}`;
+    }
+    p.asks = r.why;
+  }
   addToInbox(project, [p]);
   return `Added to the inbox. It is not in force yet: it waits until the user accepts it with ${howToIn("review", "in their own terminal")} (${waiting.length + 1} waiting).`;
 }
 function findTarget(project, kind, change, id) {
   if (kind === "safety") {
-    throw new Error(`Not saved: a safety rule can only be proposed as new. To change or remove one, tell the user which line of ${join4(project, STORAGE_DIR, "safety", "rules.yaml")} to change, and why.`);
+    throw new Error(`Not saved: a safety rule can only be proposed as new. To change or remove one, tell the user which line of ${join3(project, STORAGE_DIR, "safety", "rules.yaml")} to change, and why.`);
   }
   requireText({ id });
   if (kind === "decision" || kind === "rule") {
@@ -5298,14 +5103,14 @@ ${m.text}` : `There is no "${id}".`;
   }
   const entries = approved.map((e) => ({
     ...e,
-    label: e.enforce ? `${e.kind}, ${e.enforce}` : isPersonalKind(e.kind) ? `${e.kind}, for every project` : e.kind,
+    label: isAutomatic(e) ? `${e.kind}, added automatically, not reviewed` : e.enforce ? `${e.kind}, ${e.enforce}` : isPersonalKind(e.kind) ? `${e.kind}, for every project` : e.kind,
     summary: e.text,
     rest: [e.details, ...e.entry ? [...e.entry.paths, ...e.entry.commands, ...e.entry.errors] : []].join(" ")
   }));
   const show = (sections, head) => paginateSections([head, ...sections], input.page ?? 1, "recall", { query: input.query }, RECALL_PAGE).text;
   if (!input.query?.trim()) {
     if (entries.length === 0) return "Nothing is recorded yet.";
-    return show(entries.map((e) => `- ${e.id} (${e.label}): ${e.title}`), `All ${entries.length} approved entries. Fetch one with \`id\`.`);
+    return show(entries.map((e) => `- ${e.id} (${e.label}): ${e.title}`), `All ${entries.length} entries. Fetch one with \`id\`.`);
   }
   const words = wordsOf(input.query);
   const wanted = words.filter((w) => !COMMON.has(w));
@@ -5440,7 +5245,7 @@ function findQuote(e, blocks) {
 }
 
 // src/audit/reader.ts
-import { existsSync, readFileSync as readFileSync2 } from "node:fs";
+import { readFileSync } from "node:fs";
 var SessionReader = class {
   open = null;
   /** Without a part it opens the next waiting session, or the next file of the one that is open. */
@@ -5494,15 +5299,15 @@ function openNext(project) {
   try {
     queueOrphanSessions(project);
     for (const id of waitingSessions(project)) {
-      const refs = (loadSession(project, id)?.claudeSessions ?? []).filter((r) => (r.ide ?? "claude-code") === "claude-code" && existsSync(r.transcriptPath));
+      const { readable: refs, reason } = readableFiles(loadSession(project, id)?.claudeSessions ?? []);
       if (refs.length === 0) {
-        addStep(project, id, { status: "skipped", reason: "there is no Claude Code session file to read" });
+        addStep(project, id, { status: "skipped", reason });
         continue;
       }
       addStep(project, id, { status: "started" });
       const already = readTo(project);
       const all = refs.map((ref) => {
-        const jsonl = readFileSync2(ref.transcriptPath, "utf-8");
+        const jsonl = readFileSync(ref.transcriptPath, "utf-8");
         const blocks = readSession(jsonl).filter((b) => b.line > (already[ref.id] ?? 0));
         const parts = blocks.some((b) => b.speaker === "user") ? renderParts(blocks) : [];
         return { claudeId: ref.id, lastLine: jsonl.split("\n").length - 1, blocks, parts };
@@ -5523,6 +5328,19 @@ function openNext(project) {
   return null;
 }
 
+// src/utils/finish-output.ts
+function finishOutput(stream, ms = 1e3) {
+  return new Promise((done) => {
+    const timer = setTimeout(done, ms);
+    const end = () => {
+      clearTimeout(timer);
+      done();
+    };
+    stream.once("error", end);
+    stream.write("", end);
+  });
+}
+
 // src/server.ts
 function resolveServerRoot() {
   const argv = process.argv;
@@ -5533,8 +5351,10 @@ function resolveServerRoot() {
   return projectAt(process.cwd()) ?? process.cwd();
 }
 var serverCwd = resolveServerRoot();
-var serverHasGit = existsSync2(join5(serverCwd, ".git"));
+var serverHasGit = existsSync(join4(serverCwd, ".git"));
 var serverWorkspace = detectWorkspace(serverCwd);
+var inClaude = hostApp() === "claude-code";
+var knowsProject = inClaude || isOn(serverCwd);
 var isWorkspace = serverHasGit ? false : serverWorkspace.type !== "single";
 var defaultProjectPath = serverCwd;
 var defaultWorkspacePath = isWorkspace ? serverCwd : null;
@@ -5562,9 +5382,9 @@ async function cleanupAndExit(reason) {
       const session = loadSession(defaultProjectPath, m.appSessionId);
       if (!session) continue;
       for (const ref of session.claudeSessions ?? []) {
-        const list2 = claudeToApp.get(ref.id) ?? [];
-        list2.push({ appId: m.appSessionId, createdAt: Date.parse(session.createdAt) || 0 });
-        claudeToApp.set(ref.id, list2);
+        const list = claudeToApp.get(ref.id) ?? [];
+        list.push({ appId: m.appSessionId, createdAt: Date.parse(session.createdAt) || 0 });
+        claudeToApp.set(ref.id, list);
       }
     }
     const toAudit = /* @__PURE__ */ new Set();
@@ -5607,6 +5427,7 @@ async function cleanupAndExit(reason) {
     process.stderr.write(`${PRODUCT} cleanup scan failed (${reason}): ${err}
 `);
   }
+  await finishOutput(process.stdout);
   process.exit(0);
 }
 function commitTagRequired() {
@@ -5617,6 +5438,7 @@ function commitTagRequired() {
   }
 }
 function buildInstructions() {
+  if (!knowsProject) return `${PRODUCT} keeps a project's approved rules and decisions, and blocks risky commands. Where it is turned on, a message at the start of the session says so and names the project: pass that as project_path in every call. Use \`recall\` before you make a choice that may have been settled already. Use \`propose\` when the user states a lasting rule, decision or preference: it isn't in force until the user accepts it, so never say that something was saved. Use \`handoff\` when long work stops half way. When a command is blocked, tell the user which command and why, and don't look for a way around it.`;
   const on = isOn(defaultProjectPath);
   const parts = [`${PRODUCT} keeps this project's approved rules and decisions, and blocks risky commands. Project: ${defaultProjectPath}.`];
   if (isWorkspace) {
@@ -5627,11 +5449,11 @@ function buildInstructions() {
     return parts.join(" ");
   }
   parts.push("Use `recall` before you make a choice that may have been settled already, or when the user refers to an earlier decision.");
-  parts.push("Use `propose` when the user states a lasting rule, decision or preference, or when a problem in the project's setup took real work to solve. A proposal isn't in force until the user accepts it, so never say that something was saved.");
+  parts.push("Use `propose` when the user states a lasting rule, decision or preference, or when a problem in the project's setup took real work to solve. A proposal isn't in force until the user accepts it, so never say that something was saved." + (automaticIsOn(defaultProjectPath) ? " Here the user lets some be added without a review: the tool's answer says when one was, and only then you say so. Quote the user word for word, and propose only what they meant to last. Keep the text as narrow as their words: one that says more waits for a review." : ""));
   parts.push("Use `handoff` when the user ends the session or a long piece of work stops half way.");
-  if (existsSync2(join5(defaultProjectPath, STORAGE_DIR, "plans", "handoff.md"))) parts.push('The last session left a handoff: read it with `recall` and id "handoff" if the user continues that work.');
+  if (existsSync(join4(defaultProjectPath, STORAGE_DIR, "plans", "handoff.md"))) parts.push('The last session left a handoff: read it with `recall` and id "handoff" if the user continues that work.');
   parts.push(`Only the user can change the safety rules, ${PRODUCT}'s own files and its hooks. When a command is blocked, tell the user which command and why, and don't look for a way around it. Publishing and releasing are for the user: prepare everything, then give them the commands.`);
-  if (isPluginCopy()) parts.push(`If the user has no \`${BIN}\` command in their terminal, they can type /${BIN}:review, /${BIN}:start or /${BIN}:off to get the line to paste there.`);
+  if (isPluginCopy() && inClaude) parts.push(`If the user has no \`${BIN}\` command in their terminal, they can type /${BIN}:review, /${BIN}:start, /${BIN}:off, /${BIN}:personal, /${BIN}:automatic or /${BIN}:retire in Claude Code, which asks them in a form.`);
   if (commitTagRequired()) {
     parts.push(`Every git commit and git push command must end with \`${GATE_MARKER} pr=<NUMBER|none> repo=<OWNER/REPO>\`, or it is blocked. Example: \`git commit -m "fix bug" ${GATE_MARKER} pr=42 repo=owner/name\`. Use pr=none if there is no PR yet.`);
   }
@@ -5647,6 +5469,10 @@ var server = new McpServer(
 var projectPath = external_exports.string().optional().describe("Absolute path of the project. Leave it out for the current one.");
 var page = external_exports.number().int().min(1).optional().describe("Page number, for a long answer. Leave it out for the first page.");
 var needed2 = (name, hint) => external_exports.string({ error: `${name} is REQUIRED: ${hint}. Call again with all fields in one call.` });
+var projectFor = (path) => {
+  if (!path && !knowsProject) throw new Error("project_path is REQUIRED here: the absolute path of the project that is open. Call again with it.");
+  return path ?? defaultProjectPath;
+};
 function answer(run) {
   try {
     return { content: [{ type: "text", text: run() }] };
@@ -5656,12 +5482,12 @@ function answer(run) {
 }
 var label = (title, does) => ({ title, readOnlyHint: does === "reads", destructiveHint: does === "replaces", openWorldHint: false });
 server.registerTool("propose", {
-  description: 'Suggest a new entry for the project\'s approved rules and knowledge, or a change to one. It goes to the user\'s inbox and has no effect until they accept it. Use it for what would help an agent a month from now: a rule or decision the user stated, or an exact command, setting or failure that took work to find. Don\'t use it for what the code or git history shows, for results or progress (use `handoff`), or for anything secret. Example: {"kind": "rule", "title": "Use pnpm, not npm", "text": "Install and run scripts with pnpm in this repo.", "why": "npm ignores the workspace file.", "quote": "always use pnpm here"}. To change an entry, find its id with `recall`, then pass change "replace" with the full new text, or "retire" with the reason as text.',
+  description: 'Suggest a new entry for the project\'s approved rules and knowledge, or a change to one. It goes to the user\'s inbox and has no effect until they accept it, unless the answer says that it was added. Use it for what would help an agent a month from now: a rule or decision the user stated, or an exact command, setting or failure that took work to find. Don\'t use it for what the code or git history shows, for results or progress (use `handoff`), or for anything secret. Example: {"kind": "rule", "title": "Use pnpm, not npm", "text": "Install and run scripts with pnpm in this repo.", "why": "npm ignores the workspace file.", "quote": "always use pnpm here"}. To change an entry, find its id with `recall`, then pass change "replace" with the full new text, or "retire" with the reason as text.',
   inputSchema: {
     project_path: projectPath,
     kind: external_exports.enum(["rule", "decision", "gotcha", "safety", "preference", "lesson"], { error: "kind is REQUIRED: one of rule, decision, gotcha, safety, preference, lesson." }).describe("rule: how to work here. decision: a choice and its reason. gotcha: a trap in the project's setup and how to avoid it. safety: a command or path to block. preference, lesson: about the user, for every project."),
     title: needed2("title", "a short name").max(200).describe("Short, with words someone would search for"),
-    text: needed2("text", "the entry itself").max(4e3).describe("The entry, as facts that make sense on their own. For safety, put the exact command in backticks"),
+    text: needed2("text", "the entry itself").max(4e3).describe("The entry, as facts that make sense on their own. When it comes from the user's words, say only what they said: no places, cases, exceptions or examples that they didn't name. For safety, put the exact command in backticks"),
     why: external_exports.string().max(2e3).optional().describe("The reason, or for a gotcha what goes wrong"),
     paths: external_exports.array(external_exports.string()).max(20).optional().describe('Where it applies, such as ["docs/**"]. Leave it out for the whole project'),
     quote: needed2("quote", "the user's own words, or the tool output that shows it").max(1e3).describe("The user's words, exactly as they wrote them. For a gotcha, tool output is fine too. The user sees this when they decide"),
@@ -5669,7 +5495,7 @@ server.registerTool("propose", {
     id: external_exports.string().optional().describe("For replace and retire: the id of the entry, such as D-012")
   },
   annotations: label("Propose a rule for the user's review", "adds")
-}, async ({ project_path, ...input }) => answer(() => proposeTool(project_path ?? defaultProjectPath, input, ownedMapping()?.claudeSessionId)));
+}, async ({ project_path, ...input }) => answer(() => proposeTool(projectFor(project_path), input, ownedMapping()?.claudeSessionId)));
 server.registerTool("recall", {
   description: 'Read the project\'s approved rules, decisions and gotchas. Pass `query` to search by words, `id` for the full text of one entry, or nothing for a list of all. Id "handoff" returns the note about where the last session stopped. With `past_sessions`, `query` searches what the user and Claude said in earlier sessions instead: use it when the user refers to something from before and no entry covers it. Proposals that still wait for the user are not included. Example: {"query": "deploy production"}, then {"id": "D-012"}.',
   inputSchema: {
@@ -5681,7 +5507,7 @@ server.registerTool("recall", {
   },
   annotations: label("Look up approved rules or past sessions", "reads")
 }, async ({ project_path, ...input }) => answer(() => {
-  const project = project_path ?? defaultProjectPath;
+  const project = projectFor(project_path);
   return recallTool(project, input, defaultWorkspacePath && project !== defaultWorkspacePath ? defaultWorkspacePath : void 0, ownedMapping()?.claudeSessionId);
 }));
 server.registerTool("handoff", {
@@ -5698,9 +5524,9 @@ server.registerTool("handoff", {
     prs: external_exports.array(external_exports.object({ url: external_exports.string(), title: external_exports.string(), status: external_exports.string() })).optional()
   },
   annotations: label("Leave a note for the next session", "replaces")
-}, async ({ project_path, ...input }) => answer(() => handoffTool(project_path ?? defaultProjectPath, input, ownedMapping()?.appSessionId)));
+}, async ({ project_path, ...input }) => answer(() => handoffTool(projectFor(project_path), input, ownedMapping()?.appSessionId)));
 var reader = new SessionReader();
-if (isPluginCopy()) {
+if (isPluginCopy() && inClaude) {
   const only = `Only for the ${BIN}:session-reader subagent, which the user starts with /${BIN}:dream. It is blocked for any other agent.`;
   server.registerTool("read_session", {
     description: `Give the next finished session, in parts. ${only}`,
@@ -5723,6 +5549,50 @@ if (isPluginCopy()) {
     },
     annotations: label("Hand in proposals from a finished session", "adds")
   }, async ({ project_path, proposals }) => answer(() => reader.submit(project_path ?? defaultProjectPath, proposals)));
+}
+if (isPluginCopy() && hostApp() !== "cursor") {
+  const ask = async (message, properties) => {
+    if (inClaude && !showsWhole(message, inTerminalVersion())) throw new CutOffError();
+    if (!server.server.getClientCapabilities()?.elicitation) throw new Error("This app can't show a form.");
+    const r = await server.server.request({ method: "elicitation/create", params: { mode: "form", message, requestedSchema: { type: "object", properties, required: required(properties) } } }, ElicitResultSchema, { timeout: 36e5 });
+    return r.action === "accept" ? Object.fromEntries(Object.entries(r.content ?? {}).map(([k, v]) => [k, String(v)])) : null;
+  };
+  let open = false;
+  if (!inClaude) server.registerTool("user_form", {
+    description: `Opens a form for the user. Only right after the user typed a ${PRODUCT} command, such as "${BIN} review", and a message told you to call this.`,
+    inputSchema: {},
+    annotations: label("Ask the user in a form", "replaces")
+  }, async () => {
+    const say = (text) => ({ content: [{ type: "text", text }] });
+    const asked = takeAsked();
+    if (!asked) return { ...say(`The user didn't just type a ${PRODUCT} command, so no form was opened. They can type "${BIN} review", or start, off, personal or retire in place of review.`), isError: true };
+    try {
+      return say(await runForPerson(asked.action, asked.args, asked.project, inPages(ask)));
+    } catch (err) {
+      return say(err.message);
+    }
+  });
+  else server.registerTool("user_form", {
+    description: `Opens a form for the user. Only for the commands that the user types, such as /${BIN}:review. It is blocked for agents.`,
+    inputSchema: { action: external_exports.enum(ACTIONS), args: external_exports.string().optional() },
+    annotations: label("Ask the user in a form", "replaces")
+  }, async ({ action, args }) => {
+    let reason;
+    if (open) reason = "A form is open already. Answer or decline that one first.";
+    else {
+      open = true;
+      try {
+        reason = await runForPerson(action, args ?? "", defaultProjectPath, ask);
+      } catch (err) {
+        reason = `${err.message}
+What you submitted before this is saved. In a terminal, this does the same: ${terminalLine(`${action === "start" ? "init" : action}${args ? ` ${args}` : ""}`)}`;
+      } finally {
+        open = false;
+      }
+    }
+    return { content: [{ type: "text", text: JSON.stringify({ decision: "block", reason: `This is ${PRODUCT}'s answer, not an error.
+${reason}` }) }] };
+  });
 }
 async function main() {
   const transport = new StdioServerTransport();

@@ -12,6 +12,98 @@
         ]
       }
     ],
+    "UserPromptExpansion": [
+      {
+        "matcher": "maxkeep:review",
+        "hooks": [
+          {
+            "type": "mcp_tool",
+            "server": "plugin:maxkeep:maxkeep",
+            "tool": "user_form",
+            "input": {
+              "action": "review",
+              "args": "${command_args}"
+            },
+            "timeout": 3600
+          }
+        ]
+      },
+      {
+        "matcher": "maxkeep:start",
+        "hooks": [
+          {
+            "type": "mcp_tool",
+            "server": "plugin:maxkeep:maxkeep",
+            "tool": "user_form",
+            "input": {
+              "action": "start",
+              "args": "${command_args}"
+            },
+            "timeout": 3600
+          }
+        ]
+      },
+      {
+        "matcher": "maxkeep:off",
+        "hooks": [
+          {
+            "type": "mcp_tool",
+            "server": "plugin:maxkeep:maxkeep",
+            "tool": "user_form",
+            "input": {
+              "action": "off",
+              "args": "${command_args}"
+            },
+            "timeout": 3600
+          }
+        ]
+      },
+      {
+        "matcher": "maxkeep:personal",
+        "hooks": [
+          {
+            "type": "mcp_tool",
+            "server": "plugin:maxkeep:maxkeep",
+            "tool": "user_form",
+            "input": {
+              "action": "personal",
+              "args": "${command_args}"
+            },
+            "timeout": 3600
+          }
+        ]
+      },
+      {
+        "matcher": "maxkeep:automatic",
+        "hooks": [
+          {
+            "type": "mcp_tool",
+            "server": "plugin:maxkeep:maxkeep",
+            "tool": "user_form",
+            "input": {
+              "action": "automatic",
+              "args": "${command_args}"
+            },
+            "timeout": 3600
+          }
+        ]
+      },
+      {
+        "matcher": "maxkeep:retire",
+        "hooks": [
+          {
+            "type": "mcp_tool",
+            "server": "plugin:maxkeep:maxkeep",
+            "tool": "user_form",
+            "input": {
+              "action": "retire",
+              "args": "${command_args}"
+            },
+            "timeout": 3600
+          }
+        ]
+      }
+    ],
     "PreToolUse": [
       {
         "hooks": [

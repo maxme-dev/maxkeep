@@ -1,4 +1,4 @@
-import { BIN } from "../brand.js";
+import { ANY_BIN } from "../brand.js";
 
 /**
  * True when a hook command is one this app wrote, so that re-running setup can
@@ -12,7 +12,7 @@ export function isOwnHookCommand(command: unknown): boolean {
 }
 
 const OWN_HOOK = new RegExp(
-  String.raw`(?:^|[\s"'/\\])${BIN}(?:\.js|\.cmd|\.mjs)?["']? hook (?:session-start|pre-tool-use|post-tool-use|session-end|instructions-loaded)\b`,
+  String.raw`(?:^|[\s"'/\\])${ANY_BIN}(?:\.js|\.cmd|\.mjs)?["']? hook (?:session-start|pre-tool-use|post-tool-use|session-end|instructions-loaded)\b`,
 );
 
 /** Drop our hooks from a group, and the group itself once nothing is left in it. */

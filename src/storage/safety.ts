@@ -5,7 +5,7 @@
  * No LLM involved - purely rule-based.
  */
 
-import { GATE_MARKER, STORAGE_DIR } from "../brand.js";
+import { GATE_MARKER, OLD_GATE_MARKER, STORAGE_DIR } from "../brand.js";
 import { readFileSync } from "node:fs";
 import { join, basename } from "node:path";
 import { execFileSync } from "node:child_process";
@@ -401,6 +401,7 @@ function cleanGateValue(raw: string): string {
 
 export function parseGateMarker(command: string): { pr: string; repo: string } | null {
   // Use the LAST occurrence of GATE_MARKER (the suffix), not one inside a commit message.
+  command = command.replaceAll(OLD_GATE_MARKER, GATE_MARKER);
   const lastIdx = command.lastIndexOf(GATE_MARKER);
   if (lastIdx === -1) return null;
   const suffix = command.slice(lastIdx);

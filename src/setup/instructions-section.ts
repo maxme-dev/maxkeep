@@ -4,10 +4,10 @@
  * remove it. Only text between both markers is ours.
  */
 
-import { BIN } from "../brand.js";
+import { FILES } from "../brand.js";
 
-export const SECTION_START = `<!-- ${BIN}:start -->`;
-export const SECTION_END = `<!-- ${BIN}:end -->`;
+export const SECTION_START = `<!-- ${FILES}:start -->`;
+export const SECTION_END = `<!-- ${FILES}:end -->`;
 
 /** Where the block is, or null unless both markers are there. */
 export function findBlock(content: string): { start: number; end: number } | null {

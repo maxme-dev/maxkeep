@@ -7,7 +7,7 @@
 import { existsSync } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, join, resolve } from "node:path";
-import { BIN } from "../brand.js";
+import { NAMES } from "../brand.js";
 import { readSafe } from "../storage/engine.js";
 import { isOwnHookCommand } from "../utils/own-hooks.js";
 import { launcherPath, userSettingsPath } from "./user-hooks.js";
@@ -17,7 +17,7 @@ const readJson = (path: string): Json => {
   try { return JSON.parse(readSafe(path)) ?? {}; } catch { return {}; }
 };
 const configDir = (): string => process.env.CLAUDE_CONFIG_DIR || join(homedir(), ".claude");
-const pluginId = (doc: Json): string | undefined => Object.keys(doc.enabledPlugins ?? {}).find((k) => k.startsWith(`${BIN}@`));
+const pluginId = (doc: Json): string | undefined => Object.keys(doc.enabledPlugins ?? {}).find((k) => NAMES.some((n) => k.startsWith(`${n}@`)));
 
 /** Whether this copy of the app is the plugin. */
 export function isPluginCopy(app = process.argv[1] ?? ""): boolean {

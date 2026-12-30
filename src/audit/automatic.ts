@@ -8,7 +8,7 @@
  */
 
 import { join } from "node:path";
-import { BIN, PRODUCT, STORAGE_DIR } from "../brand.js";
+import { ANY_BIN, PRODUCT, STORAGE_DIR } from "../brand.js";
 import { approvedEntries, isPersonalKind, saveApproved, type Approved } from "../entries/approved.js";
 import { isAutomatic, isCurrent, localDate, summary, type Entry } from "../entries/entry.js";
 import { automaticFits, syncRuleFiles, updateRuleFiles } from "../entries/rule-files.js";
@@ -60,7 +60,7 @@ export function whyAsk(projectPath: string, p: InboxProposal): string | null {
   const all = [p.title, p.text, ...(p.paths ?? [])].join("\n");
   if (/\p{L}/u.test(all.replace(/\p{Script=Latin}/gu, ""))) return "its words can't be checked in this language";
   if (FREEDOM.test(all)) return "it may give Claude more freedom";
-  if (DANGER.test(all) || new RegExp(`\\b${BIN}\\b`, "i").test(all)) return "it is about something risky";
+  if (DANGER.test(all) || new RegExp(`\\b${ANY_BIN}\\b`, "i").test(all)) return "it is about something risky";
   const personal = personalDetail([all, ...p.evidence.map((e) => e.quote)]);
   if (personal) return personal;
 

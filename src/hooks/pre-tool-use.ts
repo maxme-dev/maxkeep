@@ -10,7 +10,7 @@
  * verdict that the calling IDE adapter formats correctly.
  */
 
-import { BIN, ENV, PRODUCT } from "../brand.js";
+import { BIN, ENV, NAMES, PRODUCT } from "../brand.js";
 import { defaultRules, loadMergedSafetyRules, checkCommand, checkFilePath } from "../storage/safety.js";
 import { isOn, projectAt } from "../storage/turned-on.js";
 import { readConfig } from "../storage/config.js";
@@ -125,11 +125,12 @@ export function decide(sessionOrigin: string, event: NormalizedHookEvent): Safet
 
   if (!own.allowed) return own;
 
+  const ownTool = NAMES.some((n) => tool_name.includes(n));
   // Reading finished sessions is for the user to start, with the plugin's command.
   const starts = (tool_name === "Agent" || tool_name === "Task") && new RegExp(`(?:^|:)${READER}$`).test(String(tool_input.subagent_type ?? ""));
-  const reads = /^mcp__.*__(?:read_session|submit_proposals)$/.test(tool_name) && tool_name.includes(BIN) && event.raw.agent_type !== `${BIN}:${READER}`;
+  const reads = /^mcp__.*__(?:read_session|submit_proposals)$/.test(tool_name) && ownTool && !NAMES.some((n) => event.raw.agent_type === `${n}:${READER}`);
   // In Codex the agent passes on what the person typed, and the server checks that they did.
-  if (/^mcp__.*__user_form$/.test(tool_name) && tool_name.includes(BIN) && event.ide !== "codex") return { allowed: false, reason: hostApp() !== "claude-code" ? `Only the user can open this form, and only in Claude Code. Here, ask them to run this in their own terminal: ${terminalLine("review")}` : `Only the user can open this form, by typing /${BIN}:review, /${BIN}:start, /${BIN}:off, /${BIN}:personal, /${BIN}:automatic or /${BIN}:retire.` };
+  if (/^mcp__.*__user_form$/.test(tool_name) && ownTool && event.ide !== "codex") return { allowed: false, reason: hostApp() !== "claude-code" ? `Only the user can open this form, and only in Claude Code. Here, ask them to run this in their own terminal: ${terminalLine("review")}` : `Only the user can open this form, by typing /${BIN}:review, /${BIN}:start, /${BIN}:off, /${BIN}:personal, /${BIN}:automatic or /${BIN}:retire.` };
   if (starts || reads) return { allowed: false, reason: `Only the user can start reading finished sessions, by typing /${BIN}:dream in Claude Code.` };
 
   switch (tool_name) {

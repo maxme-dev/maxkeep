@@ -12,7 +12,7 @@
  * the user by persisting a guessed choice.
  */
 
-import { BIN } from "../brand.js";
+import { FILES } from "../brand.js";
 import { chmodSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
@@ -26,7 +26,7 @@ import { detectAuthOptions, type AuthOptions } from "./auth-detect.js";
  * cases without needing to bust the ESM module cache.
  */
 function configDir(): string {
-  return join(homedir(), ".config", BIN);
+  return join(homedir(), ".config", FILES);
 }
 
 export function authConfigPath(): string {

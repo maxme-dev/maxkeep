@@ -2,7 +2,7 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
-import { BIN, ENV, MCP_SERVER, PRODUCT, STORAGE_DIR } from "../src/brand.js";
+import { BIN, ENV, MCP_SERVER, OLD_BIN, PRODUCT, STORAGE_DIR } from "../src/brand.js";
 
 const root = join(import.meta.dirname, "..");
 const read = (p: string) => readFileSync(join(root, p), "utf-8");
@@ -13,12 +13,12 @@ describe("product name", () => {
     const files = (readdirSync(join(root, "src"), { recursive: true }) as string[])
       .filter((f) => f.endsWith(".ts") && f !== "brand.ts");
     assert.ok(files.length > 40, "the scan must see the source tree");
-    const name = new RegExp(`axme|${BIN}|${PRODUCT}`, "i");
+    const name = new RegExp(`axme|${BIN}|${OLD_BIN}|${PRODUCT}`, "i");
     assert.deepEqual(files.filter((f) => name.test(read(join("src", f)))), []);
   });
 
   it("matches in the files that cannot import it", () => {
-    assert.deepEqual(json("package.json").bin, { [BIN]: `./dist/${BIN}.js` });
+    assert.deepEqual(json("package.json").bin, { [BIN]: `./dist/${BIN}.js`, [OLD_BIN]: `./dist/${OLD_BIN}.js` });
     assert.equal(json(".claude-plugin/plugin.json").name, BIN);
     for (const f of [".mcp.json", "templates/mcp.json"]) {
       assert.deepEqual(json(f).mcpServers, { [MCP_SERVER]: { command: BIN, args: ["serve"] } });

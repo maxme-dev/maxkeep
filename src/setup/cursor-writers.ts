@@ -18,7 +18,7 @@
  */
 
 import { isOwnHookCommand } from "../utils/own-hooks.js";
-import { BIN, ENV, MCP_SERVER, PRODUCT } from "../brand.js";
+import { BIN, ENV, FILES, MCP_SERVER, OLD_BIN, PRODUCT } from "../brand.js";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 
@@ -96,6 +96,7 @@ export function writeCursorMcpJson(projectPath: string): void {
     return;
   }
   if (!cfg.mcpServers) cfg.mcpServers = {};
+  if (cfg.mcpServers[OLD_BIN]?.command === OLD_BIN) delete cfg.mcpServers[OLD_BIN];
   cfg.mcpServers[MCP_SERVER] = { command: BIN, args: ["serve"] };
   writeJsonAtomic(path, cfg);
 }
@@ -174,7 +175,7 @@ Only the user turns this on or off. Don't run \`${BIN} init\` yourself.
  * session's system context.
  */
 export function writeCursorRulesMdc(projectPath: string, _isWorkspace: boolean): void {
-  const path = join(projectPath, ".cursor", "rules", `${BIN}.mdc`);
+  const path = join(projectPath, ".cursor", "rules", `${FILES}.mdc`);
   mkdirSync(dirname(path), { recursive: true });
   writeFileSync(path, RULE_FRONTMATTER + "\n" + RULE_BODY, "utf-8");
 }

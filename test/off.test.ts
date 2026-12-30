@@ -5,7 +5,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, 
 import { tmpdir } from "node:os";
 import { dirname, join, relative } from "node:path";
 import { pathToFileURL } from "node:url";
-import { BIN, STORAGE_DIR } from "../src/brand.js";
+import { BIN, FILES, STORAGE_DIR } from "../src/brand.js";
 import { saveApproved } from "../src/entries/approved.js";
 import { syncRuleFiles } from "../src/entries/rule-files.js";
 import { loadLogPath } from "../src/storage/load-log.js";
@@ -63,7 +63,7 @@ describe("off", () => {
     put(".mcp.json", json({ mcpServers: { other: { command: "other" } } }));
     put(".claude/settings.json", json({ permissions: { allow: ["Bash(ls)"] }, hooks: { PreToolUse: [{ matcher: "Bash", hooks: [{ type: "command", command: "./mine.sh" }] }] } }));
     put(".claude/rules/mine.md", "Be kind.\n");
-    put(`.claude/rules/${BIN}/notes.md`, "Mine, in your folder.\n");
+    put(`.claude/rules/${FILES}/notes.md`, "Mine, in your folder.\n");
     const before = tree("project");
     run(["init"]);
     approve();
@@ -89,7 +89,7 @@ describe("off", () => {
     approve();
     const call = (hook: string, over: object = {}) => run(["hook", hook, "--workspace", dir], JSON.stringify({
       session_id: "s", transcript_path: join(dir, "t.jsonl"), cwd: dir, tool_name: "Bash", tool_input: { command: "npm publish" },
-      file_path: join(dir, ".claude", "rules", BIN, "R-001.md"), load_reason: "session_start", ...over,
+      file_path: join(dir, ".claude", "rules", FILES, "R-001.md"), load_reason: "session_start", ...over,
     }));
     assert.match(call("pre-tool-use").stdout, /"deny"/);
     off();
@@ -113,7 +113,7 @@ describe("off", () => {
     makeStorage(dir); // `init` ran with another home folder than this process has
     assert.match(listRules(dir), /is turned off here[\s\S]*Not loaded: turned off here/);
     assert.equal(checkRules(dir).ok, true);
-    put(`.claude/rules/${BIN}/R-001.md`, "back through git\n");
+    put(`.claude/rules/${FILES}/R-001.md`, "back through git\n");
     assert.match(checkRules(dir).text, /still loads these files:\n\n {2}\.claude\/rules\/\w+\/R-001\.md/);
     said = [];
     off();

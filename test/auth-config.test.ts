@@ -1,4 +1,4 @@
-import { BIN } from "../src/brand.js";
+import { FILES } from "../src/brand.js";
 import { describe, it, beforeEach, afterEach } from "node:test";
 import assert from "node:assert/strict";
 import { mkdtempSync, rmSync, writeFileSync, mkdirSync } from "node:fs";
@@ -63,21 +63,21 @@ describe("auth-config — load/save roundtrip", () => {
   });
 
   it("returns null for corrupt YAML", () => {
-    const configDir = join(tmpHome, ".config", BIN);
+    const configDir = join(tmpHome, ".config", FILES);
     mkdirSync(configDir, { recursive: true });
     writeFileSync(join(configDir, "auth.yaml"), "not: valid: yaml: [[[");
     assert.equal(loadAuthConfig(), null);
   });
 
   it("returns null for unknown mode value", () => {
-    const configDir = join(tmpHome, ".config", BIN);
+    const configDir = join(tmpHome, ".config", FILES);
     mkdirSync(configDir, { recursive: true });
     writeFileSync(join(configDir, "auth.yaml"), "mode: gibberish\nchosenAt: 2026-01-01\n");
     assert.equal(loadAuthConfig(), null);
   });
 
   it("authConfigPath reflects $HOME", () => {
-    assert.equal(authConfigPath(), join(tmpHome, ".config", BIN, "auth.yaml"));
+    assert.equal(authConfigPath(), join(tmpHome, ".config", FILES, "auth.yaml"));
   });
 });
 

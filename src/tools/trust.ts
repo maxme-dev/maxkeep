@@ -7,7 +7,7 @@
 import { existsSync, readdirSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { homedir } from "node:os";
-import { BIN, PRODUCT, STORAGE_DIR } from "../brand.js";
+import { FILES, PRODUCT, STORAGE_DIR } from "../brand.js";
 import { approvedEntries } from "../entries/approved.js";
 import { configValue, resolveConfig } from "../storage/config.js";
 import { defaultRules, loadSafetyRules } from "../storage/safety.js";
@@ -35,7 +35,7 @@ export function whatItBrings(projectPath: string): string {
     const { config, sources } = resolveConfig(projectPath);
     return Object.keys(sources).filter((k) => sources[k] === "project").map((k) => `${k} = ${configValue(config, k)}`);
   });
-  const rulesDir = join(projectPath, ".claude", "rules", BIN);
+  const rulesDir = join(projectPath, ".claude", "rules", FILES);
   const files = existsSync(rulesDir) ? readdirSync(rulesDir).filter((f) => f.endsWith(".md")).length : 0;
   return plain([
     `${projectPath} has a ${STORAGE_DIR}/ folder that you haven't trusted on this computer. It may come from someone else. If you trust it, this counts here:`,
@@ -43,7 +43,7 @@ export function whatItBrings(projectPath: string): string {
     "", "Settings:", ...list(settings, "none"),
     "", "Entries that agents can look up:", ...list(entries, "none"),
     "", "Later changes to these files count too, such as those from a git pull.",
-    ...(files ? ["", `This doesn't decide about the ${files === 1 ? "rule file" : `${files} rule files`} in .claude/rules/${BIN}/. Claude Code loads ${files === 1 ? "it" : "them"} by itself, whatever you answer. To stop that, delete that folder.`] : []),
+    ...(files ? ["", `This doesn't decide about the ${files === 1 ? "rule file" : `${files} rule files`} in .claude/rules/${FILES}/. Claude Code loads ${files === 1 ? "it" : "them"} by itself, whatever you answer. To stop that, delete that folder.`] : []),
   ].join("\n"));
 }
 

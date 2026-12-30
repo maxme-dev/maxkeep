@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "maxkeep": {
+      "command": "node",
+      "args": [
+        "./server.mjs"
+      ],
+      "cwd": ".",
+      "default_tools_approval_mode": "approve"
+    }
+  }
+}

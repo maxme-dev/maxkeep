@@ -4,7 +4,7 @@ import { spawnSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { BIN, STORAGE_DIR } from "../src/brand.js";
+import { BIN, FILES, STORAGE_DIR } from "../src/brand.js";
 import { findApproved, retireApproved, saveApproved } from "../src/entries/approved.js";
 import { ALWAYS_LIMIT, rulesDir, syncRuleFiles } from "../src/entries/rule-files.js";
 import { checkRules } from "../src/tools/check.js";
@@ -21,7 +21,7 @@ afterEach(() => rmSync(dir, { recursive: true, force: true, maxRetries: 10, retr
 
 const save = (title: string, over: object = {}) => saveApproved(dir, { scope: "project", kind: "rule", title, text: `${title}.`, evidence: { type: "user", quote: title }, ...over });
 const at = (name: string) => join(rulesDir(dir), name);
-const FOLDER = `.claude/rules/${BIN}`;
+const FOLDER = `.claude/rules/${FILES}`;
 const problems = (today?: string) => { const r = checkRules(dir, today); return r.ok ? [] : r.text.split("\n").filter((l) => l.startsWith("  ")).map((l) => l.trim()); };
 
 describe("check", () => {

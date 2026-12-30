@@ -7,7 +7,7 @@
 import { mkdirSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
-import { BIN, STORAGE_DIR } from "../brand.js";
+import { ANY_BIN, STORAGE_DIR } from "../brand.js";
 import { atomicWrite, readSafe, removeFile } from "../storage/engine.js";
 import { ACTIONS, type Action } from "./person.js";
 
@@ -17,7 +17,7 @@ const file = () => join(homedir(), STORAGE_DIR, "asked-form.json");
 /** Long enough for the agent to start, too short to be of use later. */
 const VALID_MS = 120_000;
 
-const TYPED = new RegExp(String.raw`^\s*(?:\$${BIN}:commands\s+|[$/]?${BIN}(?::|\s+))(${ACTIONS.join("|")})(?:\s+(\S+))?\s*[.!]?\s*$`, "i");
+const TYPED = new RegExp(String.raw`^\s*(?:\$${ANY_BIN}:commands\s+|[$/]?${ANY_BIN}(?::|\s+))(${ACTIONS.join("|")})(?:\s+(\S+))?\s*[.!]?\s*$`, "i");
 
 /** What the person asked for, if the whole message is one of the commands. */
 export function typedCommand(prompt: string): { action: Action; args: string } | null {

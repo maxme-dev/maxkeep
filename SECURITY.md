@@ -6,7 +6,7 @@ Only the newest version gets fixes.
 
 Report it privately on GitHub: open the repository's **Security** tab and choose
 **Report a vulnerability**, or use
-[this form](https://github.com/maxme-dev/maxme-keep/security/advisories/new). Don't
+[this form](https://github.com/maxme-dev/maxkeep/security/advisories/new). Don't
 put details of a security problem in a public issue.
 
 <!-- AT LAUNCH: turn on private vulnerability reporting in the repository's
@@ -15,10 +15,10 @@ address, change the link. -->
 
 Please include:
 
-- the version, from `/plugin` or `maxme --version`, and your operating system
+- the version, from `/plugin` or `maxkeep --version`, and your operating system
 - what you did, what happened, and what you expected
 - for a command the gate should have stopped, the output of
-  `maxme hook test "<command>"`, which runs nothing
+  `maxkeep hook test "<command>"`, which runs nothing
 
 Leave out real keys, passwords and private session text.
 
@@ -26,15 +26,15 @@ Leave out real keys, passwords and private session text.
 
 Report these privately:
 
-- Claude can approve a proposal, or change MAXME's rules, settings or hooks, in
+- Claude can approve a proposal, or change MaxKeep's rules, settings or hooks, in
   a way the gate is meant to stop
 - a rule is added without asking although you never turned that on, or an automatic
   rule replaces another one or changes the gate
 - a cloned project's `.maxme/` counts before you trusted it
-- MAXME sends data somewhere the
+- MaxKeep sends data somewhere the
   [guide](GUIDE.md#what-leaves-your-computer) doesn't list
 - a secret ends up in a saved rule although it has a common, recognizable form
-- Claude can start `/maxme:dream` or its reader without you
+- Claude can start `/maxkeep:dream` or its reader without you
 - the gate fails and lets the command through
 
 A plain command that the gate should know, or a harmless one it blocks, is an
@@ -42,14 +42,14 @@ ordinary bug. If you aren't sure, report it privately.
 
 ## What the safety gate covers
 
-In a project where MAXME is on, a hook checks tool calls before Claude Code runs
+In a project where MaxKeep is on, a hook checks tool calls before Claude Code runs
 them. The answer comes from fixed rules, with no model involved.
 
 - **Shell commands.** It splits the line into commands and checks each one. It
   sees through common wrappers such as `sudo` and `bash -c`.
 - **Files that Claude reads, edits or writes** with its own file tools, checked
   against the closed and read-only paths.
-- **MAXME's own files and hooks.** It blocks Claude from changing them, and from
+- **MaxKeep's own files and hooks.** It blocks Claude from changing them, and from
   running the commands that are meant for you.
 
 If the check itself fails, the call is blocked. This needs Claude Code 2.1.295
@@ -70,10 +70,10 @@ The gate protects against mistakes. It is not a security boundary.
   in it.
 - **Other tools.** Closed paths aren't checked for tools from other MCP servers.
 - **Projects where it isn't on.** That includes a cloned project until you run
-  `maxme trust`, and a trusted one after you move it.
+  `maxkeep trust`, and a trusted one after you move it.
 - **Rule files in a cloned project.** Claude Code loads `.claude/rules/` by
-  itself. MAXME can't stop that, so read those files first.
-- **Automatic rules, if you turn them on.** MAXME checks that you typed the words a rule
+  itself. MaxKeep can't stop that, so read those files first.
+- **Automatic rules, if you turn them on.** MaxKeep checks that you typed the words a rule
   is based on. It can't check that the rule means the same, and text you pasted can look
   like yours. Read what the next session shows you.
 - **You.** The gate checks Claude, not what you type yourself.
@@ -88,19 +88,19 @@ branch protection on, and give Claude only the credentials it needs.
 
 ## Your data
 
-- Rules, logs and session records are plain files on your computer. MAXME doesn't
+- Rules, logs and session records are plain files on your computer. MaxKeep doesn't
   encrypt them.
-- `/maxme:dream` sends a trimmed copy of finished sessions to Anthropic, through
+- `/maxkeep:dream` sends a trimmed copy of finished sessions to Anthropic, through
   your own Claude Code. It replaces what looks like a key or password and removes
   `<private>` text. That filter can miss things.
-- Where MAXME is on, Claude can search past sessions with `recall`, also without
+- Where MaxKeep is on, Claude can search past sessions with `recall`, also without
   being asked. What it finds goes to Anthropic as part of the open session, after
   the same filter. The setting `history.skip` leaves folders out completely.
 - Your own preferences and lessons are in `~/.maxme/`, never in a repo. They load
-  nowhere until you turn them on with `/maxme:personal`.
-- The agent that `/maxme:dream` uses has two tools. It can't open files, run
+  nowhere until you turn them on with `/maxkeep:personal`.
+- The agent that `/maxkeep:dream` uses has two tools. It can't open files, run
   commands or go online, and a person still approves what it proposes.
-- `/maxme:tidy` sends your approved entries and the project files it opens the
+- `/maxkeep:tidy` sends your approved entries and the project files it opens the
   same way. It can read files, but not change them or run commands.
 - Approved rules and their quotes are shared through git unless you run
-  `maxme config set git off`.
+  `maxkeep config set git off`.

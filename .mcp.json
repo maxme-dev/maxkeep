@@ -1,7 +1,7 @@
 {
   "mcpServers": {
-    "maxme": {
-      "command": "maxme",
+    "maxkeep": {
+      "command": "maxkeep",
       "args": [
         "serve"
       ]

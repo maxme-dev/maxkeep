@@ -60,14 +60,14 @@ describe("the old history stays private", () => {
   }));
   it("the way out renames the old repo before the fresh one takes its name", () => {
     const text: string = freshRepoSteps("0.7.0-beta.1");
-    const at = ["gh repo rename", "git remote set-url origin", "gh repo create maxme-dev/maxme-keep --private", "node scripts/release.mjs 0.7.0-beta.1"].map((s) => text.indexOf(s));
+    const at = ["gh repo rename", "git remote set-url origin", "gh repo create maxme-dev/maxkeep --private", "node scripts/release.mjs 0.7.0-beta.1"].map((s) => text.indexOf(s));
     assert.ok(!at.includes(-1), `a step is missing: ${at}`);
     assert.deepEqual(at, [...at].sort((a, b) => a - b));
     assert.doesNotMatch(text, /visibility/);
   });
   it("GitHub's copy is checked for it just before the repo becomes public", () => {
     const text = steps("0.7.0-beta.1");
-    const check = text.indexOf(`gh api repos/maxme-dev/maxme-keep/commits/${OLD_BASE}`);
+    const check = text.indexOf(`gh api repos/maxme-dev/maxkeep/commits/${OLD_BASE}`);
     assert.ok(check > 0 && check < text.indexOf("--visibility public"));
   });
   it("a rehearsal shows the fresh repo first", () => {

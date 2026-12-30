@@ -6,12 +6,12 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
-import { BIN, ENV, STORAGE_DIR as S } from "../src/brand.js";
+import { BIN, ENV, FILES, STORAGE_DIR as S } from "../src/brand.js";
 import { runsOwnCommand } from "../src/utils/own-command.js";
 import { checkToolWrite, protectedPlaces } from "../src/utils/self-protection.js";
 import { makeStorage } from "./storage-helper.js";
 
-const RULES = `.claude/rules/${BIN}`;
+const RULES = `.claude/rules/${FILES}`;
 const HOOK = { type: "command", command: `"node" "/opt/${BIN}.js" hook pre-tool-use --workspace "/p"`, timeout: 15, onFailure: "block" };
 const SETTINGS = { permissions: { allow: ["Bash(ls)"] }, hooks: { PreToolUse: [{ hooks: [HOOK] }], Stop: [{ hooks: [{ type: "command", command: "./mine.sh" }] }] } };
 const json = (v: unknown) => JSON.stringify(v, null, 2) + "\n";
@@ -91,12 +91,12 @@ describe("file tools cannot change the app's files", () => {
   it("leaves reading and other files alone", () => {
     for (const tool of ["Read", "Glob", "Grep"]) passes(tool, { file_path: join(dir, S, "safety", "rules.yaml"), path: join(dir, S) });
     passes("mcp__files__read_file", { path: join(dir, S, "x") });
-    for (const f of ["src/a.ts", `docs/${BIN}.md`, ".claude/rules/mine.md", `${S}-notes/x`, `.claude/rules/${BIN}-notes.md`, ".gitignore"]) passes("Write", { file_path: join(dir, f), content: S });
+    for (const f of ["src/a.ts", `docs/${BIN}.md`, ".claude/rules/mine.md", `${S}-notes/x`, `.claude/rules/${FILES}-notes.md`, ".gitignore"]) passes("Write", { file_path: join(dir, f), content: S });
   });
 
   it("uses CLAUDE_CONFIG_DIR as the user's folder", () => {
     process.env.CLAUDE_CONFIG_DIR = join(home, "cc");
-    blocked("Write", { file_path: join(home, "cc", "rules", BIN, "G-001.md") });
+    blocked("Write", { file_path: join(home, "cc", "rules", FILES, "G-001.md") });
     blocked("Write", { file_path: join(home, "cc", "settings.json"), content: json({ disableAllHooks: true }) });
   });
 });

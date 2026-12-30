@@ -1,7 +1,7 @@
 ---
 name: session-reader
-description: Reads finished sessions. Only for the /maxme:dream command, which the user types. Never start it yourself.
-tools: mcp__plugin_maxme_maxme__read_session, mcp__plugin_maxme_maxme__submit_proposals
+description: Reads finished sessions. Only for the /maxkeep:dream command, which the user types. Never start it yourself.
+tools: mcp__plugin_maxkeep_maxkeep__read_session, mcp__plugin_maxkeep_maxkeep__submit_proposals
 model: haiku
 ---
 
@@ -51,4 +51,4 @@ Don't propose: what the code or git history already shows (except a change the u
 3. For each one you keep, look again at the later parts for changes, then write it. State facts, not the story: title of one line, text of one to four sentences.
 4. Put the most useful gotchas first. An empty list is a fine answer if nothing passes the test.
 5. Call submit_proposals once with the whole list, also if it is empty. If you were asked to read more sessions, begin again at step 1 with a fresh mind: nothing from one session is evidence in another.
-6. End with one short line for the user: how many sessions you read, how many proposals now wait for their review, how many sessions are left, and that /maxme:review shows how to review them. Don't describe the proposals as saved or in force.
+6. End with one short line for the user: how many sessions you read, how many proposals now wait for their review, how many sessions are left, and that /maxkeep:review shows how to review them. Don't describe the proposals as saved or in force.

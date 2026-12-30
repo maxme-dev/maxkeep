@@ -21,7 +21,7 @@ jobs:
       matrix:
         # Free for a public repo. While it is private, macOS is left out: it costs about ten times what Linux does.
         os: ${{ fromJSON(github.event.repository.private && '["ubuntu-latest", "windows-latest"]' || '["ubuntu-latest", "macos-latest", "windows-latest"]') }}
-        # The oldest version that MAXME supports, and the newest.
+        # The oldest version that MaxKeep supports, and the newest.
         claude: ["2.1.295", "latest"]
     runs-on: ${{ matrix.os }}
 

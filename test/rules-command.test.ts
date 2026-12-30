@@ -4,7 +4,7 @@ import { spawnSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { BIN, STORAGE_DIR } from "../src/brand.js";
+import { BIN, FILES, STORAGE_DIR } from "../src/brand.js";
 import { findApproved, retireApproved, saveApproved } from "../src/entries/approved.js";
 import { localDate } from "../src/entries/entry.js";
 import { rulesDir, syncRuleFiles } from "../src/entries/rule-files.js";
@@ -126,7 +126,7 @@ Loads in the log: 8
 
 Files:
   ${join(STORAGE_DIR, "gotchas", "G-001-docs-need-a-build.md")}
-  ${join(".claude", "rules", BIN, "G-001.md")}`);
+  ${join(".claude", "rules", FILES, "G-001.md")}`);
   });
 
   it("still explains one that was replaced, retired or has expired", () => {

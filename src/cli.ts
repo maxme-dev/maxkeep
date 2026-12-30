@@ -13,7 +13,7 @@ import { isOn, projectAt, whyNotOn } from "./storage/turned-on.js";
 import { stableNodePath } from "./utils/node-path.js";
 import { checkLogin } from "./utils/login-check.js";
 import { noModelRuns, USE_PLUGIN } from "./utils/no-model-runs.js";
-import { BIN, MCP_SERVER, PRODUCT, STORAGE_DIR } from "./brand.js";
+import { BIN, FILES, MCP_SERVER, OLD_BIN, PRODUCT, STORAGE_DIR } from "./brand.js";
 import { homedir } from "node:os";
 import { resolve, join } from "node:path";
 import { writeFileSync, existsSync, readFileSync, mkdirSync } from "node:fs";
@@ -93,6 +93,7 @@ function writeMcpJson(projectPath: string): void {
       return;
     }
   }
+  if (config.mcpServers?.[OLD_BIN]?.command === OLD_BIN) delete config.mcpServers[OLD_BIN];
   config.mcpServers = { ...config.mcpServers, [MCP_SERVER]: { command: BIN, args: ["serve"] } };
   writeFileSync(path, JSON.stringify(config, null, 2) + "\n");
   console.log("  .mcp.json: server added");
@@ -214,7 +215,7 @@ async function main() {
           writeCursorMcpJson(projectPath);
           writeCursorHooksJson(projectPath, buildHookCommand);
           writeCursorRulesMdc(projectPath, false);
-          console.log(`  .cursor/: mcp.json, hooks.json and rules/${BIN}.mdc written`);
+          console.log(`  .cursor/: mcp.json, hooks.json and rules/${FILES}.mdc written`);
         } else if (ide === "codex") {
           const { writeCodexConfigToml, writeCodexHooksJson } = await import("./setup/codex-writers.js");
           writeCodexConfigToml(projectPath, buildServeCommand());

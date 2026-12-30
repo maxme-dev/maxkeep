@@ -1,4 +1,4 @@
-import { BIN, MCP_SERVER, PRODUCT } from "../src/brand.js";
+import { BIN, FILES, MCP_SERVER, PRODUCT } from "../src/brand.js";
 import { describe, it, beforeEach, afterEach } from "node:test";
 import assert from "node:assert/strict";
 import { mkdirSync, rmSync, writeFileSync, readFileSync, existsSync } from "node:fs";
@@ -109,9 +109,9 @@ describe("writeCursorHooksJson", () => {
 });
 
 describe("writeCursorRulesMdc", () => {
-  it(`creates .cursor/rules/${BIN}.mdc with frontmatter and body`, () => {
+  it(`creates .cursor/rules/${FILES}.mdc with frontmatter and body`, () => {
     writeCursorRulesMdc(ROOT, false);
-    const path = join(ROOT, ".cursor", "rules", `${BIN}.mdc`);
+    const path = join(ROOT, ".cursor", "rules", `${FILES}.mdc`);
     assert.ok(existsSync(path));
     const content = readFileSync(path, "utf-8");
     assert.match(content, new RegExp(String.raw`^---\nname: ${BIN}`, "m"));
@@ -122,9 +122,9 @@ describe("writeCursorRulesMdc", () => {
 
   it("overwrites on re-run", () => {
     writeCursorRulesMdc(ROOT, false);
-    const first = readFileSync(join(ROOT, ".cursor", "rules", `${BIN}.mdc`), "utf-8");
+    const first = readFileSync(join(ROOT, ".cursor", "rules", `${FILES}.mdc`), "utf-8");
     writeCursorRulesMdc(ROOT, true);
-    const second = readFileSync(join(ROOT, ".cursor", "rules", `${BIN}.mdc`), "utf-8");
+    const second = readFileSync(join(ROOT, ".cursor", "rules", `${FILES}.mdc`), "utf-8");
     // Body content is canonical regardless of isWorkspace flag for now
     assert.equal(first, second);
   });

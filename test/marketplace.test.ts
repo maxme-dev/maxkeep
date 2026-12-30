@@ -4,7 +4,7 @@ import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, 
 import { spawnSync } from "node:child_process";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { BIN } from "../src/brand.js";
+import { BIN, FILES } from "../src/brand.js";
 
 const repo = join(import.meta.dirname, "..");
 const json = (...p: string[]) => JSON.parse(readFileSync(join(...p), "utf-8"));
@@ -28,10 +28,15 @@ after(() => rmSync(dir, { recursive: true, force: true }));
 describe("the marketplace", () => {
   it("shows the product names, and offers Watch from its own repo", () => {
     const [keep, watch, ...more] = json(market, ".claude-plugin", "marketplace.json").plugins;
-    assert.deepEqual([keep.displayName, watch.displayName, more.length], ["MAXME Keep", "MAXME Watch", 0]);
-    assert.equal(watch.name, "maxme-watch");
+    assert.deepEqual([keep.displayName, watch.displayName, more.length], ["MaxKeep", "MaxWatch", 0]);
+    assert.equal(watch.name, "maxwatch");
     // A full https address: the short owner/repo form fails for people without an SSH key.
-    assert.deepEqual(watch.source, { source: "git-subdir", url: "https://github.com/maxme-dev/maxme-watch.git", path: "plugin" });
+    assert.deepEqual(watch.source, { source: "git-subdir", url: "https://github.com/maxme-dev/maxwatch.git", path: "plugin" });
+  });
+
+  it("moves people from the old names to the new ones", () => {
+    assert.deepEqual(json(market, ".claude-plugin", "marketplace.json").renames, { maxme: "maxkeep", "maxme-watch": "maxwatch" });
+    assert.equal(json(market, ".claude-plugin", "marketplace.json").name, "maxme", "a new name for the marketplace would lose everyone");
   });
 
   it("offers the plugin under the name its own manifest has, and one version", () => {
@@ -84,11 +89,11 @@ describe("the marketplace", () => {
     assert.deepEqual(readdirSync(join(plugin, "skills")).sort(), ["automatic", "dream", "off", "personal", "retire", "review", "start", "tidy"]);
     for (const s of readdirSync(join(plugin, "skills"))) assert.match(read("skills", s, "SKILL.md"), /^disable-model-invocation: true$/m, s);
     const agent = read("agents", "session-reader.md");
-    assert.match(agent, /^tools: mcp__plugin_maxme_maxme__read_session, mcp__plugin_maxme_maxme__submit_proposals$/m);
+    assert.match(agent, /^tools: mcp__plugin_maxkeep_maxkeep__read_session, mcp__plugin_maxkeep_maxkeep__submit_proposals$/m);
     assert.match(agent, /Call read_session without a part/);
     assert.doesNotMatch(agent, /undefined|Read call/);
     const checker = read("agents", "rule-checker.md");
-    assert.match(checker, /^tools: Read, Grep, Glob, mcp__plugin_maxme_maxme__recall, mcp__plugin_maxme_maxme__propose$/m);
+    assert.match(checker, /^tools: Read, Grep, Glob, mcp__plugin_maxkeep_maxkeep__recall, mcp__plugin_maxkeep_maxkeep__propose$/m);
     assert.match(checker, /Never propose a new entry/);
   });
 
@@ -142,10 +147,10 @@ describe("the marketplace", () => {
       const r = run("claude", ["plugin", "validate", "--strict", path]);
       assert.equal(r.status, 0, r.stdout + r.stderr);
     }
-    for (const args of [["marketplace", "add", market], ["install", `${BIN}@${BIN}`]]) {
+    for (const args of [["marketplace", "add", market], ["install", `${BIN}@${FILES}`]]) {
       const r = run("claude", ["plugin", ...args]);
       assert.equal(r.status, 0, r.stdout + r.stderr);
     }
-    assert.match(run("claude", ["plugin", "list"]).stdout, new RegExp(`${BIN}@${BIN}[\\s\\S]*enabled`));
+    assert.match(run("claude", ["plugin", "list"]).stdout, new RegExp(`${BIN}@${FILES}[\\s\\S]*enabled`));
   });
 });

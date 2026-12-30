@@ -4,7 +4,7 @@ import { existsSync, readFileSync, mkdirSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { BIN, PRODUCT, STORAGE_DIR } from "../brand.js";
+import { FILES, PRODUCT, STORAGE_DIR } from "../brand.js";
 import { atomicWrite, readSafe } from "../storage/engine.js";
 import { stableNodePath } from "../utils/node-path.js";
 import { withoutOwnHooks } from "../utils/own-hooks.js";
@@ -13,7 +13,7 @@ import { howTo } from "../utils/how-to-run.js";
 type Json = Record<string, any>;
 
 export const userSettingsPath = (): string => join(process.env.CLAUDE_CONFIG_DIR || join(homedir(), ".claude"), "settings.json");
-export const launcherPath = (): string => join(homedir(), STORAGE_DIR, `${BIN}.mjs`);
+export const launcherPath = (): string => join(homedir(), STORAGE_DIR, `${FILES}.mjs`);
 
 /** Per event: what it runs and what goes with it. */
 const HOOKS: Record<string, { name: string; matcher?: string; timeout: number; onFailure?: "block" }> = {

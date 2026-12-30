@@ -1,4 +1,4 @@
-import { BIN, ENV } from "../src/brand.js";
+import { ENV, FILES } from "../src/brand.js";
 import { describe, it, beforeEach, afterEach } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
@@ -71,9 +71,9 @@ describe("createAgentSdk — IDE selection", () => {
   });
 
   it("auth.yaml mode=cursor_sdk implies cursor IDE", async () => {
-    mkdirSync(join(SANDBOX_HOME, ".config", BIN), { recursive: true });
+    mkdirSync(join(SANDBOX_HOME, ".config", FILES), { recursive: true });
     writeFileSync(
-      join(SANDBOX_HOME, ".config", BIN, "auth.yaml"),
+      join(SANDBOX_HOME, ".config", FILES, "auth.yaml"),
       "mode: cursor_sdk\nchosenAt: '2026-05-10T00:00:00.000Z'\n",
     );
     process.env.CURSOR_API_KEY = "ck-fake-1234567890abcdefghijklmnopqrstuv";
