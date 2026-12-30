@@ -24,13 +24,15 @@ afterEach(() => {
   rmSync(ROOT, { recursive: true, force: true });
 });
 
+const SERVE = { command: "/opt/node", args: ["/opt/app.js", "serve"] };
+
 describe("writeCursorMcpJson", () => {
   it(`creates .cursor/mcp.json with ${BIN} entry when missing`, () => {
-    writeCursorMcpJson(ROOT);
+    writeCursorMcpJson(ROOT, SERVE);
     const path = join(ROOT, ".cursor", "mcp.json");
     assert.ok(existsSync(path));
     const cfg = JSON.parse(readFileSync(path, "utf-8"));
-    assert.deepEqual(cfg.mcpServers[MCP_SERVER], { command: BIN, args: ["serve"] });
+    assert.deepEqual(cfg.mcpServers[MCP_SERVER], { command: "/opt/node", args: ["/opt/app.js", "serve", "--workspace", ROOT] });
   });
 
   it("merges into existing file without dropping unrelated mcpServers", () => {
@@ -39,15 +41,15 @@ describe("writeCursorMcpJson", () => {
       join(ROOT, ".cursor", "mcp.json"),
       JSON.stringify({ mcpServers: { other: { command: "other-mcp" } } }),
     );
-    writeCursorMcpJson(ROOT);
+    writeCursorMcpJson(ROOT, SERVE);
     const cfg = JSON.parse(readFileSync(join(ROOT, ".cursor", "mcp.json"), "utf-8"));
     assert.deepEqual(cfg.mcpServers.other, { command: "other-mcp" });
-    assert.deepEqual(cfg.mcpServers[MCP_SERVER], { command: BIN, args: ["serve"] });
+    assert.deepEqual(cfg.mcpServers[MCP_SERVER], { command: "/opt/node", args: ["/opt/app.js", "serve", "--workspace", ROOT] });
   });
 
   it("is idempotent on re-run", () => {
-    writeCursorMcpJson(ROOT);
-    writeCursorMcpJson(ROOT);
+    writeCursorMcpJson(ROOT, SERVE);
+    writeCursorMcpJson(ROOT, SERVE);
     const cfg = JSON.parse(readFileSync(join(ROOT, ".cursor", "mcp.json"), "utf-8"));
     assert.equal(Object.keys(cfg.mcpServers).length, 1);
   });

@@ -19,7 +19,7 @@ import { resolve, join } from "node:path";
 import { writeFileSync, existsSync, readFileSync, mkdirSync } from "node:fs";
 import { statusTool } from "./tools/status.js";
 import { detectWorkspace } from "./utils/workspace-detector.js";
-import type { AuthMode } from "./types.js";
+import type { AuthMode, IdeKind } from "./types.js";
 import { APP_VERSION } from "./types.js";
 import { EventEmitter, setMaxListeners as setMaxEventTargetListeners } from "node:events";
 import { howTo, howToIn, needsPerson, terminalLine } from "./utils/how-to-run.js";
@@ -161,6 +161,44 @@ ${noModelRuns() ? "" : `  ${BIN} audit-kb [path] [--all-repos]       Look for ou
 After init, run 'claude' as usual.`);
 }
 
+/** One event from the app. It writes nothing where the app isn't turned on, or where it has nothing to say. */
+async function runHook(hookName: string, ide: IdeKind, workspacePath: string | undefined, sent: unknown): Promise<void> {
+  if (hookName === "user-prompt") {
+    const { runUserPromptHook } = await import("./hooks/user-prompt.js");
+    runUserPromptHook(sent);
+    return;
+  }
+  if (!workspacePath && ide !== "claude-code") {
+    const { foldersOf } = await import("./hooks/hook-input.js");
+    workspacePath = foldersOf(sent).map(projectAt).find((p) => p !== null) ?? undefined;
+    if (!workspacePath) return;
+  }
+  // From the plugin, which runs in every project.
+  if (!workspacePath) {
+    workspacePath = projectAt(process.env.CLAUDE_PROJECT_DIR || process.cwd()) ?? undefined;
+    if (!workspacePath) return;
+    const { EVENT_OF, settingsHookRuns } = await import("./setup/one-install.js");
+    if (EVENT_OF[hookName] && settingsHookRuns(EVENT_OF[hookName], hookName, process.env.CLAUDE_PROJECT_DIR || workspacePath)) return;
+  }
+
+  if (hookName === "pre-tool-use") {
+    const { runPreToolUseHook } = await import("./hooks/pre-tool-use.js");
+    await runPreToolUseHook(workspacePath, ide);
+  } else if (hookName === "post-tool-use") {
+    const { runPostToolUseHook } = await import("./hooks/post-tool-use.js");
+    await runPostToolUseHook(workspacePath, ide);
+  } else if (hookName === "session-end") {
+    const { runSessionEndHook } = await import("./hooks/session-end.js");
+    await runSessionEndHook(workspacePath, ide);
+  } else if (hookName === "instructions-loaded") {
+    const { runInstructionsLoadedHook } = await import("./hooks/instructions-loaded.js");
+    await runInstructionsLoadedHook();
+  } else if (hookName === "session-start") {
+    const { runSessionStartHook } = await import("./hooks/session-start.js");
+    runSessionStartHook(workspacePath, ide);
+  }
+}
+
 /** The commands that start a model. */
 const RUNS_A_MODEL = new Set(["dream", "propose", "audit-kb", "auth", "import"]);
 
@@ -212,7 +250,7 @@ async function main() {
         writeMcpJson(projectPath);
         if (ide === "cursor") {
           const { writeCursorMcpJson, writeCursorHooksJson, writeCursorRulesMdc } = await import("./setup/cursor-writers.js");
-          writeCursorMcpJson(projectPath);
+          writeCursorMcpJson(projectPath, buildServeCommand());
           writeCursorHooksJson(projectPath, buildHookCommand);
           writeCursorRulesMdc(projectPath, false);
           console.log(`  .cursor/: mcp.json, hooks.json and rules/${FILES}.mdc written`);
@@ -300,7 +338,7 @@ async function main() {
       }
       // Parse --workspace flag from CLI args
       const wsIdx = args.indexOf("--workspace");
-      let workspacePath = wsIdx >= 0 && args[wsIdx + 1] ? args[wsIdx + 1] : undefined;
+      const workspacePath = wsIdx >= 0 && args[wsIdx + 1] ? args[wsIdx + 1] : undefined;
       // Parse --ide flag from CLI args (defaults to claude-code).
       const { parseIdeFlag } = await import("./utils/ide-detect.js");
       const { ENV } = await import("./brand.js");
@@ -310,40 +348,10 @@ async function main() {
       // Codex and Cursor can run the plugin's hooks too, and don't say so.
       const ide = parseIdeFlag(args) ?? detectIdeFromHookStdin(sent) ?? hostApp();
       process.env[ENV.IDE] = ide;
-      if (hookName === "user-prompt") {
-        const { runUserPromptHook } = await import("./hooks/user-prompt.js");
-        runUserPromptHook(sent);
-        break;
-      }
-      if (!workspacePath && ide !== "claude-code") {
-        const { foldersOf } = await import("./hooks/hook-input.js");
-        workspacePath = foldersOf(sent).map(projectAt).find((p) => p !== null) ?? undefined;
-        if (!workspacePath) break;
-      }
-      // From the plugin, which runs in every project.
-      if (!workspacePath) {
-        workspacePath = projectAt(process.env.CLAUDE_PROJECT_DIR || process.cwd()) ?? undefined;
-        if (!workspacePath) break;
-        const { EVENT_OF, settingsHookRuns } = await import("./setup/one-install.js");
-        if (EVENT_OF[hookName] && settingsHookRuns(EVENT_OF[hookName], hookName, process.env.CLAUDE_PROJECT_DIR || workspacePath)) break;
-      }
-
-      if (hookName === "pre-tool-use") {
-        const { runPreToolUseHook } = await import("./hooks/pre-tool-use.js");
-        await runPreToolUseHook(workspacePath, ide);
-      } else if (hookName === "post-tool-use") {
-        const { runPostToolUseHook } = await import("./hooks/post-tool-use.js");
-        await runPostToolUseHook(workspacePath, ide);
-      } else if (hookName === "session-end") {
-        const { runSessionEndHook } = await import("./hooks/session-end.js");
-        await runSessionEndHook(workspacePath, ide);
-      } else if (hookName === "instructions-loaded") {
-        const { runInstructionsLoadedHook } = await import("./hooks/instructions-loaded.js");
-        await runInstructionsLoadedHook();
-      } else if (hookName === "session-start") {
-        const { runSessionStartHook } = await import("./hooks/session-start.js");
-        runSessionStartHook(workspacePath, ide);
-      }
+      await runHook(hookName, ide, workspacePath, sent);
+      // Cursor counts silence as a failed hook, and blocks where the hook is set to fail closed.
+      // An empty answer has no opinion, so the person's own settings still decide.
+      if (ide === "cursor" && hookName === "pre-tool-use" && !process.exitCode) process.stdout.write("{}\n");
       break;
     }
 

@@ -80,8 +80,11 @@ function writeJsonAtomic(path: string, value: unknown): void {
  * `.cursor/mcp.json` AND root `.mcp.json` — we always write the Cursor
  * one too, so a repo configured with `--ide=cursor` keeps working even
  * if the user later removes `.mcp.json`.
+ *
+ * With full paths: an app opened from the Dock may not find `<bin>`. And with the
+ * project, because Cursor may start the server in another folder.
  */
-export function writeCursorMcpJson(projectPath: string): void {
+export function writeCursorMcpJson(projectPath: string, serve: { command: string; args: string[] }): void {
   // When setup is spawned by the Cursor extension, the extension already
   // registers the MCP server via the cursor.mcp API on every activation.
   // Writing a project-level entry on top of that creates a same-name
@@ -97,7 +100,7 @@ export function writeCursorMcpJson(projectPath: string): void {
   }
   if (!cfg.mcpServers) cfg.mcpServers = {};
   if (cfg.mcpServers[OLD_BIN]?.command === OLD_BIN) delete cfg.mcpServers[OLD_BIN];
-  cfg.mcpServers[MCP_SERVER] = { command: BIN, args: ["serve"] };
+  cfg.mcpServers[MCP_SERVER] = { command: serve.command, args: [...serve.args, "--workspace", projectPath] };
   writeJsonAtomic(path, cfg);
 }
 

@@ -58,6 +58,10 @@
 - Cursor can load Claude Code plugins by itself, but calls its shell by another name. The
   gate let every command through there without a word. Now it knows that name.
   This was tested with messages in Cursor's format, not in the app.
+- In Cursor, the gate now answers when a command is fine. Cursor takes silence for a
+  failed check, so after `maxkeep init --ide=cursor` it would have blocked every command.
+  That setup now also starts the tools with full paths, so an app opened from the Dock
+  finds them.
 - The review no longer offers to replace a rule only because it shares two common words
   with the proposal.
 - The plugin's server finishes sending its last answer before it stops. On a Mac, a long

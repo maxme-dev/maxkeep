@@ -34,7 +34,7 @@ function writeJsonAtomic(path, value) {
   mkdirSync(dirname(path), { recursive: true });
   writeFileSync(path, JSON.stringify(value, null, 2) + "\n", "utf-8");
 }
-function writeCursorMcpJson(projectPath) {
+function writeCursorMcpJson(projectPath, serve) {
   if (process.env[ENV.SETUP_FROM_EXTENSION]) return;
   const path = join(projectPath, ".cursor", "mcp.json");
   const cfg = readJsonOr(path, {});
@@ -44,7 +44,7 @@ function writeCursorMcpJson(projectPath) {
   }
   if (!cfg.mcpServers) cfg.mcpServers = {};
   if (cfg.mcpServers[OLD_BIN]?.command === OLD_BIN) delete cfg.mcpServers[OLD_BIN];
-  cfg.mcpServers[MCP_SERVER] = { command: BIN, args: ["serve"] };
+  cfg.mcpServers[MCP_SERVER] = { command: serve.command, args: [...serve.args, "--workspace", projectPath] };
   writeJsonAtomic(path, cfg);
 }
 function writeCursorHooksJson(projectPath, buildHookCommand) {

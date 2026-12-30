@@ -224,6 +224,40 @@ ${noModelRuns() ? "" : `  ${BIN} audit-kb [path] [--all-repos]       Look for ou
 
 After init, run 'claude' as usual.`);
 }
+async function runHook(hookName, ide, workspacePath, sent) {
+  if (hookName === "user-prompt") {
+    const { runUserPromptHook } = await import("./chunks/user-prompt-CNOKSPGY.mjs");
+    runUserPromptHook(sent);
+    return;
+  }
+  if (!workspacePath && ide !== "claude-code") {
+    const { foldersOf } = await import("./chunks/hook-input-ZGMC2EDG.mjs");
+    workspacePath = foldersOf(sent).map(projectAt).find((p) => p !== null) ?? void 0;
+    if (!workspacePath) return;
+  }
+  if (!workspacePath) {
+    workspacePath = projectAt(process.env.CLAUDE_PROJECT_DIR || process.cwd()) ?? void 0;
+    if (!workspacePath) return;
+    const { EVENT_OF, settingsHookRuns } = await import("./chunks/one-install-3LZULDA2.mjs");
+    if (EVENT_OF[hookName] && settingsHookRuns(EVENT_OF[hookName], hookName, process.env.CLAUDE_PROJECT_DIR || workspacePath)) return;
+  }
+  if (hookName === "pre-tool-use") {
+    const { runPreToolUseHook } = await import("./chunks/pre-tool-use-TIVSDF3J.mjs");
+    await runPreToolUseHook(workspacePath, ide);
+  } else if (hookName === "post-tool-use") {
+    const { runPostToolUseHook } = await import("./chunks/post-tool-use-IYYLA6JB.mjs");
+    await runPostToolUseHook(workspacePath, ide);
+  } else if (hookName === "session-end") {
+    const { runSessionEndHook } = await import("./chunks/session-end-I6OCC73W.mjs");
+    await runSessionEndHook(workspacePath, ide);
+  } else if (hookName === "instructions-loaded") {
+    const { runInstructionsLoadedHook } = await import("./chunks/instructions-loaded-RQ7FOPOR.mjs");
+    await runInstructionsLoadedHook();
+  } else if (hookName === "session-start") {
+    const { runSessionStartHook } = await import("./chunks/session-start-P3XDKUAM.mjs");
+    runSessionStartHook(workspacePath, ide);
+  }
+}
 var RUNS_A_MODEL = /* @__PURE__ */ new Set(["dream", "propose", "audit-kb", "auth", "import"]);
 async function main() {
   if (RUNS_A_MODEL.has(command) && noModelRuns()) {
@@ -293,8 +327,8 @@ Nothing was changed.`);
       } else {
         writeMcpJson(projectPath);
         if (ide === "cursor") {
-          const { writeCursorMcpJson, writeCursorHooksJson, writeCursorRulesMdc } = await import("./chunks/cursor-writers-V3GDG3BW.mjs");
-          writeCursorMcpJson(projectPath);
+          const { writeCursorMcpJson, writeCursorHooksJson, writeCursorRulesMdc } = await import("./chunks/cursor-writers-C4UTKKKP.mjs");
+          writeCursorMcpJson(projectPath, buildServeCommand());
           writeCursorHooksJson(projectPath, buildHookCommand);
           writeCursorRulesMdc(projectPath, false);
           console.log(`  .cursor/: mcp.json, hooks.json and rules/${FILES}.mdc written`);
@@ -357,7 +391,7 @@ Start a new session here. Agents propose rules, and you accept them with \`${how
       break;
     }
     case "self-test": {
-      const { runSelfTest } = await import("./chunks/self-test-BN45QE37.mjs");
+      const { runSelfTest } = await import("./chunks/self-test-6MWRTK55.mjs");
       const code = await runSelfTest();
       process.exit(code);
     }
@@ -378,12 +412,12 @@ ${update}`);
           console.error(`Usage: ${BIN} hook test "<command>"`);
           process.exit(2);
         }
-        const { explainCommand } = await import("./chunks/pre-tool-use-DSUUSIMR.mjs");
+        const { explainCommand } = await import("./chunks/pre-tool-use-TIVSDF3J.mjs");
         console.log(explainCommand(line, process.cwd()));
         break;
       }
       const wsIdx = args.indexOf("--workspace");
-      let workspacePath = wsIdx >= 0 && args[wsIdx + 1] ? args[wsIdx + 1] : void 0;
+      const workspacePath = wsIdx >= 0 && args[wsIdx + 1] ? args[wsIdx + 1] : void 0;
       const { parseIdeFlag } = await import("./chunks/ide-detect-G2UQUANL.mjs");
       const { ENV } = await import("./chunks/brand-VEE64FH5.mjs");
       const { peekHookInput } = await import("./chunks/hook-input-ZGMC2EDG.mjs");
@@ -391,38 +425,8 @@ ${update}`);
       const sent = await peekHookInput();
       const ide = parseIdeFlag(args) ?? detectIdeFromHookStdin(sent) ?? hostApp();
       process.env[ENV.IDE] = ide;
-      if (hookName === "user-prompt") {
-        const { runUserPromptHook } = await import("./chunks/user-prompt-CNOKSPGY.mjs");
-        runUserPromptHook(sent);
-        break;
-      }
-      if (!workspacePath && ide !== "claude-code") {
-        const { foldersOf } = await import("./chunks/hook-input-ZGMC2EDG.mjs");
-        workspacePath = foldersOf(sent).map(projectAt).find((p) => p !== null) ?? void 0;
-        if (!workspacePath) break;
-      }
-      if (!workspacePath) {
-        workspacePath = projectAt(process.env.CLAUDE_PROJECT_DIR || process.cwd()) ?? void 0;
-        if (!workspacePath) break;
-        const { EVENT_OF, settingsHookRuns } = await import("./chunks/one-install-3LZULDA2.mjs");
-        if (EVENT_OF[hookName] && settingsHookRuns(EVENT_OF[hookName], hookName, process.env.CLAUDE_PROJECT_DIR || workspacePath)) break;
-      }
-      if (hookName === "pre-tool-use") {
-        const { runPreToolUseHook } = await import("./chunks/pre-tool-use-DSUUSIMR.mjs");
-        await runPreToolUseHook(workspacePath, ide);
-      } else if (hookName === "post-tool-use") {
-        const { runPostToolUseHook } = await import("./chunks/post-tool-use-VE6ESBPC.mjs");
-        await runPostToolUseHook(workspacePath, ide);
-      } else if (hookName === "session-end") {
-        const { runSessionEndHook } = await import("./chunks/session-end-LDGLMZ7E.mjs");
-        await runSessionEndHook(workspacePath, ide);
-      } else if (hookName === "instructions-loaded") {
-        const { runInstructionsLoadedHook } = await import("./chunks/instructions-loaded-RQ7FOPOR.mjs");
-        await runInstructionsLoadedHook();
-      } else if (hookName === "session-start") {
-        const { runSessionStartHook } = await import("./chunks/session-start-P3XDKUAM.mjs");
-        runSessionStartHook(workspacePath, ide);
-      }
+      await runHook(hookName, ide, workspacePath, sent);
+      if (ide === "cursor" && hookName === "pre-tool-use" && !process.exitCode) process.stdout.write("{}\n");
       break;
     }
     case "check-init": {

@@ -61,12 +61,18 @@ describe("the plugin's gate in Codex", () => {
 });
 
 describe("the plugin's gate in Cursor", () => {
-  const blocked = (sent: object) => { const r = gate(cursor(sent)); if (r.status === 0) { assert.equal(r.stdout, ""); return null; } assert.equal(r.status, 2, r.stderr); return JSON.parse(r.stdout); };
+  const blocked = (sent: object) => { const r = gate(cursor(sent)); if (r.status === 0) { assert.equal(r.stdout, "{}\n"); return null; } assert.equal(r.status, 2, r.stderr); return JSON.parse(r.stdout); };
 
   it("knows Cursor's name for the shell, also with an empty folder in the message", () => {
     assert.equal(blocked({ tool_name: "Shell", tool_input: { command: "git push --force", cwd: "" } }).permission, "deny");
     assert.match(blocked({ tool_name: "Shell", tool_input: { command: "git tag v1" } }).agent_message, /can't ask/);
     assert.equal(blocked({ tool_name: "Shell", tool_input: { command: "npm test" } }), null);
+  });
+
+  // Cursor takes silence for a failed hook, and blocks if the hook is set to fail closed.
+  it("always gives an answer, also where it is turned off", () => {
+    writeFileSync(join(dir, STORAGE_DIR, "turned-off"), "");
+    assert.equal(blocked({ tool_name: "Shell", tool_input: { command: "git push --force" } }), null);
   });
 
   it("protects files from being deleted, and the app's own forms", () => {
