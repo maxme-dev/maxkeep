@@ -92,12 +92,13 @@ async function session(prompt, toolCalls = []) {
   return { ...r, sent: texts.join("\n"), left: calls.length };
 }
 
-/** The line that a command such as `start` gives the user in `claude -p`, where nobody can answer a form. */
+/** The line that a command such as `start` gives in `claude -p`, where nobody can answer a form. The model gets it to pass on. */
 async function lineFrom(name) {
   const { sent, out } = await session(`/${BIN}:${name}`);
-  const line = out.match(/^node ".*cli\.mjs" .*$/m)?.[0];
-  check(line, `/${BIN}:${name} gives a line for the terminal where no form can open`, out);
-  check(!sent.includes("cli.mjs"), `/${BIN}:${name} stays out of what the model gets`, sent);
+  const answer = sent.match(new RegExp(`<${BIN}-answer>\\n([\\s\\S]*?)\\n</${BIN}-answer>`))?.[1] ?? "";
+  const line = answer.match(/^node ".*cli\.mjs" .*$/m)?.[0];
+  check(line, `/${BIN}:${name} gives Claude a line for the terminal to pass on where no form can open`, answer || sent);
+  check(out.includes("finished"), `/${BIN}:${name} goes on to Claude's reply`, out);
   return line ?? "exit 1";
 }
 
