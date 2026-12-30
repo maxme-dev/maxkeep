@@ -80,6 +80,9 @@ it. No AI is involved in the answer.
 **A memory of past sessions.** Ask "what did we decide about the checkout?", and
 Claude can search what you both wrote in this project's earlier sessions.
 
+**A note for the next session.** Type `/maxkeep:handoff` before you stop. Claude writes
+down what is done, what is open and what comes next. In a new session, write "continue".
+
 **A record.** You can list every rule, see when it last loaded, and see what the
 gate stopped.
 
@@ -123,6 +126,7 @@ the plugin and your answer goes straight back to it, so Claude takes no part.
 |---|---|
 | `/maxkeep:start` | Turns MaxKeep on in this project |
 | `/maxkeep:review` | Shows the suggestions, for you to accept, edit or reject |
+| `/maxkeep:handoff` | Writes a note about where you stopped, for the next session |
 | `/maxkeep:dream` | Reads a finished session and suggests rules |
 | `/maxkeep:tidy` | Finds outdated, double or unclear rules and suggests changes |
 | `/maxkeep:retire R-001` | Takes a rule out of use |

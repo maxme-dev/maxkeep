@@ -21,6 +21,7 @@ project until you turn it on there.
 | Type in Claude Code | What it does |
 |---|---|
 | `/maxkeep:start` | Turns MaxKeep on in this project |
+| `/maxkeep:handoff` | Writes a note about where you stopped, for the next session |
 | `/maxkeep:dream` | Reads one finished session and proposes rules. `/maxkeep:dream 5` reads five |
 | `/maxkeep:review` | Shows the proposals, to accept or reject |
 | `/maxkeep:tidy` | Looks for outdated, double or unclear rules and proposes changes. It changes nothing itself |

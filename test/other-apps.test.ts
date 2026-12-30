@@ -6,6 +6,8 @@ import { spawnSync } from "node:child_process";
 import { homedir, tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { rulesAsText } from "../src/entries/rules-text.js";
+import { localDate } from "../src/entries/entry.js";
+import { writeHandoff } from "../src/storage/plans.js";
 import { saveEntry, type SaveInput } from "../src/entries/store.js";
 import { detectIdeFromHookStdin, hostApp } from "../src/utils/ide-detect.js";
 import { howTo } from "../src/utils/how-to-run.js";
@@ -129,6 +131,31 @@ describe("approved rules in Codex and Cursor", () => {
     const r = hook(["check-init"], { session_id: "s", transcript_path: join(root, "t.jsonl"), cwd: dir, hook_event_name: "SessionStart" }, dir);
     assert.match(r.stdout, /Turned on/);
     assert.doesNotMatch(r.stdout, /R-001/);
+  });
+});
+
+describe("the note from an earlier session", () => {
+  const start = () => ({ hook_event_name: "SessionStart", transcript_path: join(root, "rollout-2026-12-29T10-00-00-abc.jsonl"), turn_id: undefined, source: "startup" });
+  const claude = () => hook(["check-init"], { session_id: "s", transcript_path: join(root, "t.jsonl"), cwd: dir, hook_event_name: "SessionStart" }, dir).stdout;
+  const inCodex = () => JSON.parse(hook(["check-init"], codex(start())).stdout).hookSpecificOutput.additionalContext;
+  const inCursor = () => JSON.parse(hook(["check-init"], cursor({ hook_event_name: "sessionStart" })).stdout).additional_context;
+
+  it("is named with its day in every app, and only if there is one", () => {
+    for (const said of [claude(), inCodex(), inCursor()]) { assert.match(said, /Turned on/); assert.doesNotMatch(said, /handoff/); }
+    const date = localDate(new Date());
+    writeHandoff(dir, { stoppedAt: "Half way", inProgress: "x", blockers: "None", next: "x", dirtyBranches: "None", date });
+    for (const said of [claude(), inCodex(), inCursor()]) assert.ok(said.includes(`handoff from ${date} (today)`), said);
+  });
+
+  it("leaves the text for Codex below what it cuts off", () => {
+    for (let i = 0; i < 30; i++) {
+      const text = Array.from({ length: 40 }, () => Math.random().toString(36).slice(2, 10)).join(" ");
+      saveEntry(dir, { scope: "project", kind: "rule", title: text.slice(0, 20), text, evidence: { type: "user", quote: "q" }, load: "always" } as SaveInput, { approved: true });
+    }
+    writeHandoff(dir, { stoppedAt: "x", inProgress: "x", blockers: "None", next: "x", dirtyBranches: "None", date: "2026-12-01" });
+    const said = inCodex();
+    assert.match(said, /handoff from 2026-12-01/);
+    assert.ok(Buffer.byteLength(said) < 10_000, String(Buffer.byteLength(said)));
   });
 });
 

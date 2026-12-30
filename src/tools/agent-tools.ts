@@ -216,7 +216,7 @@ export function handoffTool(projectPath: string, input: HandoffInput, sessionId?
   writeHandoff(project, {
     stoppedAt: oneLine(stopped_at), summary, inProgress: in_progress, next: next_steps, blockers: blockers ?? "None",
     testResults: test_results, dirtyBranches: dirty_branches ?? "None", prs,
-    sessionId, date: new Date().toISOString().slice(0, 10), source: "agent",
+    sessionId, date: localDate(new Date()), source: "agent",
   });
   return `Handoff saved. The next session reads it with \`recall\` and id "handoff". No entries were saved: use \`propose\` for those.`;
 }
