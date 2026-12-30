@@ -6,6 +6,7 @@ stored where, and how to remove everything.
 - [Commands](#commands)
 - [Finding rules in finished sessions](#finding-rules-in-finished-sessions)
 - [Your own rules, for every project](#your-own-rules-for-every-project)
+- [A note for the next session](#a-note-for-the-next-session)
 - [Searching past sessions](#searching-past-sessions)
 - [Changing the safety rules](#changing-the-safety-rules)
 - [Projects you cloned](#projects-you-cloned)
@@ -26,6 +27,7 @@ stored where, and how to remove everything.
 | Type | What it does |
 |---|---|
 | `/maxkeep:start` | Turns MaxKeep on in this project |
+| `/maxkeep:handoff` | Writes a note about where you stopped, for the next session |
 | `/maxkeep:dream` | Reads one finished session and proposes rules. `/maxkeep:dream 5` reads up to five |
 | `/maxkeep:review` | Goes through the proposals in one short form, or one by one |
 | `/maxkeep:tidy` | Looks for outdated, double or unclear entries and proposes changes. It changes nothing itself |
@@ -34,7 +36,7 @@ stored where, and how to remove everything.
 | `/maxkeep:personal` | Turns your own rules, for every project, on or off |
 | `/maxkeep:off` | Turns MaxKeep off in this project |
 
-All but `dream` and `tidy` ask you in a form. It comes from the plugin, and your
+All but `dream`, `handoff` and `tidy` ask you in a form. It comes from the plugin, and your
 answer goes straight back to it, not through Claude. Nothing changes until you
 submit, and no choice is filled in for you, so you pick one in each list.
 
@@ -151,6 +153,23 @@ Preferences and lessons are about you, not about one project. They are kept in
 
 When you accept one, you choose whether it loads in every session or only when
 Claude looks it up. Those for every session get 2,000 characters together.
+
+## A note for the next session
+
+Type `/maxkeep:handoff` before you stop, or ask Claude for a handoff. Claude notes what
+is done, what is still open, what comes next and what is in the way. You can add what the
+note must mention: `/maxkeep:handoff the Windows test still fails`. In Codex and Cursor,
+write `maxkeep handoff`.
+
+The next session is told that there is a note and which day it is from, not what it
+says. Write "continue", and Claude reads it and checks it against the project first. If you
+start something else, the note stays unread.
+
+- There is one current note, and a new one replaces it. The notes of the last five
+  sessions stay in `.maxme/plans/`, which doesn't go into git. Delete that folder to
+  remove them.
+- Claude can also write one by itself when you end a session or long work stops half way.
+- A note holds no rules. It is refused if it contains something that looks like a key.
 
 ## Searching past sessions
 
