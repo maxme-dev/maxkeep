@@ -23,6 +23,9 @@
 
 ### Fixed
 
+- The plugin has no `bin` folder any more. Claude on the web and Cowork refuse to install a
+  plugin that has one. Inside Claude Code, Claude can no longer run `maxkeep` as a bare
+  command in its shell; the `/maxkeep:` commands and the line with `node` work as before.
 - Of the older notes, the five newest stay. Before, a random ID decided, so the newest copy
   could be deleted. The current note was never affected.
 - A note has the day on your computer's clock. Before, it could be the next day's.

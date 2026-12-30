@@ -53,6 +53,7 @@ describe("the marketplace", () => {
     const files = readdirSync(plugin, { recursive: true }) as string[];
     assert.deepEqual(files.filter((f) => f.endsWith(".map") || f.includes("node_modules")), []);
     assert.equal(existsSync(join(plugin, "package.json")), false, "Claude Code would install packages for everyone");
+    assert.equal(existsSync(join(plugin, "bin")), false, "claude.ai and Cowork refuse a plugin with a top-level bin/");
   });
 
   it("gives Codex a server that it can start, and only the tools that work there", () => {
