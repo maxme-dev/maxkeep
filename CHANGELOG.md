@@ -35,8 +35,10 @@
   file changes, your approved rules are given at the start of a session, and `recall`,
   `propose` and `handoff` work. Type `maxme start` or `maxme review` there, and a form opens.
   Codex can't open one by itself, or turn the plugin off in its own settings file.
-  It was tried in Codex 0.180 with a stand-in for the model. The part for Cursor follows
-  its documentation and has not been tried in the app. See the [guide](GUIDE.md#codex-and-cursor).
+  `/maxme:dream` in Claude Code also reads the project's Codex sessions, and sends them to
+  Anthropic like its own. It was tried in Codex 0.180 with a stand-in for the model. The
+  part for Cursor follows its documentation and has not been tried in the app. See the
+  [guide](GUIDE.md#codex-and-cursor).
 - The review points out a proposal that `CLAUDE.md`, Claude's own memory or AXME Code's
   notes already seem to say.
 

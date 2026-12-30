@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { SessionReader } from "../src/audit/reader.js";
@@ -76,6 +76,50 @@ describe("reading sessions inside Claude Code", () => {
     assert.throws(() => reader.submit(dir, []), /No session is open/);
     assert.throws(() => reader.read(dir, 2), /No session is open/);
     assert.throws(() => reader.read(tmpdir()), /not turned on/);
+  });
+});
+
+describe("a session from Codex", () => {
+  const meta = (over: object = {}) => ({ type: "session_meta", payload: { id: "x1", cwd: "/p", cli_version: "0.180.0", source: "cli", thread_source: "user", ...over } });
+  const done = (item: object) => ({ type: "event_msg", payload: { type: "item_completed", item } });
+  const typed = (text: string) => done({ type: "UserMessage", content: [{ type: "text", text }] });
+  const file = (...events: object[]) => events.map((e) => JSON.stringify({ timestamp: "t", ...e }) + "\n").join("");
+  const add = (content: string) => {
+    const { id } = createSession(dir);
+    const path = join(dir, "rollout-x1.jsonl");
+    writeFileSync(path, content);
+    attachClaudeSession(dir, id, { id: "x1", transcriptPath: path, ide: "codex" });
+    queueSession(dir, id, "ended");
+  };
+
+  it("gives what was said and done, once, and without what Codex added", () => {
+    add(file(meta(),
+      { type: "response_item", payload: { type: "message", role: "user", content: [{ type: "input_text", text: "<environment_context>secret plan</environment_context>" }] } },
+      { type: "response_item", payload: { type: "message", role: "user", content: [{ type: "input_text", text: "always use tabs here" }] } },
+      typed("always use tabs here"),
+      done({ type: "CommandExecution", command: ["/bin/bash", "-lc", "npm test"], aggregated_output: "1 failed", exit_code: 1 }),
+      done({ type: "FileChange", changes: { "/p/a.ts": { type: "update", unified_diff: "@@\n-a\n+b" } }, stderr: "" }),
+      done({ type: "McpToolCall", server: "docs", tool: "find", arguments: { q: "tabs" }, status: "completed", result: { content: [{ type: "text", text: "found" }] } }),
+      done({ type: "Reasoning", content: [{ text: "hidden" }] }),
+      done({ type: "AgentMessage", content: [{ type: "Text", text: "Done." }] })));
+    const text = reader.read(dir);
+    for (const part of ["[B4] USER: always use tabs here", "COMMAND: Bash command: npm test", "ERROR: 1 failed", "/p/a.ts: @@", "COMMAND: mcp__docs__find q: tabs", "RESULT: found", "ASSISTANT: Done."]) assert.ok(text.includes(part), part);
+    assert.equal(text.split("always use tabs here").length, 2);
+    assert.doesNotMatch(text, /secret plan|hidden/);
+    const said = reader.submit(dir, [{ ...rule("always use tabs"), evidence: [{ block: "B4", quote: "always use tabs" }] }]);
+    assert.match(said, /1 proposal\(s\) wait/);
+    assert.deepEqual(readInbox(dir).map((p) => [p.title, p.basis]), [["Tabs", "user"]]);
+  });
+
+  it("isn't read when a script or another agent did the asking", () => {
+    for (const over of [{ source: "exec" }, { source: { subagent: "review" } }, { thread_source: "subagent" }, { thread_source: undefined }]) add(file(meta(over), typed("always use tabs here")));
+    assert.match(reader.read(dir), /no finished sessions left/);
+  });
+
+  it("is skipped with the reason if its form isn't known", () => {
+    add(file(meta({ cli_version: "0.1.0" }), { type: "response_item", payload: { type: "message", role: "user", content: [{ type: "input_text", text: "always use tabs here" }] } }));
+    assert.match(reader.read(dir), /no finished sessions left/);
+    assert.match(readFileSync(join(dir, STORAGE_DIR, "queue", "steps.jsonl"), "utf-8"), /this version of Codex/);
   });
 });
 

@@ -234,7 +234,8 @@ There is no MAXME server, no account and no usage tracking.
 [PRIVACY.md](PRIVACY.md) sums up what is read and kept. This is all that goes out:
 
 - `/maxme:dream` sends the trimmed text of a finished session to Anthropic,
-  through your own Claude Code.
+  through your own Claude Code. If you also use Codex with MAXME in the project, that
+  includes its sessions there.
 - `/maxme:tidy` sends your approved entries, and the project files it opens to
   check them, the same way.
 - What `recall` finds in past sessions goes to Anthropic as part of the session you
@@ -294,7 +295,8 @@ The same plugin works in these apps, with less than in Claude Code:
 | Approved rules | each loads when it is needed | all at the start of a session, up to about 9,000 characters. The rest is named, for `recall` | the same as Codex |
 | `recall`, `propose`, `handoff` | yes | yes | not tried |
 | Turning on, reviewing | in a form | in a form, or in a terminal | in a terminal |
-| `/maxme:dream`, `/maxme:tidy`, `/maxme:automatic`, the log of loaded rules | yes | no | no |
+| `/maxme:dream` | yes | not in Codex itself, but in Claude Code it reads the project's Codex sessions too | no |
+| `/maxme:tidy`, `/maxme:automatic`, the log of loaded rules | yes | no | no |
 
 To install it in Codex:
 
@@ -315,6 +317,9 @@ review comes in short pages there. Each one says at the top which last line you 
 
 The gate also stops Codex from turning the plugin or its hooks off in `config.toml`.
 Other changes to that file go through if they are made as a file edit, not by a command.
+
+`/maxme:dream` only takes your own words from a Codex session. The prompt of `codex exec` or
+of another agent doesn't count as yours. `recall` doesn't search Codex sessions yet.
 
 In these apps, the approved rules and what `recall` finds go to the company behind the
 app, and that includes your own rules for every project if you turned them on.

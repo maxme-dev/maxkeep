@@ -5,13 +5,13 @@
  * stays in plain code: what was read, whether each quote is real, and the inbox.
  */
 
-import { existsSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { BIN } from "../brand.js";
 import { requireProject } from "../tools/agent-tools.js";
 import { loadSession } from "../storage/sessions.js";
 import { checkProposals } from "./check-proposals.js";
 import { queueOrphanSessions } from "./queue.js";
-import { addStep, finishSession, lockQueue, readTo, toInbox, waitingSessions } from "./run-queue.js";
+import { addStep, finishSession, lockQueue, readableFiles, readTo, toInbox, waitingSessions } from "./run-queue.js";
 import { readSession, renderParts, type CopyBlock } from "./transcript-copy.js";
 
 interface File { claudeId: string; lastLine: number; blocks: CopyBlock[]; parts: string[] }
@@ -80,8 +80,8 @@ function openNext(project: string): Open | null {
   try {
     queueOrphanSessions(project);
     for (const id of waitingSessions(project)) {
-      const refs = (loadSession(project, id)?.claudeSessions ?? []).filter((r) => (r.ide ?? "claude-code") === "claude-code" && existsSync(r.transcriptPath));
-      if (refs.length === 0) { addStep(project, id, { status: "skipped", reason: "there is no Claude Code session file to read" }); continue; }
+      const { readable: refs, reason } = readableFiles(loadSession(project, id)?.claudeSessions ?? []);
+      if (refs.length === 0) { addStep(project, id, { status: "skipped", reason }); continue; }
       addStep(project, id, { status: "started" });
       const already = readTo(project);
       const all = refs.map((ref): File => {
