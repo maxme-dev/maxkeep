@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+
+- After a form, such as the one of `/maxkeep:start`, the outcome now comes as a normal reply
+  from Claude. Before, Claude Code showed it under "A hook blocked your prompt" with a warning
+  sign, which looked like a failed install. What you choose in the form still goes straight to
+  the plugin. Claude gets only the outcome, and passing it on uses a little of your Claude
+  limit.
+
 ## [0.7.0-beta.2] - 2026-12-30
 
 - **MAXME Keep is now MaxKeep.** To move over, type `/plugin marketplace update maxme` in
