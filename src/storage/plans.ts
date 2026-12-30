@@ -7,9 +7,10 @@
  */
 
 import { STORAGE_DIR } from "../brand.js";
-import { readdirSync, unlinkSync } from "node:fs";
+import { readdirSync, statSync, unlinkSync } from "node:fs";
 import { join } from "node:path";
 import { atomicWrite, readSafe, ensureDir } from "./engine.js";
+import { localDate } from "../entries/entry.js";
 import type { SessionHandoff } from "../types.js";
 
 const PLANS_DIR = "plans";
@@ -35,7 +36,7 @@ export function writeHandoff(projectPath: string, handoff: SessionHandoff): void
   if (handoff.sessionId) {
     const shortId = handoff.sessionId.slice(0, 8);
     atomicWrite(join(plansRoot(projectPath), `handoff-${shortId}.md`), content);
-    cleanupOldHandoffs(projectPath);
+    cleanupOldHandoffs(projectPath, `handoff-${shortId}.md`);
   }
 }
 
@@ -67,15 +68,16 @@ function formatHandoff(h: SessionHandoff): string {
   return lines.join("\n") + "\n";
 }
 
-function cleanupOldHandoffs(projectPath: string): void {
+/** Keeps the copy just written and the newest others. The names are random IDs, so the time decides. */
+function cleanupOldHandoffs(projectPath: string, justWritten: string): void {
   try {
     const dir = plansRoot(projectPath);
-    const files = readdirSync(dir)
-      .filter(f => f.startsWith("handoff-") && f.endsWith(".md"))
-      .sort()
-      .reverse();
-    for (const f of files.slice(HANDOFF_RETENTION)) {
-      try { unlinkSync(join(dir, f)); } catch {}
+    const others = readdirSync(dir)
+      .filter(f => f.startsWith("handoff-") && f.endsWith(".md") && f !== justWritten)
+      .map(name => ({ name, at: statSync(join(dir, name)).mtimeMs }))
+      .sort((a, b) => b.at - a.at);
+    for (const { name } of others.slice(HANDOFF_RETENTION - 1)) {
+      try { unlinkSync(join(dir, name)); } catch {}
     }
   } catch {}
 }
@@ -144,4 +146,18 @@ export function handoffContext(projectPath: string): string {
   if (h.blockers && h.blockers !== "None") parts.push(`**Blockers**: ${h.blockers}`);
   parts.push(`**Next steps**: ${h.next}`);
   return parts.join("\n");
+}
+
+/**
+ * One line for the start of a session: that there is a handoff, and how old it is.
+ * Empty if there is none. It quotes nothing from the note except a checked date.
+ */
+export function handoffNotice(projectPath: string, today = localDate(new Date())): string {
+  const h = readHandoff(projectPath);
+  if (!h) return "";
+  const from = h.date && /^\d{4}-\d{2}-\d{2}$/.test(h.date) ? h.date : null;
+  const days = from ? Math.round((Date.parse(today) - Date.parse(from)) / 86_400_000) : NaN;
+  // Notes from before this version have the day in UTC, which can be tomorrow here.
+  const age = Number.isNaN(days) ? "without a date" : `from ${from} (${days <= 0 ? "today" : days === 1 ? "yesterday" : `${days} days ago`})`;
+  return `An earlier session left a handoff ${age}. If the user wants to continue that work, read it with \`recall\` and id "handoff", say which day it is from, and check it against the project as it is now, such as the git status, before you act on it. Otherwise leave it alone.`;
 }

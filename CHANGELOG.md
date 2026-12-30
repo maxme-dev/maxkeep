@@ -1,5 +1,20 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- `/maxkeep:handoff` writes a note about where you stopped. In a new session, "continue"
+  is enough. In Codex and Cursor, write `maxkeep handoff`.
+- A new session is told which day the note is from, so that an old one doesn't look current.
+  Codex and Cursor sessions are now told that there is a note. Before, they weren't.
+
+### Fixed
+
+- Of the older notes, the five newest stay. Before, a random ID decided, so the newest copy
+  could be deleted. The current note was never affected.
+- A note has the day on your computer's clock. Before, it could be the next day's.
+
 ## [0.7.0-beta.2] - 2026-12-30
 
 - **MAXME Keep is now MaxKeep.** To move over, type `/plugin marketplace update maxme` in

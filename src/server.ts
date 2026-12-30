@@ -31,6 +31,7 @@ import {
   closeSession,
   getOwnAncestorPids,
 } from "./storage/sessions.js";
+import { handoffNotice } from "./storage/plans.js";
 import { logEvent } from "./storage/worklog.js";
 import { KINDS } from "./audit/check-proposals.js";
 import { SessionReader } from "./audit/reader.js";
@@ -209,13 +210,16 @@ function buildInstructions(): string {
   parts.push("Use `propose` when the user states a lasting rule, decision or preference, or when a problem in the project's setup took real work to solve. A proposal isn't in force until the user accepts it, so never say that something was saved." + (automaticIsOn(defaultProjectPath)
     ? " Here the user lets some be added without a review: the tool's answer says when one was, and only then you say so. Quote the user word for word, and propose only what they meant to last. Keep the text as narrow as their words: one that says more waits for a review." : ""));
   parts.push("Use `handoff` when the user ends the session or a long piece of work stops half way.");
-  if (existsSync(join(defaultProjectPath, STORAGE_DIR, "plans", "handoff.md"))) parts.push('The last session left a handoff: read it with `recall` and id "handoff" if the user continues that work.');
+  // The plugin, Codex and Cursor say this in a hook, which also runs again after /clear.
+  if (inClaude && !isPluginCopy()) {
+    try { parts.push(handoffNotice(defaultProjectPath)); } catch { /* the tools still work */ }
+  }
   parts.push(`Only the user can change the safety rules, ${PRODUCT}'s own files and its hooks. When a command is blocked, tell the user which command and why, and don't look for a way around it. Publishing and releasing are for the user: prepare everything, then give them the commands.`);
   if (isPluginCopy() && inClaude) parts.push(`If the user has no \`${BIN}\` command in their terminal, they can type /${BIN}:review, /${BIN}:start, /${BIN}:off, /${BIN}:personal, /${BIN}:automatic or /${BIN}:retire in Claude Code, which asks them in a form.`);
   if (commitTagRequired()) {
     parts.push(`Every git commit and git push command must end with \`${GATE_MARKER} pr=<NUMBER|none> repo=<OWNER/REPO>\`, or it is blocked. Example: \`git commit -m "fix bug" ${GATE_MARKER} pr=42 repo=owner/name\`. Use pr=none if there is no PR yet.`);
   }
-  return parts.join(" ");
+  return parts.filter(Boolean).join(" ");
 }
 
 const server = new McpServer(

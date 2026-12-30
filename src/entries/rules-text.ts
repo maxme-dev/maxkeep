@@ -12,11 +12,12 @@ import { wantedFiles, wantedPersonalFiles } from "./rule-files.js";
  */
 export const TEXT_LIMIT = 9_000;
 
-export function rulesAsText(projectPath: string): string {
+/** `taken`: bytes that something else in the same message needs. */
+export function rulesAsText(projectPath: string, taken = 0): string {
   const always: string[] = [];
   const forPaths: string[] = [];
   const leftOut: string[] = [];
-  let left = TEXT_LIMIT;
+  let left = TEXT_LIMIT - taken;
   const add = (to: string[], id: string, line: string) => {
     const size = Buffer.byteLength(line) + 1;
     if (size > left) { leftOut.push(id); return; }

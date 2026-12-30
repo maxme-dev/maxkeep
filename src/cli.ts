@@ -371,7 +371,10 @@ async function main() {
       }
       const folder = resolve(args[1] || ".");
       if (!isOn(folder)) break;
-      const context = `[${PRODUCT}] Turned on for this project.`;
+      const { handoffNotice } = await import("./storage/plans.js");
+      let handoff = "";
+      try { handoff = handoffNotice(folder); } catch { /* the session starts all the same */ }
+      const context = `[${PRODUCT}] Turned on for this project.${handoff && ` ${handoff}`}`;
       let notice: string | null = null;
       // A script has nobody who reads it.
       if (!(process.env.CLAUDE_CODE_ENTRYPOINT ?? "").startsWith("sdk") && existsSync(join(folder, STORAGE_DIR, "automatic"))) {

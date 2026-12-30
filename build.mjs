@@ -198,6 +198,9 @@ that they just did, call the tool \`user_form\` once. Otherwise tell them what t
 | Turn their own rules on or off | \`${BIN} personal\` | \`node "<plugin>/cli.mjs" personal on\` |
 | Turn it off | \`${BIN} off\` | \`node "<plugin>/cli.mjs" off "<project>"\` |
 
+There is one more: for \`${BIN} handoff\`, or when they ask for a note for the next session, call the tool
+\`handoff\` yourself. It needs no form and changes no rules.
+
 For a terminal line, write out the full path of the project, and of cli.mjs, which is two folders above this
 file's folder. Never run one yourself: the safety gate blocks it.
 
@@ -292,6 +295,19 @@ for (const { name, args, noPath, hint, description, what } of FORMS) {
 node "\${CLAUDE_PLUGIN_ROOT}/cli.mjs" ${args}${noPath ? "" : ' "${CLAUDE_PROJECT_DIR}"'}
 \`\`\``);
 }
+
+// Here Claude does the work: the note is its own, and holds no rules.
+skill("handoff", [
+  "description: Write a note about where this session stopped, so that a new session can continue",
+  'argument-hint: "[anything the note must mention]"',
+  `allowed-tools: mcp__plugin_${BIN}_${BIN}__handoff`,
+], `The user wants a note from which a new session can continue. Call the tool \`handoff\` of ${BIN} once for the project in \${CLAUDE_PROJECT_DIR}. What the user wants in it: "$ARGUMENTS". That can be empty.
+
+- Write only what happened in this session or what you checked. If you aren't sure that something is finished, say so in the note.
+- In next_steps, be concrete enough that someone who hasn't seen this session can start: files, branches, pull requests, commands.
+- Put no passwords or keys in it.
+
+Do no other work. Then tell the user in a few lines what the note says, and that in a new session in this project it is enough to write "continue".`);
 
 skill("tidy", [
   "description: Check the approved rules for outdated, double or unclear ones, and propose changes for your review",
