@@ -9,6 +9,14 @@
 - A new session is told which day the note is from, so that an old one doesn't look current.
   Codex and Cursor sessions are now told that there is a note. Before, they weren't.
 
+### Changed
+
+- After a form, such as the one of `/maxkeep:start`, the outcome now comes as a normal reply
+  from Claude. Before, Claude Code showed it under "A hook blocked your prompt" with a warning
+  sign, which looked like a failed install. What you choose in the form still goes straight to
+  the plugin. Claude gets only the outcome, and passing it on uses a little of your Claude
+  limit.
+
 ### Fixed
 
 - Of the older notes, the five newest stay. Before, a random ID decided, so the newest copy

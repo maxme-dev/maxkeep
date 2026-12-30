@@ -37,6 +37,7 @@ import { KINDS } from "./audit/check-proposals.js";
 import { SessionReader } from "./audit/reader.js";
 import { isPluginCopy } from "./setup/one-install.js";
 import { CutOffError, inTerminalVersion, required, showsWhole, type AskForm } from "./forms/form.js";
+import { answerForHook } from "./forms/answer.js";
 import { ACTIONS, runForPerson } from "./forms/person.js";
 import { takeAsked } from "./forms/asked.js";
 import { inPages } from "./forms/form.js";
@@ -374,9 +375,7 @@ if (isPluginCopy() && hostApp() !== "cursor") {
       catch (err) { reason = `${(err as Error).message}\nWhat you submitted before this is saved. In a terminal, this does the same: ${terminalLine(`${action === "start" ? "init" : action}${args ? ` ${args}` : ""}`)}`; }
       finally { open = false; }
     }
-    // Blocking the command is what keeps the model out of it: the reason goes to the person only.
-    // Claude Code shows it under a heading that sounds like an error, such as "A hook blocked your prompt".
-    return { content: [{ type: "text" as const, text: JSON.stringify({ decision: "block", reason: `This is ${PRODUCT}'s answer, not an error.\n${reason}` }) }] };
+    return { content: [{ type: "text" as const, text: JSON.stringify(answerForHook(reason)) }] };
   });
 }
 

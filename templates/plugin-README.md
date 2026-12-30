@@ -55,7 +55,7 @@ they do nothing and keep nothing.
 | Hook | What it does in a project where MaxKeep is on |
 |---|---|
 | `SessionStart` | Tells Claude that MaxKeep is on. Shows you the rules that were added automatically, if you turned that on, and notes that it did |
-| `UserPromptExpansion` | Opens a form when you type one of the commands above, also where MaxKeep is off, so that you can turn it on. Claude doesn't get the command or your answer |
+| `UserPromptExpansion` | Opens a form when you type one of the commands above, also where MaxKeep is off, so that you can turn it on. What you choose is saved without Claude. Claude then gets the outcome, such as "2 accepted", and tells you |
 | `PreToolUse` | Checks each tool call against the safety rules and blocks or asks. Notes the session, and what it stopped. If the check itself fails, the call is blocked |
 | `PostToolUse` | Notes which file Claude changed |
 | `SessionEnd` | Puts the session on the list of those `/maxkeep:dream` can read. Looks in Claude Code's file of this session for rules that loaded and weren't noted |

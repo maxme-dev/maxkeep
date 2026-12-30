@@ -134,6 +134,22 @@ describe("the marketplace", () => {
     for (const t of tools) for (const [key, type] of [["title", "string"], ["readOnlyHint", "boolean"], ["destructiveHint", "boolean"], ["openWorldHint", "boolean"]]) assert.equal(typeof t.annotations?.[key], type, `${t.name} ${key}`);
   });
 
+  it("answers a typed command without a stop, which Claude Code shows as an error", () => {
+    const ask = [{ jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "t", version: "1" } } }, { jsonrpc: "2.0", method: "notifications/initialized" }, { jsonrpc: "2.0", id: 2, method: "tools/call", params: { name: "user_form", arguments: { action: "review", args: "" } } }];
+    const r = spawnSync(process.execPath, [join(plugin, "server.mjs")], { cwd: dir, encoding: "utf-8", timeout: 20_000, input: ask.map((m) => JSON.stringify(m) + "\n").join(""), env: { ...process.env, HOME: dir, USERPROFILE: dir, CLAUDE_PLUGIN_ROOT: plugin, CLAUDE_PROJECT_DIR: dir } });
+    const answer = JSON.parse(r.stdout.trim().split("\n").map((l) => JSON.parse(l)).find((m) => m.id === 2).result.content[0].text);
+    assert.deepEqual(Object.keys(answer), ["hookSpecificOutput"]);
+    assert.equal(answer.hookSpecificOutput.hookEventName, "UserPromptExpansion");
+    const tag = /<([\w-]+)>\n[\s\S]*not turned on[\s\S]*\n<\/\1>$/.exec(answer.hookSpecificOutput.additionalContext)?.[1];
+    // Each command's own text tells Claude what to do with it, and what to say when no form opened.
+    const forms = json(plugin, "hooks", "hooks.json").hooks.UserPromptExpansion.map((h: { matcher: string }) => h.matcher.split(":")[1]);
+    assert.ok(tag && forms.length === 6);
+    for (const name of forms) {
+      const text = readFileSync(join(plugin, "skills", name, "SKILL.md"), "utf-8");
+      assert.ok(text.includes(`\`<${tag}>\``) && text.includes("cli.mjs"), name);
+    }
+  });
+
   it("doesn't empty a folder that isn't the plugin", () => {
     const other = join(dir, "other");
     mkdirSync(join(other, "work"), { recursive: true });
