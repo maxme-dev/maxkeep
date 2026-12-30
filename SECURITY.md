@@ -9,10 +9,6 @@ Report it privately on GitHub: open the repository's **Security** tab and choose
 [this form](https://github.com/maxme-dev/maxkeep/security/advisories/new). Don't
 put details of a security problem in a public issue.
 
-<!-- AT LAUNCH: turn on private vulnerability reporting in the repository's
-settings. Until then the form doesn't work. If the public repository has another
-address, change the link. -->
-
 Please include:
 
 - the version, from `/plugin` or `maxkeep --version`, and your operating system

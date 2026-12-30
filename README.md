@@ -80,9 +80,10 @@ it. No AI is involved in the answer.
 **A memory of past sessions.** Ask "what did we decide about the checkout?", and
 Claude can search what you both wrote in this project's earlier sessions.
 
-**A note for the next session.** Type `/maxkeep:handoff` before you stop. Claude writes
-down what is done, what is open and what comes next. In a new session, write "continue".
-If you forgot the note, Claude reads the end of the last session instead.
+**A note for the next session,** from the next version on. Type `/maxkeep:handoff` before
+you stop. Claude writes down what is done, what is open and what comes next. In a new
+session, write "continue". If you forgot the note, Claude reads the end of the last
+session instead. In 0.7.0-beta.2, ask Claude for a handoff.
 
 **A record.** You can list every rule, see when it last loaded, and see what the
 gate stopped.
@@ -127,13 +128,13 @@ the plugin and your answer goes straight back to it, so Claude takes no part.
 |---|---|
 | `/maxkeep:start` | Turns MaxKeep on in this project |
 | `/maxkeep:review` | Shows the suggestions, for you to accept, edit or reject |
-| `/maxkeep:handoff` | Writes a note about where you stopped, for the next session |
+| `/maxkeep:handoff` | Writes a note about where you stopped, for the next session. Comes with the next version |
 | `/maxkeep:dream` | Reads a finished session and suggests rules |
 | `/maxkeep:tidy` | Finds outdated, double or unclear rules and suggests changes |
 | `/maxkeep:retire R-001` | Takes a rule out of use |
 | `/maxkeep:automatic` | Lets it add rules from what you say without asking, or stops that |
 | `/maxkeep:personal` | Turns your own rules, for every project, on or off |
-| `/maxkeep:reminders` | Turns the daily line about what waits for you on or off |
+| `/maxkeep:reminders` | Turns the daily line about what waits for you on or off. Comes with the next version |
 | `/maxkeep:off` | Turns MaxKeep off in this project and keeps your rules |
 
 The terminal version of Claude Code cuts off long forms. There, `/maxkeep:review` gives
@@ -150,7 +151,9 @@ log, and rules of your own for every project.
 - **A project you cloned starts unprotected.** If it brings its own MaxKeep rules, the
   gate stays off until you say you trust them.
   [Read this first](GUIDE.md#projects-you-cloned).
-- **It works with Claude Code only.**
+- **It is made for Claude Code.** In Codex you get the gate, your rules and the forms, but
+  not every command. In Cursor it hasn't been tried in the app. The guide says
+  [what works where](GUIDE.md#codex-and-cursor).
 
 [SECURITY.md](SECURITY.md) explains what the gate covers and how to report a problem.
 
