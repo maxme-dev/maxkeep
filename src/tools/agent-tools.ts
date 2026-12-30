@@ -14,6 +14,7 @@ import { waitingProposals } from "../audit/review.js";
 import { BIN, PRODUCT, STORAGE_DIR } from "../brand.js";
 import { approvedEntries, findApproved, isPersonalKind, personalEntries, sameFamily } from "../entries/approved.js";
 import { isAutomatic, isProjectPath, localDate } from "../entries/entry.js";
+import { lastSessionText } from "../history/last-session.js";
 import { oldMemories } from "../history/old-memories.js";
 import { matchCount, readPastSession, needed, searchSessions, snippet } from "../history/past-sessions.js";
 import { automaticIsOn } from "../storage/automatic-switch.js";
@@ -105,6 +106,7 @@ export function recallTool(projectPath: string, input: RecallInput, workspacePat
   const project = requireProject(projectPath);
   const id = input.id?.trim().toLowerCase();
   if (id === "handoff") return handoffContext(project) || "No session has left a handoff here.";
+  if (id === "last-session") return lastSessionText(project, session);
   if (id?.startsWith("session:")) return pastSession(id.slice("session:".length), input);
   if (id?.startsWith("echomem:")) {
     const m = oldMemories().find((x) => id.length > 15 && x.id.startsWith(id.slice("echomem:".length)));

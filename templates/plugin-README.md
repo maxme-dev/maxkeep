@@ -28,6 +28,7 @@ project until you turn it on there.
 | `/maxkeep:retire R-001` | Takes a rule out of use |
 | `/maxkeep:automatic` | Lets MaxKeep add rules from what you say without asking, or stops that. It shows you each one, and still asks about safety rules |
 | `/maxkeep:personal` | Turns your own rules, for every project, on or off |
+| `/maxkeep:reminders` | Turns the daily line about what waits for you on or off |
 | `/maxkeep:off` | Turns MaxKeep off in this project |
 
 Only a person can turn MaxKeep on or off and approve a rule, so these commands ask you

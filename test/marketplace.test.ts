@@ -86,7 +86,7 @@ describe("the marketplace", () => {
 
   it("lets only the user start its commands, and gives the reader two tools", () => {
     const read = (...p: string[]) => readFileSync(join(plugin, ...p), "utf-8");
-    assert.deepEqual(readdirSync(join(plugin, "skills")).sort(), ["automatic", "dream", "handoff", "off", "personal", "retire", "review", "start", "tidy"]);
+    assert.deepEqual(readdirSync(join(plugin, "skills")).sort(), ["automatic", "dream", "handoff", "off", "personal", "reminders", "retire", "review", "start", "tidy"]);
     for (const s of readdirSync(join(plugin, "skills"))) assert.match(read("skills", s, "SKILL.md"), /^disable-model-invocation: true$/m, s);
     const agent = read("agents", "session-reader.md");
     assert.match(agent, /^tools: mcp__plugin_maxkeep_maxkeep__read_session, mcp__plugin_maxkeep_maxkeep__submit_proposals$/m);

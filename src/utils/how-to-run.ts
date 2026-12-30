@@ -9,7 +9,7 @@ import { BIN } from "../brand.js";
 import { isPluginCopy } from "../setup/one-install.js";
 import { hostApp } from "./ide-detect.js";
 
-const IN_CLAUDE: Record<string, string> = { init: "start", trust: "start", review: "review", off: "off", retire: "retire", personal: "personal", "personal on": "personal", "personal off": "personal", "personal review": "review", automatic: "automatic", "automatic on": "automatic", "automatic off": "automatic" };
+const IN_CLAUDE: Record<string, string> = { init: "start", trust: "start", review: "review", off: "off", retire: "retire", personal: "personal", "personal on": "personal", "personal off": "personal", "personal review": "review", automatic: "automatic", "automatic on": "automatic", "automatic off": "automatic", reminders: "reminders", "reminders on": "reminders", "reminders off": "reminders", dream: "dream", tidy: "tidy" };
 
 /** The command in Claude Code for these arguments, without the project's path. */
 function inClaude(args: string): string | undefined {

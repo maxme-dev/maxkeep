@@ -217,6 +217,7 @@ const FORMS = [
   { name: "off", args: "off", description: `Turn ${BIN} off in this project`, what: `wants to turn ${BIN} off in this project` },
   { name: "personal", args: "personal on", noPath: true, description: "Turn your own rules, which count in every project, on or off", what: "wants to turn their own rules on or off (for off, the line ends with off)" },
   { name: "automatic", args: "automatic on", description: "Let rules be added from what you say without asking, or turn that off", what: "wants to choose whether rules are added without asking (to turn it off, write off in place of on)" },
+  { name: "reminders", args: "reminders off", noPath: true, description: "Turn the daily line about what waits for you on or off", what: "wants to turn the daily reminder on or off (for on, the line ends with on)" },
   { name: "retire", args: "retire $ARGUMENTS", hint: "[ID of the rule, such as R-001]", description: "Take an approved rule out of use", what: "wants to take a rule out of use" },
 ];
 

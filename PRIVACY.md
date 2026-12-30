@@ -23,6 +23,8 @@ Only in projects where you turned MaxKeep on:
   `CLAUDE.md` and Claude's own notes about the project, to spot repeats.
 - **The session that just ended,** on your computer only, to note which rules
   loaded. While your own rules are on, this happens in every project.
+- **The end of your last session in the project**, when it left no note and you ask to
+  continue. Claude Code keeps that session on your computer.
 - **Your approved rules and the project's files**, when you type `/maxkeep:tidy`.
 
 These can contain personal data, if you or your files do.

@@ -82,6 +82,7 @@ Claude can search what you both wrote in this project's earlier sessions.
 
 **A note for the next session.** Type `/maxkeep:handoff` before you stop. Claude writes
 down what is done, what is open and what comes next. In a new session, write "continue".
+If you forgot the note, Claude reads the end of the last session instead.
 
 **A record.** You can list every rule, see when it last loaded, and see what the
 gate stopped.
@@ -132,6 +133,7 @@ the plugin and your answer goes straight back to it, so Claude takes no part.
 | `/maxkeep:retire R-001` | Takes a rule out of use |
 | `/maxkeep:automatic` | Lets it add rules from what you say without asking, or stops that |
 | `/maxkeep:personal` | Turns your own rules, for every project, on or off |
+| `/maxkeep:reminders` | Turns the daily line about what waits for you on or off |
 | `/maxkeep:off` | Turns MaxKeep off in this project and keeps your rules |
 
 The terminal version of Claude Code cuts off long forms. There, `/maxkeep:review` gives

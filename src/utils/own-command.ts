@@ -33,7 +33,7 @@ export function runsOwnCommand(command: string): string | null {
 }
 
 const isPersonOnly = ([sub, ...rest]: string[]): boolean =>
-  PERSON_ONLY.has(sub) || (sub === "config" && rest.find((w) => !w.startsWith("-")) === "set") || ((sub === "personal" || sub === "automatic") && rest.length > 0);
+  PERSON_ONLY.has(sub) || (sub === "config" && rest.find((w) => !w.startsWith("-")) === "set") || ((sub === "personal" || sub === "automatic" || sub === "reminders") && rest.length > 0);
 
 export function isApp(word: string, before = ""): boolean {
   const name = commandName(word);
