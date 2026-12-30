@@ -86,7 +86,7 @@ describe("the marketplace", () => {
 
   it("lets only the user start its commands, and gives the reader two tools", () => {
     const read = (...p: string[]) => readFileSync(join(plugin, ...p), "utf-8");
-    assert.deepEqual(readdirSync(join(plugin, "skills")).sort(), ["automatic", "dream", "handoff", "off", "personal", "retire", "review", "start", "tidy"]);
+    assert.deepEqual(readdirSync(join(plugin, "skills")).sort(), ["automatic", "dream", "handoff", "off", "personal", "reminders", "retire", "review", "start", "tidy"]);
     for (const s of readdirSync(join(plugin, "skills"))) assert.match(read("skills", s, "SKILL.md"), /^disable-model-invocation: true$/m, s);
     const agent = read("agents", "session-reader.md");
     assert.match(agent, /^tools: mcp__plugin_maxkeep_maxkeep__read_session, mcp__plugin_maxkeep_maxkeep__submit_proposals$/m);
@@ -143,7 +143,7 @@ describe("the marketplace", () => {
     const tag = /<([\w-]+)>\n[\s\S]*not turned on[\s\S]*\n<\/\1>$/.exec(answer.hookSpecificOutput.additionalContext)?.[1];
     // Each command's own text tells Claude what to do with it, and what to say when no form opened.
     const forms = json(plugin, "hooks", "hooks.json").hooks.UserPromptExpansion.map((h: { matcher: string }) => h.matcher.split(":")[1]);
-    assert.ok(tag && forms.length === 6);
+    assert.ok(tag && forms.length === 7);
     for (const name of forms) {
       const text = readFileSync(join(plugin, "skills", name, "SKILL.md"), "utf-8");
       assert.ok(text.includes(`\`<${tag}>\``) && text.includes("cli.mjs"), name);

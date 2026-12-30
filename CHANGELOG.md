@@ -8,6 +8,10 @@
   is enough. In Codex and Cursor, write `maxkeep handoff`.
 - A new session is told which day the note is from, so that an old one doesn't look current.
   Codex and Cursor sessions are now told that there is a note. Before, they weren't.
+- "Continue" also works if you just closed the window. When the last session changed files
+  and left no note, Claude reads the end of that session, once you want to continue.
+- A daily reminder. At the start of a session, one line says how many suggestions and
+  finished sessions wait, at most once a day in each project. `/maxkeep:reminders` turns it off.
 
 ### Changed
 

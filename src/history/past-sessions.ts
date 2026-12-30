@@ -208,3 +208,33 @@ export function readPastSession(id: string, fromLine = 1): { project: string; me
   if (folders.some((c) => skip.some((d) => within(c, d)))) return null;
   return { project: folders[0] ?? "", messages: messagesOf(file).filter((m) => m.line >= fromLine) };
 }
+
+/** Whether the user keeps this project out of everything that reads past sessions. */
+export function isLeftOut(project: string): boolean {
+  const skip = leftOut();
+  return [resolve(project), real(project)].some((h) => skip.some((d) => within(h, d)));
+}
+
+/** How much of the end of a session is given, and of one message. */
+const END = 8_000, ONE = 2_000;
+const cut = (m: Message): Message => (m.text.length > ONE ? { ...m, text: `${m.text.slice(0, ONE / 2)}\n[…]\n${m.text.slice(-ONE / 2)}` } : m);
+
+/** The first message of a session and its last ones, or null if it can't be read or isn't from this project. */
+export function endOfSession(id: string, project: string): { first: Message; last: Message[] } | null {
+  const f = /^[\w-]{8,}$/.test(id) ? sessionFiles().find((x) => x.id === id) : undefined;
+  if (!f) return null;
+  const file = readFileSync(f.path);
+  const folders = foldersOf(file), skip = leftOut();
+  const here = [resolve(project), real(project)];
+  if (folders.some((c) => skip.some((d) => within(c, d))) || !folders.some((c) => here.some((h) => within(c, h)))) return null;
+  const [first, ...rest] = messagesOf(file).map(cut);
+  if (!first) return null;
+  let left = END;
+  const last: Message[] = [];
+  for (const m of rest.reverse()) {
+    left -= m.text.length;
+    if (left < 0) break;
+    last.unshift(m);
+  }
+  return { first, last };
+}

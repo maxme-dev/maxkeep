@@ -11,6 +11,7 @@ import { readdirSync, statSync, unlinkSync } from "node:fs";
 import { join } from "node:path";
 import { atomicWrite, readSafe, ensureDir } from "./engine.js";
 import { localDate } from "../entries/entry.js";
+import { dayAndAge } from "../utils/day-and-age.js";
 import type { SessionHandoff } from "../types.js";
 
 const PLANS_DIR = "plans";
@@ -156,8 +157,7 @@ export function handoffNotice(projectPath: string, today = localDate(new Date())
   const h = readHandoff(projectPath);
   if (!h) return "";
   const from = h.date && /^\d{4}-\d{2}-\d{2}$/.test(h.date) ? h.date : null;
-  const days = from ? Math.round((Date.parse(today) - Date.parse(from)) / 86_400_000) : NaN;
   // Notes from before this version have the day in UTC, which can be tomorrow here.
-  const age = Number.isNaN(days) ? "without a date" : `from ${from} (${days <= 0 ? "today" : days === 1 ? "yesterday" : `${days} days ago`})`;
+  const age = from ? dayAndAge(from, today) : "without a date";
   return `An earlier session left a handoff ${age}. If the user wants to continue that work, read it with \`recall\` and id "handoff", say which day it is from, and check it against the project as it is now, such as the git status, before you act on it. Otherwise leave it alone.`;
 }

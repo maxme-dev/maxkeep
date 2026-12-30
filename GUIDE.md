@@ -7,6 +7,7 @@ stored where, and how to remove everything.
 - [Finding rules in finished sessions](#finding-rules-in-finished-sessions)
 - [Your own rules, for every project](#your-own-rules-for-every-project)
 - [A note for the next session](#a-note-for-the-next-session)
+- [The daily reminder](#the-daily-reminder)
 - [Searching past sessions](#searching-past-sessions)
 - [Changing the safety rules](#changing-the-safety-rules)
 - [Projects you cloned](#projects-you-cloned)
@@ -34,6 +35,7 @@ stored where, and how to remove everything.
 | `/maxkeep:retire R-001` | Takes out one rule. Without an ID, you choose from a list |
 | `/maxkeep:automatic` | Lets MaxKeep add rules from what you say without asking, or stops that |
 | `/maxkeep:personal` | Turns your own rules, for every project, on or off |
+| `/maxkeep:reminders` | Turns the daily line about what waits for you on or off |
 | `/maxkeep:off` | Turns MaxKeep off in this project |
 
 All but `dream`, `handoff` and `tidy` ask you in a form. It comes from the plugin, and your
@@ -165,11 +167,27 @@ The next session is told that there is a note and which day it is from, not what
 says. Write "continue", and Claude reads it and checks it against the project first. If you
 start something else, the note stays unread.
 
+**If you forget the note,** write "continue" all the same. When the last finished session
+changed files and left no note, the new one is told so, and Claude reads the end of that
+session: what you asked for first, the last messages and the files it changed. That text
+goes to Anthropic as part of the new session. This works for sessions in Claude Code whose
+files still exist, and not for folders in `history.skip`. Files that were changed only by
+commands don't count.
+
 - There is one current note, and a new one replaces it. The notes of the last five
   sessions stay in `.maxme/plans/`, which doesn't go into git. Delete that folder to
   remove them.
 - Claude can also write one by itself when you end a session or long work stops half way.
 - A note holds no rules. It is refused if it contains something that looks like a key.
+
+## The daily reminder
+
+At the start of a session in Claude Code, MaxKeep can say in one line what waits for you:
+suggestions to review, five or more finished sessions to read, and once a month, from 20
+rules on, that a check for old or double rules is worth it. It says so at most once a day
+in each project. It starts nothing and approves nothing.
+
+To stop it everywhere, type `/maxkeep:reminders`.
 
 ## Searching past sessions
 
@@ -338,7 +356,7 @@ The same plugin works in these apps, with less than in Claude Code:
 | `recall`, `propose`, `handoff` | yes | yes | not tried |
 | Turning on, reviewing | in a form | in a form, or in a terminal | in a terminal |
 | `/maxkeep:dream` | yes | not in Codex itself, but in Claude Code it reads the project's Codex sessions too | no |
-| `/maxkeep:tidy`, `/maxkeep:automatic`, the log of loaded rules | yes | no | no |
+| `/maxkeep:tidy`, `/maxkeep:automatic`, the daily reminder, the log of loaded rules | yes | no | no |
 
 To install it in Codex:
 

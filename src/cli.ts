@@ -142,6 +142,8 @@ ${noModelRuns() ? "" : `  ${BIN} propose <session.jsonl> --out <file> [--model <
                                                 through the proposals that belong to no project
   ${BIN} automatic [on|off] [path]           Add rules from what you say without asking, and
                                                 show them at the start of the next session
+  ${BIN} reminders [on|off]                  The line at the start of a session about what waits
+                                                for you, at most once a day
   ${BIN} trust [path]                        Let a project's own ${STORAGE_DIR}/ count, for one that you
                                                 cloned. Shows what is in it and asks first
   ${BIN} off [path]                          Turn ${PRODUCT} off for a project: removes the hooks
@@ -358,7 +360,7 @@ async function main() {
     case "check-init": {
       // The plugin's SessionStart hook. It runs in every folder that is
       // opened, so it says nothing where the app is off. It writes only that it
-      // showed the rules that were added automatically.
+      // showed the rules that were added automatically, and the day of a reminder.
       const { detectIdeFromHookStdin, hostApp } = await import("./utils/ide-detect.js");
       const { foldersOf, peekHookInput } = await import("./hooks/hook-input.js");
       const sent = process.stdin.isTTY ? undefined : await peekHookInput();
@@ -371,15 +373,20 @@ async function main() {
       }
       const folder = resolve(args[1] || ".");
       if (!isOn(folder)) break;
-      const { handoffNotice } = await import("./storage/plans.js");
+      const { continueNotice } = await import("./history/last-session.js");
+      const { session_id: current, source } = (sent ?? {}) as Record<string, unknown>;
       let handoff = "";
-      try { handoff = handoffNotice(folder); } catch { /* the session starts all the same */ }
+      try { handoff = continueNotice(folder, typeof current === "string" ? current : undefined); } catch { /* the session starts all the same */ }
       const context = `[${PRODUCT}] Turned on for this project.${handoff && ` ${handoff}`}`;
       let notice: string | null = null;
       // A script has nobody who reads it.
       if (!(process.env.CLAUDE_CODE_ENTRYPOINT ?? "").startsWith("sdk") && existsSync(join(folder, STORAGE_DIR, "automatic"))) {
         const { startNotice } = await import("./audit/automatic.js");
         try { notice = startNotice(folder); } catch { /* the session starts all the same */ }
+      }
+      if (!(process.env.CLAUDE_CODE_ENTRYPOINT ?? "").startsWith("sdk") && source !== "compact") {
+        const { reminder } = await import("./audit/reminder.js");
+        try { notice = [notice, reminder(folder)].filter(Boolean).join("\n\n") || null; } catch { /* the same */ }
       }
       // Only the terminal is known to show the notice itself. The Claude app logs it and shows
       // nothing, so there Claude passes it on.
@@ -488,6 +495,18 @@ async function main() {
         setAutomatic(project, sub === "on");
       }
       console.log(automaticStatus(project));
+      break;
+    }
+    case "reminders": {
+      const sub = args[1];
+      if (args.length > 2 || (sub !== undefined && !["on", "off"].includes(sub))) { console.error(`Usage: ${BIN} reminders [on|off]`); process.exit(2); }
+      const { remindersStatus, setReminders } = await import("./storage/reminders-switch.js");
+      if (sub !== undefined) {
+        // It is about what the person sees, so an agent doesn't decide it.
+        if (!process.stdin.isTTY || !process.stdout.isTTY) { console.error(needsPerson(`reminders ${sub}`)); process.exit(1); }
+        setReminders(sub === "on");
+      }
+      console.log(remindersStatus());
       break;
     }
     case "trust": {

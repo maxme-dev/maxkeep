@@ -11,15 +11,15 @@
 
 import { ENV, PRODUCT } from "../brand.js";
 import { rulesAsText } from "../entries/rules-text.js";
+import { continueNotice } from "../history/last-session.js";
 import { configExists } from "../storage/config.js";
-import { handoffNotice } from "../storage/plans.js";
 import { isOn } from "../storage/turned-on.js";
 import type { IdeKind } from "../types.js";
 
 export function runSessionStartHook(projectPath: string | undefined, ide: IdeKind): void {
   if (process.env[ENV.SKIP_HOOKS] === "1" || !projectPath || !configExists(projectPath) || !isOn(projectPath)) return;
   let handoff = "";
-  try { handoff = handoffNotice(projectPath); } catch { /* the rules matter more than the note */ }
+  try { handoff = continueNotice(projectPath); } catch { /* the rules matter more than the note */ }
   let rules: string;
   try {
     rules = rulesAsText(projectPath, Buffer.byteLength(handoff));

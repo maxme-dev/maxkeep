@@ -17,6 +17,7 @@ import { updateRuleFiles } from "../entries/rule-files.js";
 import { automaticIsOn, setAutomatic } from "../storage/automatic-switch.js";
 import { gitMismatch } from "../storage/git-share.js";
 import { personalIsOn } from "../storage/personal-switch.js";
+import { remindersAreOn, remindersStatus, setReminders } from "../storage/reminders-switch.js";
 import { trusts, whyNotOn } from "../storage/turned-on.js";
 import { initProject, offerCleanUp } from "../tools/init.js";
 import { turnOff } from "../tools/off.js";
@@ -29,10 +30,10 @@ import { hostApp } from "../utils/ide-detect.js";
 import { asForms, choice, CutOffError, KEEP_ON, NOT_NOW, required, type AskForm } from "./form.js";
 import { lookAtAutomatic, reviewInForms, type FormReport } from "./review-form.js";
 
-export const ACTIONS = ["review", "start", "off", "personal", "retire", "automatic"] as const;
+export const ACTIONS = ["review", "start", "off", "personal", "retire", "automatic", "reminders"] as const;
 export type Action = (typeof ACTIONS)[number];
 
-const TERMINAL: Record<Action, string> = { review: "review", start: "init", off: "off", personal: "personal", retire: "retire", automatic: "automatic on" };
+const TERMINAL: Record<Action, string> = { review: "review", start: "init", off: "off", personal: "personal", retire: "retire", automatic: "automatic on", reminders: "reminders off" };
 
 /** Runs one of the commands and returns what to tell the person. */
 export async function runForPerson(action: Action, args: string, projectPath: string, ask: AskForm): Promise<string> {
@@ -57,7 +58,7 @@ export async function runForPerson(action: Action, args: string, projectPath: st
 }
 
 function lineFor(action: Action, args: string, projectPath: string): string {
-  const rest = `${action === "retire" ? ` ${args.trim() || "<ID>"}` : action === "personal" ? " on" : ""}${action === "personal" ? "" : ` "${projectPath}"`}`;
+  const rest = `${action === "retire" ? ` ${args.trim() || "<ID>"}` : action === "personal" ? " on" : ""}${action === "personal" || action === "reminders" ? "" : ` "${projectPath}"`}`;
   return terminalLine(TERMINAL[action] + rest);
 }
 
@@ -69,6 +70,7 @@ async function run(action: Action, args: string, projectPath: string, ask: AskFo
     case "personal": return personal(ask);
     case "retire": return retire(projectPath, args, ask);
     case "automatic": return automatic(projectPath, ask);
+    case "reminders": return reminders(ask);
   }
 }
 
@@ -165,6 +167,16 @@ async function automatic(projectPath: string, ask: AskForm): Promise<string> {
   if (!a || (a.answer !== on && a.answer !== no)) return "Nothing was changed.";
   if ((a.answer === on) !== now) setAutomatic(projectPath, !now);
   return `${(a.answer === on) === now ? "Nothing was changed.\n" : ""}${automaticStatus(projectPath)}`;
+}
+
+async function reminders(ask: AskForm): Promise<string> {
+  if (hostApp() !== "claude-code") return "The daily reminder is only in Claude Code for now.";
+  const now = remindersAreOn();
+  const [on, no] = ["On: at most one line a day", "Off: no reminders"];
+  const a = await ask(`At the start of a session, ${PRODUCT} can say in one line what waits for you, in every project. It is ${now ? "on" : "off"} now.`, { answer: choice("Reminders", [on, no]) });
+  if (!a || (a.answer !== on && a.answer !== no)) return "Nothing was changed.";
+  setReminders(a.answer === on);
+  return `${(a.answer === on) === now ? "Nothing was changed.\n" : ""}${remindersStatus()}`;
 }
 
 async function retire(projectPath: string, args: string, ask: AskForm): Promise<string> {

@@ -31,7 +31,7 @@ import {
   closeSession,
   getOwnAncestorPids,
 } from "./storage/sessions.js";
-import { handoffNotice } from "./storage/plans.js";
+import { continueNotice } from "./history/last-session.js";
 import { logEvent } from "./storage/worklog.js";
 import { KINDS } from "./audit/check-proposals.js";
 import { SessionReader } from "./audit/reader.js";
@@ -213,7 +213,7 @@ function buildInstructions(): string {
   parts.push("Use `handoff` when the user ends the session or a long piece of work stops half way.");
   // The plugin, Codex and Cursor say this in a hook, which also runs again after /clear.
   if (inClaude && !isPluginCopy()) {
-    try { parts.push(handoffNotice(defaultProjectPath)); } catch { /* the tools still work */ }
+    try { parts.push(continueNotice(defaultProjectPath)); } catch { /* the tools still work */ }
   }
   parts.push(`Only the user can change the safety rules, ${PRODUCT}'s own files and its hooks. When a command is blocked, tell the user which command and why, and don't look for a way around it. Publishing and releasing are for the user: prepare everything, then give them the commands.`);
   if (isPluginCopy() && inClaude) parts.push(`If the user has no \`${BIN}\` command in their terminal, they can type /${BIN}:review, /${BIN}:start, /${BIN}:off, /${BIN}:personal, /${BIN}:automatic or /${BIN}:retire in Claude Code, which asks them in a form.`);
@@ -280,13 +280,13 @@ server.registerTool("propose", {
 server.registerTool("recall", {
   description:
     "Read the project's approved rules, decisions and gotchas. Pass `query` to search by words, `id` for the full text of one entry, or nothing for a list of all. " +
-    'Id "handoff" returns the note about where the last session stopped. ' +
+    'Id "handoff" returns the note about where the last session stopped, and "last-session" the end of a session that left none. ' +
     'With `past_sessions`, `query` searches what the user and Claude said in earlier sessions instead: use it when the user refers to something from before and no entry covers it. Proposals that still wait for the user are not included. ' +
     'Example: {"query": "deploy production"}, then {"id": "D-012"}.',
   inputSchema: {
     project_path: projectPath,
     query: z.string().optional().describe("Words to look for. Plain text search, so use the words an entry would contain"),
-    id: z.string().optional().describe('An id from a list or search, such as D-012, build-before-docs or session:1a2b3c4d@120, or "handoff"'),
+    id: z.string().optional().describe('An id from a list or search, such as D-012, build-before-docs or session:1a2b3c4d@120, or "handoff" or "last-session"'),
     past_sessions: z.enum(["this_project", "all_projects"]).optional().describe("Search past sessions instead of approved entries. all_projects only when the user asks about work in other projects"),
     page,
   },
